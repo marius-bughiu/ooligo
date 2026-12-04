@@ -3,10 +3,11 @@
  */
 
 import { getCollection } from "astro:content";
+import { allEntries } from "~/lib/collections";
 import { renderWorkflowOg } from "~/lib/og";
 
 export async function getStaticPaths() {
-  const workflows = await getCollection("workflows");
+  const workflows = await allEntries("workflows");
   return workflows.map((entry) => ({
     params: { locale: entry.data.locale, slug: entry.data.slug },
     props: { entry },

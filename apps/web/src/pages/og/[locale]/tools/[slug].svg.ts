@@ -7,10 +7,11 @@
  */
 
 import { getCollection } from "astro:content";
+import { allEntries } from "~/lib/collections";
 import { renderToolOg } from "~/lib/og";
 
 export async function getStaticPaths() {
-  const tools = await getCollection("tools");
+  const tools = await allEntries("tools");
   return tools.map((entry) => ({
     params: { locale: entry.data.locale, slug: entry.data.slug },
     props: { entry },

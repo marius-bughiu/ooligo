@@ -3,10 +3,11 @@
  */
 
 import { getCollection } from "astro:content";
+import { allEntries } from "~/lib/collections";
 import { renderLearnOg } from "~/lib/og";
 
 export async function getStaticPaths() {
-  const entries = await getCollection("learn");
+  const entries = await allEntries("learn");
   return entries.map((entry) => ({
     params: { locale: entry.data.locale, slug: entry.data.slug },
     props: { entry },

@@ -5,13 +5,13 @@
  * "Clay vs Apollo" not "clay-vs-apollo".
  */
 
-import { getCollection } from "astro:content";
+import { allEntries } from "~/lib/collections";
 import { renderComparisonOg } from "~/lib/og";
 import { comparisonTitle } from "~/lib/comparisonTitle";
 
 export async function getStaticPaths() {
-  const comparisons = await getCollection("comparisons");
-  const tools = await getCollection("tools");
+  const comparisons = await allEntries("comparisons");
+  const tools = await allEntries("tools");
 
   // Build a per-locale name lookup once.
   const nameByLocaleSlug = new Map<string, string>();
