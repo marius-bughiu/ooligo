@@ -2,8 +2,9 @@
 /**
  * build-page.mjs
  *
- * Builds a handful of entries instead of the whole site (~7,500 pages,
- * ~9 minutes, an 8 GB heap):
+ * Builds a handful of entries instead of the whole site (~8,800 entry pages
+ * plus their OG images; about 6½ minutes in CI as of 2026-12-04, roughly 5 of
+ * them bundling):
  *
  *   npm run build:page -- tools/clay                  every locale of one entry
  *   npm run build:page -- tools/en/clay               one locale
