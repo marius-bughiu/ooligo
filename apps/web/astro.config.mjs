@@ -2,6 +2,7 @@ import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
 import { groupedSitemap } from "./scripts/sitemap.mjs";
 import tailwindcss from "@tailwindcss/vite";
+import { releaseTailwindBuildContext } from "./scripts/tailwind-release-build-context.mjs";
 import { generateAllZips } from "./scripts/generate-artifact-zips.mjs";
 
 // Generate per-bundle ZIP archives for every workflow artifact dir
@@ -35,6 +36,8 @@ export default defineConfig({
     format: "directory",
   },
   vite: {
-    plugins: [tailwindcss()],
+    // See scripts/tailwind-release-build-context.mjs: without this the SSR
+    // module graph stays in memory for the whole page-generation phase.
+    plugins: releaseTailwindBuildContext([tailwindcss()]),
   },
 });
