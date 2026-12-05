@@ -64,8 +64,15 @@ test("real Japanese inline emphasis is removed without losing literal asterisks"
     const description = pageDescription({ title: data.title ?? data.name, locale: "ja", body: content });
     assert.doesNotMatch(description, /\*/);
   }
-  const cargo = matter(readFileSync(`${root}/content/tools/de/cargo.mdx`, "utf8"));
-  assert.match(openingParagraph(cargo.content) ?? "", /define\*-Aufruf/);
-  const hiring = matter(readFileSync(`${root}/content/comparisons/de/hackerrank-vs-codesignal.mdx`, "utf8"));
-  assert.match(openingParagraph(hiring.content) ?? "", /Ingenieur\*innen/);
+});
+
+// Literal asterisks in German prose must survive. Inline fixtures, not the live
+// articles they came from (tools/de/cargo, comparisons/de/hackerrank-vs-codesignal):
+// scheduled refreshes rewrite those paragraphs, and when one did on 2026-12-05
+// this test failed CI and Deploy for every later commit.
+test("literal asterisks in German prose are kept", () => {
+  const cargo = "Cargo ist eine GTM-Orchestrierungsplattform, bei der der Workspace ein Ordner mit TypeScript-Dateien ist. Jede Ressource ist ein `define*`-Aufruf: `defineModel` für eine Tabelle aus einem Konnektor.";
+  assert.match(openingParagraph(cargo) ?? "", /define\*-Aufruf/);
+  const hiring = "[HackerRank](/de/tools/hackerrank/) und [CodeSignal](/de/tools/codesignal/) besetzen denselben Punkt im technischen Hiring-Funnel — das Screening von Ingenieur*innen vor der Live-Interview-Runde.";
+  assert.match(openingParagraph(hiring) ?? "", /Ingenieur\*innen/);
 });
