@@ -27,6 +27,8 @@ Each line carries at most one lifecycle marker, appended in place:
 
 ## Refresh queue
 
+- refresh:C: [type:tool] [vertical:recruiting] fetcher — material change found in tier A verify 2026-12-06: ACQUIRED — Juicebox acquired Fetcher assets (2026-10-06), platform retiring; use sunset path (vendor_status: sunset, superseded_by juicebox if catalogued)
+- refresh:C: [type:tool] [vertical:customer-success] hiver — material change found in tier A verify 2026-12-06: pricing model changed — per-use AI meter added on top of seats (Frontline Agent $0.80/resolution etc.); entry claims no AI meter; QA moved to Growth
 - refresh:C: [type:tool] [vertical:revops] cargo — material change found in tier A verify 2026-12-06: tiers restructured: Free / PAYG $0.08/credit / Growth $1,000/mo / Enterprise — $165 start gone; recheck mcp/api
 - refresh:C: [type:tool] [vertical:legal-ops] claude-for-legal — material change found in tier A verify 2026-12-06: Max split: Max $100 (5x) + new Ultra $200 (10x, API credits); Enterprise 20-seat min
 - refresh:C: [type:tool] [vertical:legal-ops] draftwise — material change found in tier A verify 2026-12-06: repositioned around Ontonomi legal-ontology platform (Aug–Oct 2026); MCP/API flags likely stale; vendor_status unset
@@ -99,13 +101,13 @@ Each line carries at most one lifecycle marker, appended in place:
 - refresh:A: [type:tool] [vertical:legal-ops] docjuris — pricing 74d unverified (pricing_checked 2026-09-23, SLA 60d) → slug: docjuris
 - refresh:A: [type:tool] [vertical:legal-ops] draftwise — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d) → skip: escalated to tier C on 2026-12-06 — see refresh:C: line
 - refresh:A: [type:tool] [vertical:legal-ops] enter — pricing 66d unverified (pricing_checked 2026-10-01, SLA 60d) → slug: enter
-- refresh:A: [type:tool] [vertical:legal-ops] eudia — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d) → claimed: refresh 2026-12-06T01:16:23Z
-- refresh:A: [type:tool] [vertical:recruiting] fetcher — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d) → claimed: refresh 2026-12-06T01:16:23Z
-- refresh:A: [type:tool] [vertical:recruiting] first-advantage — pricing 63d unverified (pricing_checked 2026-10-04, SLA 60d) → claimed: refresh 2026-12-06T01:16:23Z
-- refresh:A: [type:tool] [vertical:cross] fivetran — pricing 69d unverified (pricing_checked 2026-09-28, SLA 60d) → claimed: refresh 2026-12-06T01:16:23Z
-- refresh:A: [type:tool] [vertical:legal-ops] gemini-enterprise-for-legal — pricing 62d unverified (pricing_checked 2026-10-05, SLA 60d) → claimed: refresh 2026-12-06T01:16:23Z
-- refresh:A: [type:tool] [vertical:recruiting] handshake — pricing 73d unverified (pricing_checked 2026-09-24, SLA 60d) → claimed: refresh 2026-12-06T01:16:23Z
-- refresh:A: [type:tool] [vertical:customer-success] hiver — pricing 65d unverified (pricing_checked 2026-10-02, SLA 60d) → claimed: refresh 2026-12-06T01:16:23Z
+- refresh:A: [type:tool] [vertical:legal-ops] eudia — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d) → slug: eudia
+- refresh:A: [type:tool] [vertical:recruiting] fetcher — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d) → skip: escalated to tier C on 2026-12-06 — see refresh:C: line
+- refresh:A: [type:tool] [vertical:recruiting] first-advantage — pricing 63d unverified (pricing_checked 2026-10-04, SLA 60d) → slug: first-advantage
+- refresh:A: [type:tool] [vertical:cross] fivetran — pricing 69d unverified (pricing_checked 2026-09-28, SLA 60d) → slug: fivetran
+- refresh:A: [type:tool] [vertical:legal-ops] gemini-enterprise-for-legal — pricing 62d unverified (pricing_checked 2026-10-05, SLA 60d) → skip: escalated to tier B on 2026-12-06 — see refresh:B: line
+- refresh:A: [type:tool] [vertical:recruiting] handshake — pricing 73d unverified (pricing_checked 2026-09-24, SLA 60d) → slug: handshake
+- refresh:A: [type:tool] [vertical:customer-success] hiver — pricing 65d unverified (pricing_checked 2026-10-02, SLA 60d) → skip: escalated to tier C on 2026-12-06 — see refresh:C: line
 - refresh:A: [type:tool] [vertical:customer-success] hook — pricing 65d unverified (pricing_checked 2026-10-02, SLA 60d)
 - refresh:A: [type:tool] [vertical:recruiting] indeed — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d)
 - refresh:A: [type:tool] [vertical:recruiting] jack-and-jill — pricing 73d unverified (pricing_checked 2026-09-24, SLA 60d)
@@ -199,6 +201,7 @@ Each line carries at most one lifecycle marker, appended in place:
 - refresh:C: [type:comparison] [vertical:recruiting] testgorilla-vs-hackerrank — body 183d stale (last_updated 2026-05-23, SLA 180d)
 - refresh:C: [type:comparison] [vertical:recruiting] vervoe-vs-testgorilla — body 183d stale (last_updated 2026-05-23, SLA 180d)
 - refresh:C: [type:tool] [vertical:recruiting] codesignal — material (official CodeSignal MCP server is live per codesignal.com/blog/codesignal-mcp/: endpoint codesignal.com/api/mcp, API-key auth, read+write tools for test sessions, live interviews and templates, so mcp_available false -> true; pricing page now also lists FedRAMP Marketplace listing 2026-10-14, Build includes AI proctoring/ID verification/Suspicion Score/leak prevention, Grow core ATS is Gem + Ashby with Basic API, Pro adds Advanced API + Workday/iCIMS/Oracle; list prices unchanged at $79/$479 annual; found during hackerrank-vs-codesignal re-author 2026-12-05) → slug: codesignal
+- refresh:B: [type:tool] [vertical:legal-ops] gemini-enterprise-for-legal — pricing drift found in tier A verify 2026-12-06: recheck seat prices against Google pricing page (sources conflict: Standard $30 vs $35, Plus $60); new pay-as-you-go edition reported Aug 2026
 - refresh:B: [type:tool] [vertical:cross] appian — pricing drift found in tier A verify 2026-12-06: Premium tier now "no row limit" (entry says 50M rows)
 - refresh:B: [type:tool] [vertical:recruiting] certn — pricing drift found in tier A verify 2026-12-06: Reference Checks now single $29.99 line (entry: $3.50 digital / $28.99 phone)
 - refresh:B: [type:tool] [vertical:revops] cognism — pricing drift found in tier A verify 2026-12-06: Standard+Pro now list "MCP & API access" — mcp_available false→true
