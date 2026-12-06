@@ -27,6 +27,12 @@ Each line carries at most one lifecycle marker, appended in place:
 
 ## Refresh queue
 
+- refresh:C: [type:tool] [vertical:recruiting] ribbon-ai — material change found in tier A verify 2026-12-06: ACQUISITION PENDING — Dayforce agreed to acquire Ribbon AI (announced 2026-10-23) to fold into Dayforce Agentic Recruiting; tiers unchanged (Growth $499 / Business $999 / Scale $1,999); entry does not mention it
+- refresh:C: [type:tool] [vertical:customer-success] scaled-cognition — material change found in tier A verify 2026-12-06: new public price — Voice TTS launched 2026-10-20 at $9/1M chars API, $1/1M self-hosted; entry says no public price list, pricing_starts_at null
+- refresh:C: [type:tool] [vertical:customer-success] richpanel — material change found in tier A verify 2026-12-06: pricing model changed — AI now credit-metered ($0.50 annual / $0.60 monthly per credit) with $200/mo AI minimum and $100 top-ups; seats $99 annual / $119 monthly; entry point $299/mo
+- refresh:C: [type:tool] [vertical:revops] papermark — material change found in tier A verify 2026-12-06: currency switch — all plans now priced in EUR only, 12–17% below entry's USD (Pro €29/€24, Business €79/€59, Data Rooms €149/€99, Plus €349/€249, Premium €699/€549, Unlimited €1,499/€999); DocSend cost comparisons in body need recomputing
+- refresh:C: [type:tool] [vertical:customer-success] parahelp — material change found in tier A verify 2026-12-06: pricing model changed — Start $1,000 / Scale $4,000 tiers replaced by pay-per-outcome $1 per auto-resolved request, no minimum, no platform fee; internal agent usage at public token price (not +20%); 14-day trial replaced by early access
+- refresh:C: [type:tool] [vertical:legal-ops] patsnap — material change found in tier A verify 2026-12-06: tiers restructured — free Basic tier per product, Eureka Pro $200 credit levels (10k–60k), new Materials Pro $200/mo, Open Platform now PAYG with no Starter; Life Sciences annual ≈$4,320 not $3,600
 - refresh:C: [type:tool] [vertical:cross] langdock — material change found in tier A verify 2026-12-06: tiers restructured — Business/Business Max replaced by Core (€29 mo / €23.20 yr; Core Max €99) and Work (€39 / €31.20; Work Max €109) plus volume bands; Workflows €449/40k, €999/100k; Governance bundled into Work (free on Core until 2027-01-01)
 - refresh:C: [type:tool] [vertical:revops] lightfield — material change found in tier A verify 2026-12-06: domain moved to lightfield.com; $89 Starter gone as a plan; Pro $999/mo, Growth $2,999/mo (was $1,999, +50%), Enterprise custom, capture seats $200/mo
 - refresh:C: [type:tool] [vertical:legal-ops] mary-technology — material change found in tier A verify 2026-12-06: pricing model changed — Start/Growth/Business now "pricing on request", yearly page-pool plans added, PAYG rate unpublished, new Free tier 100 pages/mo; $500 start and $0.30/$0.20 rates unconfirmable
@@ -137,26 +143,26 @@ Each line carries at most one lifecycle marker, appended in place:
 - refresh:A: [type:tool] [vertical:revops] openprise — pricing 62d unverified (pricing_checked 2026-10-05, SLA 60d) → slug: openprise
 - refresh:A: [type:tool] [vertical:recruiting] oracle-recruiting — pricing 72d unverified (pricing_checked 2026-09-25, SLA 60d) → slug: oracle-recruiting
 - refresh:A: [type:tool] [vertical:recruiting] orbio — pricing 73d unverified (pricing_checked 2026-09-24, SLA 60d) → slug: orbio
-- refresh:A: [type:tool] [vertical:revops] papermark — pricing 66d unverified (pricing_checked 2026-10-01, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
-- refresh:A: [type:tool] [vertical:customer-success] parahelp — pricing 72d unverified (pricing_checked 2026-09-25, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
-- refresh:A: [type:tool] [vertical:legal-ops] patsnap — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
-- refresh:A: [type:tool] [vertical:revops] pigment — pricing 68d unverified (pricing_checked 2026-09-29, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
-- refresh:A: [type:tool] [vertical:legal-ops] pointone — pricing 74d unverified (pricing_checked 2026-09-23, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
-- refresh:A: [type:tool] [vertical:revops] prospeo — pricing 68d unverified (pricing_checked 2026-09-29, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
-- refresh:A: [type:tool] [vertical:cross] qm — pricing 65d unverified (pricing_checked 2026-10-02, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
-- refresh:A: [type:tool] [vertical:cross] quadsci — pricing 71d unverified (pricing_checked 2026-09-26, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
-- refresh:A: [type:tool] [vertical:recruiting] ribbon-ai — pricing 63d unverified (pricing_checked 2026-10-04, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
-- refresh:A: [type:tool] [vertical:customer-success] richpanel — pricing 71d unverified (pricing_checked 2026-09-26, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
-- refresh:A: [type:tool] [vertical:cross] runlayer — pricing 69d unverified (pricing_checked 2026-09-28, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
-- refresh:A: [type:tool] [vertical:revops] salesforce-revenue-cloud — pricing 63d unverified (pricing_checked 2026-10-04, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
-- refresh:A: [type:tool] [vertical:customer-success] scaled-cognition — pricing 65d unverified (pricing_checked 2026-10-02, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
-- refresh:A: [type:tool] [vertical:cross] servicenow — pricing 71d unverified (pricing_checked 2026-09-26, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
-- refresh:A: [type:tool] [vertical:cross] sigma — pricing 69d unverified (pricing_checked 2026-09-28, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
-- refresh:A: [type:tool] [vertical:cross] sim — pricing 70d unverified (pricing_checked 2026-09-27, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
-- refresh:A: [type:tool] [vertical:legal-ops] smokeball — pricing 67d unverified (pricing_checked 2026-09-30, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
-- refresh:A: [type:tool] [vertical:cross] softr — pricing 69d unverified (pricing_checked 2026-09-28, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
-- refresh:A: [type:tool] [vertical:recruiting] spark-hire — pricing 63d unverified (pricing_checked 2026-10-04, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
-- refresh:A: [type:tool] [vertical:recruiting] spott — pricing 64d unverified (pricing_checked 2026-10-03, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
+- refresh:A: [type:tool] [vertical:revops] papermark — pricing 66d unverified (pricing_checked 2026-10-01, SLA 60d) → skip: escalated to tier C on 2026-12-06 — see refresh:C: line
+- refresh:A: [type:tool] [vertical:customer-success] parahelp — pricing 72d unverified (pricing_checked 2026-09-25, SLA 60d) → skip: escalated to tier C on 2026-12-06 — see refresh:C: line
+- refresh:A: [type:tool] [vertical:legal-ops] patsnap — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d) → skip: escalated to tier C on 2026-12-06 — see refresh:C: line
+- refresh:A: [type:tool] [vertical:revops] pigment — pricing 68d unverified (pricing_checked 2026-09-29, SLA 60d) → slug: pigment
+- refresh:A: [type:tool] [vertical:legal-ops] pointone — pricing 74d unverified (pricing_checked 2026-09-23, SLA 60d) → slug: pointone
+- refresh:A: [type:tool] [vertical:revops] prospeo — pricing 68d unverified (pricing_checked 2026-09-29, SLA 60d) → slug: prospeo
+- refresh:A: [type:tool] [vertical:cross] qm — pricing 65d unverified (pricing_checked 2026-10-02, SLA 60d) → slug: qm
+- refresh:A: [type:tool] [vertical:cross] quadsci — pricing 71d unverified (pricing_checked 2026-09-26, SLA 60d) → slug: quadsci
+- refresh:A: [type:tool] [vertical:recruiting] ribbon-ai — pricing 63d unverified (pricing_checked 2026-10-04, SLA 60d) → skip: escalated to tier C on 2026-12-06 — see refresh:C: line
+- refresh:A: [type:tool] [vertical:customer-success] richpanel — pricing 71d unverified (pricing_checked 2026-09-26, SLA 60d) → skip: escalated to tier C on 2026-12-06 — see refresh:C: line
+- refresh:A: [type:tool] [vertical:cross] runlayer — pricing 69d unverified (pricing_checked 2026-09-28, SLA 60d) → slug: runlayer
+- refresh:A: [type:tool] [vertical:revops] salesforce-revenue-cloud — pricing 63d unverified (pricing_checked 2026-10-04, SLA 60d) → slug: salesforce-revenue-cloud
+- refresh:A: [type:tool] [vertical:customer-success] scaled-cognition — pricing 65d unverified (pricing_checked 2026-10-02, SLA 60d) → skip: escalated to tier C on 2026-12-06 — see refresh:C: line
+- refresh:A: [type:tool] [vertical:cross] servicenow — pricing 71d unverified (pricing_checked 2026-09-26, SLA 60d) → slug: servicenow
+- refresh:A: [type:tool] [vertical:cross] sigma — pricing 69d unverified (pricing_checked 2026-09-28, SLA 60d) → slug: sigma
+- refresh:A: [type:tool] [vertical:cross] sim — pricing 70d unverified (pricing_checked 2026-09-27, SLA 60d) → slug: sim
+- refresh:A: [type:tool] [vertical:legal-ops] smokeball — pricing 67d unverified (pricing_checked 2026-09-30, SLA 60d) → slug: smokeball
+- refresh:A: [type:tool] [vertical:cross] softr — pricing 69d unverified (pricing_checked 2026-09-28, SLA 60d) → slug: softr
+- refresh:A: [type:tool] [vertical:recruiting] spark-hire — pricing 63d unverified (pricing_checked 2026-10-04, SLA 60d) → slug: spark-hire
+- refresh:A: [type:tool] [vertical:recruiting] spott — pricing 64d unverified (pricing_checked 2026-10-03, SLA 60d) → skip: escalated to tier B on 2026-12-06 — see refresh:B: line
 - refresh:A: [type:tool] [vertical:legal-ops] syllo — pricing 67d unverified (pricing_checked 2026-09-30, SLA 60d)
 - refresh:A: [type:tool] [vertical:revops] tacton — pricing 62d unverified (pricing_checked 2026-10-05, SLA 60d)
 - refresh:A: [type:tool] [vertical:recruiting] talview — pricing 73d unverified (pricing_checked 2026-09-24, SLA 60d)
@@ -205,6 +211,7 @@ Each line carries at most one lifecycle marker, appended in place:
 - refresh:C: [type:comparison] [vertical:recruiting] testgorilla-vs-hackerrank — body 183d stale (last_updated 2026-05-23, SLA 180d)
 - refresh:C: [type:comparison] [vertical:recruiting] vervoe-vs-testgorilla — body 183d stale (last_updated 2026-05-23, SLA 180d)
 - refresh:C: [type:tool] [vertical:recruiting] codesignal — material (official CodeSignal MCP server is live per codesignal.com/blog/codesignal-mcp/: endpoint codesignal.com/api/mcp, API-key auth, read+write tools for test sessions, live interviews and templates, so mcp_available false -> true; pricing page now also lists FedRAMP Marketplace listing 2026-10-14, Build includes AI proctoring/ID verification/Suspicion Score/leak prevention, Grow core ATS is Gem + Ashby with Basic API, Pro adds Advanced API + Workday/iCIMS/Oracle; list prices unchanged at $79/$479 annual; found during hackerrank-vs-codesignal re-author 2026-12-05) → slug: codesignal
+- refresh:B: [type:tool] [vertical:recruiting] spott — pricing drift found in tier A verify 2026-12-06: Core $119→$139 (+16.8%, pricing_starts_at 119→139), Pro $179→$199 (+11.2%), annual only; $149/$219 monthly no longer published
 - refresh:B: [type:tool] [vertical:recruiting] orbio — URL drift found in tier A verify 2026-12-06: orbio.work 302 → orbioai.co (rebranded "Orbio AI"); update website + pricing_url across 6 locales; pricing unchanged
 - refresh:B: [type:tool] [vertical:cross] monday — URL drift found in tier A verify 2026-12-06: monday.com/crm/pricing 301 → mondaycrm.ai/pricing; update pricing_url across 6 locales; prices unchanged
 - refresh:B: [type:tool] [vertical:legal-ops] gemini-enterprise-for-legal — pricing drift found in tier A verify 2026-12-06: recheck seat prices against Google pricing page (sources conflict: Standard $30 vs $35, Plus $60); new pay-as-you-go edition reported Aug 2026
