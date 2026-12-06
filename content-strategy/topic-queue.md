@@ -137,26 +137,26 @@ Each line carries at most one lifecycle marker, appended in place:
 - refresh:A: [type:tool] [vertical:revops] openprise — pricing 62d unverified (pricing_checked 2026-10-05, SLA 60d) → slug: openprise
 - refresh:A: [type:tool] [vertical:recruiting] oracle-recruiting — pricing 72d unverified (pricing_checked 2026-09-25, SLA 60d) → slug: oracle-recruiting
 - refresh:A: [type:tool] [vertical:recruiting] orbio — pricing 73d unverified (pricing_checked 2026-09-24, SLA 60d) → slug: orbio
-- refresh:A: [type:tool] [vertical:revops] papermark — pricing 66d unverified (pricing_checked 2026-10-01, SLA 60d)
-- refresh:A: [type:tool] [vertical:customer-success] parahelp — pricing 72d unverified (pricing_checked 2026-09-25, SLA 60d)
-- refresh:A: [type:tool] [vertical:legal-ops] patsnap — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d)
-- refresh:A: [type:tool] [vertical:revops] pigment — pricing 68d unverified (pricing_checked 2026-09-29, SLA 60d)
-- refresh:A: [type:tool] [vertical:legal-ops] pointone — pricing 74d unverified (pricing_checked 2026-09-23, SLA 60d)
-- refresh:A: [type:tool] [vertical:revops] prospeo — pricing 68d unverified (pricing_checked 2026-09-29, SLA 60d)
-- refresh:A: [type:tool] [vertical:cross] qm — pricing 65d unverified (pricing_checked 2026-10-02, SLA 60d)
-- refresh:A: [type:tool] [vertical:cross] quadsci — pricing 71d unverified (pricing_checked 2026-09-26, SLA 60d)
-- refresh:A: [type:tool] [vertical:recruiting] ribbon-ai — pricing 63d unverified (pricing_checked 2026-10-04, SLA 60d)
-- refresh:A: [type:tool] [vertical:customer-success] richpanel — pricing 71d unverified (pricing_checked 2026-09-26, SLA 60d)
-- refresh:A: [type:tool] [vertical:cross] runlayer — pricing 69d unverified (pricing_checked 2026-09-28, SLA 60d)
-- refresh:A: [type:tool] [vertical:revops] salesforce-revenue-cloud — pricing 63d unverified (pricing_checked 2026-10-04, SLA 60d)
-- refresh:A: [type:tool] [vertical:customer-success] scaled-cognition — pricing 65d unverified (pricing_checked 2026-10-02, SLA 60d)
-- refresh:A: [type:tool] [vertical:cross] servicenow — pricing 71d unverified (pricing_checked 2026-09-26, SLA 60d)
-- refresh:A: [type:tool] [vertical:cross] sigma — pricing 69d unverified (pricing_checked 2026-09-28, SLA 60d)
-- refresh:A: [type:tool] [vertical:cross] sim — pricing 70d unverified (pricing_checked 2026-09-27, SLA 60d)
-- refresh:A: [type:tool] [vertical:legal-ops] smokeball — pricing 67d unverified (pricing_checked 2026-09-30, SLA 60d)
-- refresh:A: [type:tool] [vertical:cross] softr — pricing 69d unverified (pricing_checked 2026-09-28, SLA 60d)
-- refresh:A: [type:tool] [vertical:recruiting] spark-hire — pricing 63d unverified (pricing_checked 2026-10-04, SLA 60d)
-- refresh:A: [type:tool] [vertical:recruiting] spott — pricing 64d unverified (pricing_checked 2026-10-03, SLA 60d)
+- refresh:A: [type:tool] [vertical:revops] papermark — pricing 66d unverified (pricing_checked 2026-10-01, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
+- refresh:A: [type:tool] [vertical:customer-success] parahelp — pricing 72d unverified (pricing_checked 2026-09-25, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
+- refresh:A: [type:tool] [vertical:legal-ops] patsnap — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
+- refresh:A: [type:tool] [vertical:revops] pigment — pricing 68d unverified (pricing_checked 2026-09-29, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
+- refresh:A: [type:tool] [vertical:legal-ops] pointone — pricing 74d unverified (pricing_checked 2026-09-23, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
+- refresh:A: [type:tool] [vertical:revops] prospeo — pricing 68d unverified (pricing_checked 2026-09-29, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
+- refresh:A: [type:tool] [vertical:cross] qm — pricing 65d unverified (pricing_checked 2026-10-02, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
+- refresh:A: [type:tool] [vertical:cross] quadsci — pricing 71d unverified (pricing_checked 2026-09-26, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
+- refresh:A: [type:tool] [vertical:recruiting] ribbon-ai — pricing 63d unverified (pricing_checked 2026-10-04, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
+- refresh:A: [type:tool] [vertical:customer-success] richpanel — pricing 71d unverified (pricing_checked 2026-09-26, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
+- refresh:A: [type:tool] [vertical:cross] runlayer — pricing 69d unverified (pricing_checked 2026-09-28, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
+- refresh:A: [type:tool] [vertical:revops] salesforce-revenue-cloud — pricing 63d unverified (pricing_checked 2026-10-04, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
+- refresh:A: [type:tool] [vertical:customer-success] scaled-cognition — pricing 65d unverified (pricing_checked 2026-10-02, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
+- refresh:A: [type:tool] [vertical:cross] servicenow — pricing 71d unverified (pricing_checked 2026-09-26, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
+- refresh:A: [type:tool] [vertical:cross] sigma — pricing 69d unverified (pricing_checked 2026-09-28, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
+- refresh:A: [type:tool] [vertical:cross] sim — pricing 70d unverified (pricing_checked 2026-09-27, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
+- refresh:A: [type:tool] [vertical:legal-ops] smokeball — pricing 67d unverified (pricing_checked 2026-09-30, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
+- refresh:A: [type:tool] [vertical:cross] softr — pricing 69d unverified (pricing_checked 2026-09-28, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
+- refresh:A: [type:tool] [vertical:recruiting] spark-hire — pricing 63d unverified (pricing_checked 2026-10-04, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
+- refresh:A: [type:tool] [vertical:recruiting] spott — pricing 64d unverified (pricing_checked 2026-10-03, SLA 60d) → claimed: refresh 2026-12-06T21:17:04Z
 - refresh:A: [type:tool] [vertical:legal-ops] syllo — pricing 67d unverified (pricing_checked 2026-09-30, SLA 60d)
 - refresh:A: [type:tool] [vertical:revops] tacton — pricing 62d unverified (pricing_checked 2026-10-05, SLA 60d)
 - refresh:A: [type:tool] [vertical:recruiting] talview — pricing 73d unverified (pricing_checked 2026-09-24, SLA 60d)
