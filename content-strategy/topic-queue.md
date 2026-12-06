@@ -71,31 +71,31 @@ Each line carries at most one lifecycle marker, appended in place:
 - refresh:C: [type:comparison] [vertical:customer-success] zendesk-vs-intercom — body 183d stale (last_updated 2026-06-06, SLA 180d)
 - refresh:C: [type:stack] [vertical:customer-success] cs-onboarding-stack — body 183d stale (last_updated 2026-06-06, SLA 180d)
 - refresh:C: [type:stack] [vertical:customer-success] cs-retention-stack — body 183d stale (last_updated 2026-06-06, SLA 180d)
-- refresh:A: [type:tool] [vertical:revops] anaplan — pricing 68d unverified (pricing_checked 2026-09-29, SLA 60d)
-- refresh:A: [type:tool] [vertical:cross] appian — pricing 70d unverified (pricing_checked 2026-09-27, SLA 60d)
-- refresh:A: [type:tool] [vertical:recruiting] archer-recruiting — pricing never verified (no pricing_checked)
-- refresh:A: [type:tool] [vertical:legal-ops] august — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d)
-- refresh:A: [type:tool] [vertical:revops] aurasell — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d)
-- refresh:A: [type:tool] [vertical:legal-ops] blue-j — pricing 74d unverified (pricing_checked 2026-09-23, SLA 60d)
-- refresh:A: [type:tool] [vertical:legal-ops] briefcatch — pricing 74d unverified (pricing_checked 2026-09-23, SLA 60d)
-- refresh:A: [type:tool] [vertical:recruiting] carefam — pricing 63d unverified (pricing_checked 2026-10-04, SLA 60d)
-- refresh:A: [type:tool] [vertical:revops] cargo — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d)
-- refresh:A: [type:tool] [vertical:legal-ops] centari — pricing 74d unverified (pricing_checked 2026-09-23, SLA 60d)
-- refresh:A: [type:tool] [vertical:recruiting] certn — pricing 63d unverified (pricing_checked 2026-10-04, SLA 60d)
-- refresh:A: [type:tool] [vertical:customer-success] chatwoot — pricing 71d unverified (pricing_checked 2026-09-26, SLA 60d)
-- refresh:A: [type:tool] [vertical:legal-ops] claude-for-legal — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d)
-- refresh:A: [type:tool] [vertical:cross] cloudflare-os — pricing 66d unverified (pricing_checked 2026-10-01, SLA 60d)
-- refresh:A: [type:tool] [vertical:revops] cognism — pricing 70d unverified (pricing_checked 2026-09-27, SLA 60d)
-- refresh:A: [type:tool] [vertical:recruiting] compa — pricing 73d unverified (pricing_checked 2026-09-24, SLA 60d)
-- refresh:A: [type:tool] [vertical:legal-ops] contractworks — pricing 70d unverified (pricing_checked 2026-09-27, SLA 60d)
-- refresh:A: [type:tool] [vertical:recruiting] converzai — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d)
-- refresh:A: [type:tool] [vertical:recruiting] crelate — pricing 73d unverified (pricing_checked 2026-09-24, SLA 60d)
-- refresh:A: [type:tool] [vertical:recruiting] criteria-corp — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d)
-- refresh:A: [type:tool] [vertical:recruiting] dex — pricing 73d unverified (pricing_checked 2026-09-24, SLA 60d)
-- refresh:A: [type:tool] [vertical:legal-ops] discern — pricing 74d unverified (pricing_checked 2026-09-23, SLA 60d)
-- refresh:A: [type:tool] [vertical:legal-ops] docjuris — pricing 74d unverified (pricing_checked 2026-09-23, SLA 60d)
-- refresh:A: [type:tool] [vertical:legal-ops] draftwise — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d)
-- refresh:A: [type:tool] [vertical:legal-ops] enter — pricing 66d unverified (pricing_checked 2026-10-01, SLA 60d)
+- refresh:A: [type:tool] [vertical:revops] anaplan — pricing 68d unverified (pricing_checked 2026-09-29, SLA 60d) → claimed: refresh 2026-12-06T01:14:02Z
+- refresh:A: [type:tool] [vertical:cross] appian — pricing 70d unverified (pricing_checked 2026-09-27, SLA 60d) → claimed: refresh 2026-12-06T01:14:02Z
+- refresh:A: [type:tool] [vertical:recruiting] archer-recruiting — pricing never verified (no pricing_checked) → claimed: refresh 2026-12-06T01:14:02Z
+- refresh:A: [type:tool] [vertical:legal-ops] august — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d) → claimed: refresh 2026-12-06T01:14:02Z
+- refresh:A: [type:tool] [vertical:revops] aurasell — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d) → claimed: refresh 2026-12-06T01:14:02Z
+- refresh:A: [type:tool] [vertical:legal-ops] blue-j — pricing 74d unverified (pricing_checked 2026-09-23, SLA 60d) → claimed: refresh 2026-12-06T01:14:02Z
+- refresh:A: [type:tool] [vertical:legal-ops] briefcatch — pricing 74d unverified (pricing_checked 2026-09-23, SLA 60d) → claimed: refresh 2026-12-06T01:14:02Z
+- refresh:A: [type:tool] [vertical:recruiting] carefam — pricing 63d unverified (pricing_checked 2026-10-04, SLA 60d) → claimed: refresh 2026-12-06T01:14:02Z
+- refresh:A: [type:tool] [vertical:revops] cargo — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d) → claimed: refresh 2026-12-06T01:14:02Z
+- refresh:A: [type:tool] [vertical:legal-ops] centari — pricing 74d unverified (pricing_checked 2026-09-23, SLA 60d) → claimed: refresh 2026-12-06T01:14:02Z
+- refresh:A: [type:tool] [vertical:recruiting] certn — pricing 63d unverified (pricing_checked 2026-10-04, SLA 60d) → claimed: refresh 2026-12-06T01:14:02Z
+- refresh:A: [type:tool] [vertical:customer-success] chatwoot — pricing 71d unverified (pricing_checked 2026-09-26, SLA 60d) → claimed: refresh 2026-12-06T01:14:02Z
+- refresh:A: [type:tool] [vertical:legal-ops] claude-for-legal — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d) → claimed: refresh 2026-12-06T01:14:02Z
+- refresh:A: [type:tool] [vertical:cross] cloudflare-os — pricing 66d unverified (pricing_checked 2026-10-01, SLA 60d) → claimed: refresh 2026-12-06T01:14:02Z
+- refresh:A: [type:tool] [vertical:revops] cognism — pricing 70d unverified (pricing_checked 2026-09-27, SLA 60d) → claimed: refresh 2026-12-06T01:14:02Z
+- refresh:A: [type:tool] [vertical:recruiting] compa — pricing 73d unverified (pricing_checked 2026-09-24, SLA 60d) → claimed: refresh 2026-12-06T01:14:02Z
+- refresh:A: [type:tool] [vertical:legal-ops] contractworks — pricing 70d unverified (pricing_checked 2026-09-27, SLA 60d) → claimed: refresh 2026-12-06T01:14:02Z
+- refresh:A: [type:tool] [vertical:recruiting] converzai — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d) → claimed: refresh 2026-12-06T01:14:02Z
+- refresh:A: [type:tool] [vertical:recruiting] crelate — pricing 73d unverified (pricing_checked 2026-09-24, SLA 60d) → claimed: refresh 2026-12-06T01:14:02Z
+- refresh:A: [type:tool] [vertical:recruiting] criteria-corp — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d) → claimed: refresh 2026-12-06T01:14:02Z
+- refresh:A: [type:tool] [vertical:recruiting] dex — pricing 73d unverified (pricing_checked 2026-09-24, SLA 60d) → claimed: refresh 2026-12-06T01:14:02Z
+- refresh:A: [type:tool] [vertical:legal-ops] discern — pricing 74d unverified (pricing_checked 2026-09-23, SLA 60d) → claimed: refresh 2026-12-06T01:14:02Z
+- refresh:A: [type:tool] [vertical:legal-ops] docjuris — pricing 74d unverified (pricing_checked 2026-09-23, SLA 60d) → claimed: refresh 2026-12-06T01:14:02Z
+- refresh:A: [type:tool] [vertical:legal-ops] draftwise — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d) → claimed: refresh 2026-12-06T01:14:02Z
+- refresh:A: [type:tool] [vertical:legal-ops] enter — pricing 66d unverified (pricing_checked 2026-10-01, SLA 60d) → claimed: refresh 2026-12-06T01:14:02Z
 - refresh:A: [type:tool] [vertical:legal-ops] eudia — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d)
 - refresh:A: [type:tool] [vertical:recruiting] fetcher — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d)
 - refresh:A: [type:tool] [vertical:recruiting] first-advantage — pricing 63d unverified (pricing_checked 2026-10-04, SLA 60d)
