@@ -108,31 +108,31 @@ Each line carries at most one lifecycle marker, appended in place:
 - refresh:A: [type:tool] [vertical:legal-ops] gemini-enterprise-for-legal — pricing 62d unverified (pricing_checked 2026-10-05, SLA 60d) → skip: escalated to tier B on 2026-12-06 — see refresh:B: line
 - refresh:A: [type:tool] [vertical:recruiting] handshake — pricing 73d unverified (pricing_checked 2026-09-24, SLA 60d) → slug: handshake
 - refresh:A: [type:tool] [vertical:customer-success] hiver — pricing 65d unverified (pricing_checked 2026-10-02, SLA 60d) → skip: escalated to tier C on 2026-12-06 — see refresh:C: line
-- refresh:A: [type:tool] [vertical:customer-success] hook — pricing 65d unverified (pricing_checked 2026-10-02, SLA 60d)
-- refresh:A: [type:tool] [vertical:recruiting] indeed — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d)
-- refresh:A: [type:tool] [vertical:recruiting] jack-and-jill — pricing 73d unverified (pricing_checked 2026-09-24, SLA 60d)
-- refresh:A: [type:tool] [vertical:recruiting] jazzhr — pricing 72d unverified (pricing_checked 2026-09-25, SLA 60d)
-- refresh:A: [type:tool] [vertical:recruiting] jobdiva — pricing 72d unverified (pricing_checked 2026-09-25, SLA 60d)
-- refresh:A: [type:tool] [vertical:revops] klue — pricing 62d unverified (pricing_checked 2026-10-05, SLA 60d)
-- refresh:A: [type:tool] [vertical:customer-success] kore-ai — pricing 72d unverified (pricing_checked 2026-09-25, SLA 60d)
-- refresh:A: [type:tool] [vertical:cross] langdock — pricing 69d unverified (pricing_checked 2026-09-28, SLA 60d)
-- refresh:A: [type:tool] [vertical:legal-ops] laurel — pricing 67d unverified (pricing_checked 2026-09-30, SLA 60d)
-- refresh:A: [type:tool] [vertical:legal-ops] lawmatics — pricing 67d unverified (pricing_checked 2026-09-30, SLA 60d)
-- refresh:A: [type:tool] [vertical:revops] lightfield — pricing 68d unverified (pricing_checked 2026-09-29, SLA 60d)
-- refresh:A: [type:tool] [vertical:legal-ops] litify — pricing 67d unverified (pricing_checked 2026-09-30, SLA 60d)
-- refresh:A: [type:tool] [vertical:cross] lovable — pricing 71d unverified (pricing_checked 2026-09-26, SLA 60d)
-- refresh:A: [type:tool] [vertical:cross] manus — pricing 65d unverified (pricing_checked 2026-10-02, SLA 60d)
-- refresh:A: [type:tool] [vertical:legal-ops] mary-technology — pricing 67d unverified (pricing_checked 2026-09-30, SLA 60d)
-- refresh:A: [type:tool] [vertical:cross] microsoft-copilot-studio — pricing 69d unverified (pricing_checked 2026-09-28, SLA 60d)
-- refresh:A: [type:tool] [vertical:revops] microsoft-dynamics-365-sales — pricing 63d unverified (pricing_checked 2026-10-04, SLA 60d)
-- refresh:A: [type:tool] [vertical:cross] monday — pricing 70d unverified (pricing_checked 2026-09-27, SLA 60d)
-- refresh:A: [type:tool] [vertical:legal-ops] newcode — pricing 74d unverified (pricing_checked 2026-09-23, SLA 60d)
-- refresh:A: [type:tool] [vertical:customer-success] omilia — pricing 65d unverified (pricing_checked 2026-10-02, SLA 60d)
-- refresh:A: [type:tool] [vertical:legal-ops] onetrust — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d)
-- refresh:A: [type:tool] [vertical:legal-ops] openai-astra-for-law — pricing 62d unverified (pricing_checked 2026-10-05, SLA 60d)
-- refresh:A: [type:tool] [vertical:revops] openprise — pricing 62d unverified (pricing_checked 2026-10-05, SLA 60d)
-- refresh:A: [type:tool] [vertical:recruiting] oracle-recruiting — pricing 72d unverified (pricing_checked 2026-09-25, SLA 60d)
-- refresh:A: [type:tool] [vertical:recruiting] orbio — pricing 73d unverified (pricing_checked 2026-09-24, SLA 60d)
+- refresh:A: [type:tool] [vertical:customer-success] hook — pricing 65d unverified (pricing_checked 2026-10-02, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
+- refresh:A: [type:tool] [vertical:recruiting] indeed — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
+- refresh:A: [type:tool] [vertical:recruiting] jack-and-jill — pricing 73d unverified (pricing_checked 2026-09-24, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
+- refresh:A: [type:tool] [vertical:recruiting] jazzhr — pricing 72d unverified (pricing_checked 2026-09-25, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
+- refresh:A: [type:tool] [vertical:recruiting] jobdiva — pricing 72d unverified (pricing_checked 2026-09-25, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
+- refresh:A: [type:tool] [vertical:revops] klue — pricing 62d unverified (pricing_checked 2026-10-05, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
+- refresh:A: [type:tool] [vertical:customer-success] kore-ai — pricing 72d unverified (pricing_checked 2026-09-25, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
+- refresh:A: [type:tool] [vertical:cross] langdock — pricing 69d unverified (pricing_checked 2026-09-28, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
+- refresh:A: [type:tool] [vertical:legal-ops] laurel — pricing 67d unverified (pricing_checked 2026-09-30, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
+- refresh:A: [type:tool] [vertical:legal-ops] lawmatics — pricing 67d unverified (pricing_checked 2026-09-30, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
+- refresh:A: [type:tool] [vertical:revops] lightfield — pricing 68d unverified (pricing_checked 2026-09-29, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
+- refresh:A: [type:tool] [vertical:legal-ops] litify — pricing 67d unverified (pricing_checked 2026-09-30, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
+- refresh:A: [type:tool] [vertical:cross] lovable — pricing 71d unverified (pricing_checked 2026-09-26, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
+- refresh:A: [type:tool] [vertical:cross] manus — pricing 65d unverified (pricing_checked 2026-10-02, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
+- refresh:A: [type:tool] [vertical:legal-ops] mary-technology — pricing 67d unverified (pricing_checked 2026-09-30, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
+- refresh:A: [type:tool] [vertical:cross] microsoft-copilot-studio — pricing 69d unverified (pricing_checked 2026-09-28, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
+- refresh:A: [type:tool] [vertical:revops] microsoft-dynamics-365-sales — pricing 63d unverified (pricing_checked 2026-10-04, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
+- refresh:A: [type:tool] [vertical:cross] monday — pricing 70d unverified (pricing_checked 2026-09-27, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
+- refresh:A: [type:tool] [vertical:legal-ops] newcode — pricing 74d unverified (pricing_checked 2026-09-23, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
+- refresh:A: [type:tool] [vertical:customer-success] omilia — pricing 65d unverified (pricing_checked 2026-10-02, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
+- refresh:A: [type:tool] [vertical:legal-ops] onetrust — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
+- refresh:A: [type:tool] [vertical:legal-ops] openai-astra-for-law — pricing 62d unverified (pricing_checked 2026-10-05, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
+- refresh:A: [type:tool] [vertical:revops] openprise — pricing 62d unverified (pricing_checked 2026-10-05, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
+- refresh:A: [type:tool] [vertical:recruiting] oracle-recruiting — pricing 72d unverified (pricing_checked 2026-09-25, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
+- refresh:A: [type:tool] [vertical:recruiting] orbio — pricing 73d unverified (pricing_checked 2026-09-24, SLA 60d) → claimed: refresh 2026-12-06T21:13:51Z
 - refresh:A: [type:tool] [vertical:revops] papermark — pricing 66d unverified (pricing_checked 2026-10-01, SLA 60d)
 - refresh:A: [type:tool] [vertical:customer-success] parahelp — pricing 72d unverified (pricing_checked 2026-09-25, SLA 60d)
 - refresh:A: [type:tool] [vertical:legal-ops] patsnap — pricing 61d unverified (pricing_checked 2026-10-06, SLA 60d)
