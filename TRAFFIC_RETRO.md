@@ -485,3 +485,85 @@ Skipped. `content-strategy/gsc-candidates.json` is unchanged and empty (`generat
 - **Sponsors booked**: ____
 - **MRR**: ____
 - **Notes / decisions for next month**: ____
+
+## 2026-11
+
+*Bracketed: 2026-11-01 to 2026-11-30. Generated 2026-12-07.*
+
+> **The refresh lane came back.** **704 commits** (October: 406) shipped **197 net-new EN pages** (196 tools, 1 stack) and **45 full-page tier-C refreshes** (October: 0). The refresh lane restarted on 11-04 after five idle weeks. The tier-A pricing lane also ran at scale: 155 per-tool stamps across six batches (October: 10). The catalog reached **1,444 EN / 8,664 built pages**. Tools are now 58% of EN. GSC candidate data is still empty for the seventh month, but a **private fixed-cohort Search Console report** now exists (baseline 2026-11-01). That is the first measured search signal of any kind. The refresh backlog grew faster than the lane cleared it: **241 unique refresh:C items** available at month end (October-end: 71). May-authored pages crossed the 180-day SLA in bulk.
+
+### Shipped
+
+**New pages (convention-tagged, exact): 197 EN** (× 6 locales = 1,182 files).
+
+- Tools: 196 | Comparisons: 0 | Workflows: 0 | Learn: 0 | Stacks: 1 (`sales-readiness-stack`, 11-18)
+- RevOps: 50 | Legal Ops: 41 | Cross: 38 | Recruiting: 36 | Customer Success: 32
+
+Every `content(<type>)` subject followed the convention. RevOps went from the smallest vertical in October to the largest. Content shipped on all 30 days, averaging **6.6 pages/day** (October: 5.9). Seven pages shipped on 25 days, with shortfalls on two 3-page days, two 5-page days and one 6-page day.
+
+**Refreshed pages: 45 full-page tier C** (× 6 locales = 270 files). That is 28 tools, 10 comparisons and 7 stacks, on 26 of the 27 days from 11-04 onward, about 1.7/day against a 3-slot cap. Mix: RevOps 21, Customer Success 10, Recruiting 10, Legal Ops 3, Cross 1. **Tier B: 0.**
+
+**Pricing verification (tier A): 161 `refresh(` commits**, which are excluded from the count above. Six batch commits (11-01, 02, 03, 10, 15, 16) touch only `topic-queue.md`, and **155 per-tool commits** are frontmatter-only `last_verified` stamps. The stamp subjects use three formats: 98 `— tier A, pricing verified unchanged`, 44 `— verify pricing, tier A`, and 13 `— tier A, tool/<vertical>`. Recorded batch outcomes include 14 verified / 4 → C / 6 → B, 11 verified / 9 → C / 3 → B / 1 skipped, 14 verified / 9 → C, and 12 verified / 7 → C / 1 → B. Escalations still run at roughly 40–50%, mostly into tier C.
+
+- Maintenance commits: **17** `chore:`
+  - topic-refill: 7 | freshness: 3 | link-rot: 3 | internal-links: 3 | gsc-harvest: 0 | traffic-retro: 1
+- Queue bookkeeping: **270** `chore(queue):` commits. That is 210 `[new]`-tagged, 55 `[refresh]`-tagged, 4 skips (tonkean, seamless-ai, explorium, simplelegal "sunset into Onit Unity") and the batch-result entries.
+- Engineering and editorial: **14 commits on 11-01–11-02**, then none for the rest of the month.
+  - Deploy/SEO: `fix(deploy)` lets production builds finish during content refreshes. Two `fix(seo)` commits remove the destinationless vertical breadcrumb and strengthen discovery content. A `fix:` covers tool profiles, localized metadata and IndexNow notifications. Two commits (`feat:`/`fix:`) add measurement of useful visitor actions.
+  - Evidence pass: `fix(content)` corrects vendor pricing and access claims across six locales. Five unprefixed commits make workflow, RevOps-metrics and legal-ops guides reproducible, with downloadable workbooks, prompt-pack examples and corrections logged in `CORRECTIONS.md`. `content:` rewrites the Clay + Claude enrichment workflow, learn page and comparison. It edits existing entries and is not net-new.
+  - Search Console tooling: `scripts/gsc_capture.py`, `scripts/gsc_cohort.py` (with tests) and `content-strategy/gsc-cohort.md` (commit `a0f2457f`).
+
+Weekly sweeps: freshness 171 → 59 → 80 entries past SLA. Link-rot persistent dead went 10 → 13 → 16 (dead 15/16/16). Internal-link pass inserted **3 → 0 → 0** links.
+
+### Catalog footprint at month end
+
+| Entity | EN | × 6 locales |
+|---|---|---|
+| Tools | 839 | 5,034 |
+| Comparisons | 233 | 1,398 |
+| Workflows | 127 | 762 |
+| Learn | 191 | 1,146 |
+| Stacks | 54 | 324 |
+| **Total** | **1,444** | **8,664** |
+
+Counted at the last in-bracket commit (`99e2ae88`, 11-30 23:17). Delta vs. October-end (1,247 EN): **+197 EN**, which is +196 Tools and +1 Stacks. Both match their `content(` commit counts exactly, the fifth clean reconciliation in a row. Tools are **58% of the EN catalog** (October-end: 52%). Comparisons, workflows and learn have not grown since September or August.
+
+Per-vertical entity counts are unavailable. `content-strategy/pillar-index.json` is still a zero-filled stub (`generated_at: null`, last touched 2026-05-17), the **seventh consecutive month**.
+
+### Ranking signal (GSC)
+
+- `monthly-retro: candidate harvest unavailable`. `content-strategy/gsc-candidates.json` is unchanged and empty (`generated_at: null`, all three buckets `[]`), and no `gsc-harvest` commit ran. This says nothing about domain traffic either way.
+- **Private fixed-cohort report: available.** Tooling landed 2026-11-02 (`a0f2457f`). Local snapshots exist for a 2026-11-01 baseline and several 2026-11-02 observations (after-publication, after-RevOps-metrics, before/after-legal-ops) for the 30 audited URLs. Per `gsc-cohort.md`, its URLs, metrics and raw exports stay private and are not reproduced here. No post-recrawl comparison window has been recorded yet. A full 28-day after-period from early November closes in early December.
+
+### Roadmap
+
+- **`ROADMAP.md` was not touched in November.** It was last edited 2026-06-06, and no `- [x]` was flipped. **Sixth consecutive untouched month.**
+- Phase 0, 1, 3, 4: complete (7/7, 11/11, 6/6, 5/5).
+- Phase 2 (Localization): 5/7. Phase 5 (Newsletters): 0/6. Phase 6 (Monetization): 1/6. Phase 7 (Vertical 4 + scale): 1/5. All unchanged.
+- Built pages (8,664) are now 44% past the 6,000 target. The indexed count is still unknown beyond the private 30-URL cohort.
+- New phase entries: none. The quarterly `ooligo-roadmap-reflect` run appended a drift report to `ROADMAP_DRIFT.md` on 2026-12-01, outside this bracket. Its suggested edits are the place to reconcile ROADMAP.
+
+### Anomalies
+
+- **Refresh backlog more than tripled despite the lane restarting.** Available refresh:C went from 71 to **242 lines / 241 unique slugs** (144 tools, 92 comparisons, 3 learn, 3 stacks). That is 108 from `last_updated 2026-05`, so the May authoring cohort crossed the 180-day SLA together. At November's ~1.7/day the backlog is about 4.7 months of work, and June-authored content will follow. Refresh:B also grew from 9 to **40** with zero B refreshes shipped. Refresh:A fell from 130 to **48**. The refresh lane runs at about half its 3-slot cap. Why it fills only ~1.7 slots/day is worth checking in its run history.
+- **New-content mix is still ~100% tools, third month flagged.** At month end the queue held **44 tools, 43 comparisons, 31 workflows, 65 learn and 23 stacks** available. Non-tool supply is essentially unchanged since October, and refills keep the tool pool topped up, so claim ordering, not supply, still produces the mix. Comparisons have been flat at 233 since September.
+- **Two Sunday sweep slots missed.** Freshness, link-rot and internal-link passes ran 11-08, 11-15 and 11-22, but not on 11-01 or 11-29. 11-01 coincided with the deploy/SEO fix burst. The next sweep landed 12-06.
+- **Dead links still unrepaired, fifth month flagged.** Persistent dead count rose to 16 (October-end: 10). Nothing fixes them.
+- **Internal-link pass is dry, third month flagged.** 3 links across three passes while 197 new pages landed.
+- **Commit-subject drift.** Five 11-02 commits have no conventional prefix, and `content:` has no entity type. Tier-A stamps use three different subject formats. Counts above are by content, not by prefix alone.
+- **Claim/ship reconciliation: 9 unexplained.** 210 `[new]`-tagged queue commits vs. 197 shipped + 4 skips = 201. Re-claims or batch markings (for example `mark csc-entity-management authored`) likely explain the gap, but it was not traced item by item.
+- **Translation-only commits: 0** (October: 0).
+- **Locale parity: clean.** All six locales (de, en, es, fr, ja, pt-BR) have identical counts for every entity type at month end. A frontmatter `locale:` vs. path lint over the current tree found **no mismatches**, so the October `ja/richpanel`-class bug has not recurred.
+- **`plugin-admob-maui-article.md` is still in the repo root**, fifth month flagged.
+- **ROADMAP public metrics are now six months stale.** They read "612 EN … 3,758 built pages" against actual **1,444 EN / 8,664 built**. This retro is append-only and does not edit ROADMAP.
+- **Queue health: 536 available items** (206 new, 330 refresh) against a 100-item new-content floor, with 2 active claims. Seven refills added +25/+24/+32/+30/+33/+27/+31 = 202 items, and reported depth held at 212–220.
+
+### Manual fill (user)
+
+- **GA4** — sessions / new users / countries top 5: ____
+- **beehiiv** — subscribers added / unsubscribed / clicks: ____
+- **Newsletter sends + open rate**: ____
+- **Discord / community signups**: ____
+- **Sponsors booked**: ____
+- **MRR**: ____
+- **Notes / decisions for next month**: ____
