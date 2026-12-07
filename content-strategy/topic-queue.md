@@ -27,7 +27,7 @@ Each line carries at most one lifecycle marker, appended in place:
 
 ## Refresh queue
 
-- refresh:C: [type:tool] [vertical:recruiting] ribbon-ai — material change found in tier A verify 2026-12-06: ACQUISITION PENDING — Dayforce agreed to acquire Ribbon AI (announced 2026-10-23) to fold into Dayforce Agentic Recruiting; tiers unchanged (Growth $499 / Business $999 / Scale $1,999); entry does not mention it → claimed: refresh 2026-12-07T01:13:39Z
+- refresh:C: [type:tool] [vertical:recruiting] ribbon-ai — material change found in tier A verify 2026-12-06: ACQUISITION PENDING — Dayforce agreed to acquire Ribbon AI (announced 2026-10-23) to fold into Dayforce Agentic Recruiting; tiers unchanged (Growth $499 / Business $999 / Scale $1,999); entry does not mention it → slug: ribbon-ai
 - refresh:C: [type:tool] [vertical:customer-success] scaled-cognition — material change found in tier A verify 2026-12-06: new public price — Voice TTS launched 2026-10-20 at $9/1M chars API, $1/1M self-hosted; entry says no public price list, pricing_starts_at null
 - refresh:C: [type:tool] [vertical:customer-success] richpanel — material change found in tier A verify 2026-12-06: pricing model changed — AI now credit-metered ($0.50 annual / $0.60 monthly per credit) with $200/mo AI minimum and $100 top-ups; seats $99 annual / $119 monthly; entry point $299/mo
 - refresh:C: [type:tool] [vertical:revops] papermark — material change found in tier A verify 2026-12-06: currency switch — all plans now priced in EUR only, 12–17% below entry's USD (Pro €29/€24, Business €79/€59, Data Rooms €149/€99, Plus €349/€249, Premium €699/€549, Unlimited €1,499/€999); DocSend cost comparisons in body need recomputing
@@ -42,6 +42,7 @@ Each line carries at most one lifecycle marker, appended in place:
 - refresh:C: [type:tool] [vertical:revops] cargo — material change found in tier A verify 2026-12-06: tiers restructured: Free / PAYG $0.08/credit / Growth $1,000/mo / Enterprise — $165 start gone; recheck mcp/api
 - refresh:C: [type:tool] [vertical:legal-ops] claude-for-legal — material change found in tier A verify 2026-12-06: Max split: Max $100 (5x) + new Ultra $200 (10x, API credits); Enterprise 20-seat min
 - refresh:C: [type:tool] [vertical:legal-ops] draftwise — material change found in tier A verify 2026-12-06: repositioned around Ontonomi legal-ontology platform (Aug–Oct 2026); MCP/API flags likely stale; vendor_status unset
+- refresh:C: [type:tool] [vertical:recruiting] dayforce — material change found in ribbon-ai re-author 2026-12-07: Dayforce acquired Ribbon (agreement 2026-10-23, Ribbon says closed 2026-11-03) to build an AI interviewer into its new Agentic Recruiting experience; entry still says no Dayforce-built agent screens or interviews candidates and points to partners only
 - refresh:C: [type:tool] [vertical:revops] 1mind — body 182d stale (last_updated 2026-06-07, SLA 180d)
 - refresh:C: [type:tool] [vertical:revops] crossbeam — body 197d stale (last_updated 2026-05-23, SLA 180d)
 - refresh:C: [type:tool] [vertical:customer-success] decagon — body 183d stale (last_updated 2026-06-06, SLA 180d)
