@@ -27,7 +27,7 @@ Each line carries at most one lifecycle marker, appended in place:
 
 ## Refresh queue
 
-- refresh:C: [type:comparison] [vertical:revops] aisdr-vs-artisan — body 182d stale (last_updated 2026-06-14, SLA 180d)
+- refresh:C: [type:comparison] [vertical:revops] aisdr-vs-artisan — body 182d stale (last_updated 2026-06-14, SLA 180d) → claimed: refresh 2026-12-18T01:13:48Z
 - refresh:C: [type:comparison] [vertical:revops] calendly-vs-chili-piper — body 181d stale (last_updated 2026-06-15, SLA 180d)
 - refresh:C: [type:comparison] [vertical:revops] nooks-vs-orum — body 186d stale (last_updated 2026-06-10, SLA 180d)
 - refresh:C: [type:comparison] [vertical:revops] pocus-vs-koala — body 183d stale (last_updated 2026-06-13, SLA 180d)
