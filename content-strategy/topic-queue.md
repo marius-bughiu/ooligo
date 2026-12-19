@@ -23,10 +23,54 @@ Each line carries at most one lifecycle marker, appended in place:
 
 `refresh:` items live in the top `## Refresh queue` section and carry a tier prefix — `refresh:A:` (verify pricing, one frontmatter field), `refresh:B:` (pricing patch), `refresh:C:` (full 6-locale re-author). Only Tier C consumes a full authoring slot. New-content items live under `## Tools`, `## Comparisons`, `## Workflows`, `## Learn`, `## Stacks`.
 
-`last-swept: 2026-12-13`
+`last-swept: 2026-12-20`
 
 ## Refresh queue
 
+- refresh:C: [type:comparison] [vertical:legal-ops] definely-vs-spellbook — body 182d stale (last_updated 2026-06-21, SLA 180d)
+- refresh:C: [type:comparison] [vertical:legal-ops] evenup-vs-eve-legal — body 183d stale (last_updated 2026-06-20, SLA 180d)
+- refresh:C: [type:comparison] [vertical:legal-ops] ivo-vs-spellbook — body 181d stale (last_updated 2026-06-22, SLA 180d)
+- refresh:C: [type:comparison] [vertical:recruiting] apriora-vs-hirevue — body 183d stale (last_updated 2026-06-20, SLA 180d)
+- refresh:C: [type:comparison] [vertical:recruiting] karat-vs-codesignal — body 185d stale (last_updated 2026-06-18, SLA 180d)
+- refresh:C: [type:comparison] [vertical:revops] qualified-vs-drift — body 187d stale (last_updated 2026-06-16, SLA 180d)
+- refresh:C: [type:tool] [vertical:cross] sierra — body 181d stale (last_updated 2026-06-22, SLA 180d)
+- refresh:A: [type:tool] [vertical:cross] asana — pricing 65d unverified (pricing_checked 2026-10-16, SLA 60d)
+- refresh:A: [type:tool] [vertical:cross] confluence — pricing 62d unverified (pricing_checked 2026-10-19, SLA 60d)
+- refresh:A: [type:tool] [vertical:cross] deepgram — pricing 62d unverified (pricing_checked 2026-10-19, SLA 60d)
+- refresh:A: [type:tool] [vertical:cross] looker — pricing 65d unverified (pricing_checked 2026-10-16, SLA 60d)
+- refresh:A: [type:tool] [vertical:cross] okta — pricing 61d unverified (pricing_checked 2026-10-20, SLA 60d)
+- refresh:A: [type:tool] [vertical:cross] snowflake — pricing 65d unverified (pricing_checked 2026-10-16, SLA 60d)
+- refresh:A: [type:tool] [vertical:customer-success] amazon-connect — pricing 63d unverified (pricing_checked 2026-10-18, SLA 60d)
+- refresh:A: [type:tool] [vertical:customer-success] delight-ai — pricing never verified (no pricing_checked, SLA 60d)
+- refresh:A: [type:tool] [vertical:customer-success] encore-ai — pricing 66d unverified (pricing_checked 2026-10-15, SLA 60d)
+- refresh:A: [type:tool] [vertical:customer-success] jira-service-management — pricing 62d unverified (pricing_checked 2026-10-19, SLA 60d)
+- refresh:A: [type:tool] [vertical:customer-success] nice-cxone — pricing 64d unverified (pricing_checked 2026-10-17, SLA 60d)
+- refresh:A: [type:tool] [vertical:customer-success] ringcentral — pricing 62d unverified (pricing_checked 2026-10-19, SLA 60d)
+- refresh:A: [type:tool] [vertical:customer-success] surveymonkey — pricing 62d unverified (pricing_checked 2026-10-19, SLA 60d)
+- refresh:A: [type:tool] [vertical:customer-success] trustpilot — pricing 62d unverified (pricing_checked 2026-10-19, SLA 60d)
+- refresh:A: [type:tool] [vertical:customer-success] twilio — pricing 63d unverified (pricing_checked 2026-10-18, SLA 60d)
+- refresh:A: [type:tool] [vertical:customer-success] walkme — pricing 63d unverified (pricing_checked 2026-10-18, SLA 60d)
+- refresh:A: [type:tool] [vertical:legal-ops] actionstep — pricing 65d unverified (pricing_checked 2026-10-16, SLA 60d)
+- refresh:A: [type:tool] [vertical:legal-ops] casepeer — pricing 65d unverified (pricing_checked 2026-10-16, SLA 60d)
+- refresh:A: [type:tool] [vertical:legal-ops] lexroom — pricing 66d unverified (pricing_checked 2026-10-15, SLA 60d)
+- refresh:A: [type:tool] [vertical:legal-ops] proplaintiff — pricing 63d unverified (pricing_checked 2026-10-18, SLA 60d)
+- refresh:A: [type:tool] [vertical:legal-ops] questel — pricing 65d unverified (pricing_checked 2026-10-16, SLA 60d)
+- refresh:A: [type:tool] [vertical:legal-ops] westlaw-advantage — pricing 63d unverified (pricing_checked 2026-10-18, SLA 60d)
+- refresh:A: [type:tool] [vertical:recruiting] adp — pricing 62d unverified (pricing_checked 2026-10-19, SLA 60d)
+- refresh:A: [type:tool] [vertical:recruiting] avionte — pricing 61d unverified (pricing_checked 2026-10-20, SLA 60d)
+- refresh:A: [type:tool] [vertical:recruiting] glassdoor — pricing 61d unverified (pricing_checked 2026-10-20, SLA 60d)
+- refresh:A: [type:tool] [vertical:recruiting] goodhire — pricing 67d unverified (pricing_checked 2026-10-14, SLA 60d)
+- refresh:A: [type:tool] [vertical:recruiting] pageup — pricing 61d unverified (pricing_checked 2026-10-20, SLA 60d)
+- refresh:A: [type:tool] [vertical:recruiting] screenloop — pricing 67d unverified (pricing_checked 2026-10-14, SLA 60d)
+- refresh:A: [type:tool] [vertical:recruiting] tofu — pricing 67d unverified (pricing_checked 2026-10-14, SLA 60d)
+- refresh:A: [type:tool] [vertical:recruiting] ukg — pricing 64d unverified (pricing_checked 2026-10-17, SLA 60d)
+- refresh:A: [type:tool] [vertical:recruiting] vincere — pricing 64d unverified (pricing_checked 2026-10-17, SLA 60d)
+- refresh:A: [type:tool] [vertical:recruiting] warden-ai — pricing 67d unverified (pricing_checked 2026-10-14, SLA 60d)
+- refresh:A: [type:tool] [vertical:revops] adobe-marketo-engage — pricing 63d unverified (pricing_checked 2026-10-18, SLA 60d)
+- refresh:A: [type:tool] [vertical:revops] airspeed — pricing 66d unverified (pricing_checked 2026-10-15, SLA 60d)
+- refresh:A: [type:tool] [vertical:revops] hunter — pricing 63d unverified (pricing_checked 2026-10-18, SLA 60d)
+- refresh:A: [type:tool] [vertical:revops] partnerstack — pricing 67d unverified (pricing_checked 2026-10-14, SLA 60d)
+- refresh:A: [type:tool] [vertical:revops] zerobounce — pricing 67d unverified (pricing_checked 2026-10-14, SLA 60d)
 - refresh:C: [type:tool] [vertical:revops] aisdr — material change found in aisdr-vs-artisan re-author 2026-12-18: pricing model changed — Solo $250 / Explore $900 / Scale $2,500 tiers replaced by pay-as-you-go $1.50 per person prospected (charged daily, no subscription) plus volume-priced team plans for 1,000+ contacts/mo (quarterly contracts, up to 40% lower per contact); Salesforce, AI video/voice notes and visitor tracking now team-plan only; Ami relabelled AI GTM agent; entry pricing_starts_at 250 is stale → slug: aisdr
 - refresh:C: [type:tool] [vertical:revops] artisan — material change found in aisdr-vs-artisan re-author 2026-12-18: pricing now published and self-serve — Free (300 credits), Intern $250/mo annual ($280 monthly, 10K credits), Employee $600/mo annual ($660 monthly, 25K credits), Enterprise sales-led; ~20 credits per person contacted; human power dialer $67/$75 per seat; new inbound agent Aaron (visitor ID, web chat) and paid-ads channel; entry says no published prices, annual prepaid only, pricing_starts_at null → slug: artisan
 - refresh:C: [type:comparison] [vertical:revops] aisdr-vs-artisan — body 182d stale (last_updated 2026-06-14, SLA 180d) → slug: aisdr-vs-artisan
