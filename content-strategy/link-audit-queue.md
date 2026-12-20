@@ -5612,3 +5612,105 @@ Same rules as before: only candidates named in a relationship field or in the bo
 - [tools:thomson-reuters-cocounsel] -> [tools:practical-law]: shares 1 vertical (legal-ops); named in relationship field; **name in body, unlinked** (source ob=2, need=1)
 - [tools:zapier] -> [tools:hubspot]: shares 1 vertical (revops); named in relationship field; name "HubSpot" not in body (source ob=2, need=1)
 - [tools:zapier] -> [tools:salesforce]: shares 1 vertical (revops); named in relationship field; name "Salesforce" not in body (source ob=2, need=1)
+
+## 2026-12-20
+
+### Auto-inserted this run (high confidence): 0
+
+16 high-confidence candidates, the same 16 as last run. Each shares 2 or more verticals and is named in a relationship field, but none has an unlinked mention in the body to use as an anchor. Following the conservative rule, no forced "integrates with X" sentences were added.
+
+- Deferred until a content refresh: chatgpt → google-drive/notion/slack; cursor → jira/linear/notion/slack; make → airtable/notion/slack; notion → google-drive/jira/slack; zapier → airtable/notion/slack.
+- `tools:notion`, `tools:juro` (0 outbound), `tools:chatgpt` and `tools:cursor` still need a content refresh that adds natural integration prose. This is the fifteenth run recommending one.
+
+### Below outbound floor with no candidate at all (1)
+
+- [workflows:pipeline-review-prompt-pack]: 1 outbound, floor 2 (unchanged since 2026-09-06).
+
+### Graph snapshot
+
+1579 EN entries: tools 972 (924 last run, +48), comparisons 233, workflows 127, learn 191, stacks 56 (+1). The untracked `content/tools/en/sable.mdx` (an in-progress authoring run) was in the working tree and is counted here, but it was not touched or committed.
+
+- **Outbound < floor: 23** (23 last run). Same entries as last run: 20 tools, 1 workflow, 2 learn. None of the new entries is below the outbound floor. Comparison links are served under `/en/vs/`; any audit script must map `vs` → comparisons or it will wrongly flag entries such as `tools:onit` and `learn:data-enrichment-strategies`.
+- **Inbound < floor: 534** (498 last run). **391 entries have zero inbound** (377 last run), and 217 of them are tools (215 last run). A dedicated inbound pass is still the highest-value link work available.
+- The ARCHITECTURE.md conflict is still unresolved (seventeenth run flagging it). It sets an 8-link composition floor and claims a CI link-budget gate that does not exist (ARCHITECTURE.md line 185), while this routine uses 3 outbound / 2 inbound.
+- No inserts were made, so `npm run validate:config` was not needed.
+
+### Medium confidence: 75
+
+Same rules as before: only candidates named in a relationship field or in the body are listed, capped at 6 per source entry. From this run the cap picks deterministically: entries with an unlinked name in the body first, then alphabetical by target. Some lines for capped sources (assembled, chattermill, enterpret, findem, ravio, eightfold) differ from last run for that reason only, not because the content changed. 39 lines are marked **name in body, unlinked**: do those first, they already have a natural anchor.
+
+- [tools:6sense] -> [tools:bombora]: shares 1 vertical (revops); **name in body, unlinked** (source ob=1, need=2)
+- [tools:6sense] -> [tools:hubspot]: shares 1 vertical (revops); named in relationship field; name "HubSpot" not in body (source ob=1, need=2)
+- [tools:6sense] -> [tools:linkedin-ads]: shares 1 vertical (revops); named in relationship field; name "LinkedIn Ads" not in body (source ob=1, need=2)
+- [tools:6sense] -> [tools:outreach]: shares 1 vertical (revops); named in relationship field; name "Outreach" not in body (source ob=1, need=2)
+- [tools:6sense] -> [tools:salesforce]: shares 1 vertical (revops); named in relationship field; name "Salesforce" not in body (source ob=1, need=2)
+- [tools:6sense] -> [tools:salesloft]: shares 1 vertical (revops); named in relationship field; name "Salesloft" not in body (source ob=1, need=2)
+- [tools:assembled] -> [tools:amazon-connect]: shares 1 vertical (customer-success); **name in body, unlinked** (source ob=1, need=2)
+- [tools:assembled] -> [tools:claude]: shares 1 vertical (customer-success); **name in body, unlinked** (source ob=1, need=2)
+- [tools:assembled] -> [tools:dialpad]: shares 1 vertical (customer-success); **name in body, unlinked** (source ob=1, need=2)
+- [tools:assembled] -> [tools:dixa]: shares 1 vertical (customer-success); **name in body, unlinked** (source ob=1, need=2)
+- [tools:assembled] -> [tools:five9]: shares 1 vertical (customer-success); **name in body, unlinked** (source ob=1, need=2)
+- [tools:assembled] -> [tools:genesys-cloud]: shares 1 vertical (customer-success); **name in body, unlinked** (source ob=1, need=2)
+- [tools:chattermill] -> [tools:aircall]: shares 1 vertical (customer-success); **name in body, unlinked** (source ob=2, need=1)
+- [tools:chattermill] -> [tools:asknicely]: shares 1 vertical (customer-success); named in relationship field; **name in body, unlinked** (source ob=2, need=1)
+- [tools:chattermill] -> [tools:claude]: shares 1 vertical (customer-success); named in relationship field; **name in body, unlinked** (source ob=2, need=1)
+- [tools:chattermill] -> [tools:claude-code]: shares 1 vertical (customer-success); **name in body, unlinked** (source ob=2, need=1)
+- [tools:chattermill] -> [tools:delighted]: shares 1 vertical (customer-success); named in relationship field; **name in body, unlinked** (source ob=2, need=1)
+- [tools:chattermill] -> [tools:dixa]: shares 1 vertical (customer-success); **name in body, unlinked** (source ob=2, need=1)
+- [tools:demandbase] -> [tools:hubspot]: shares 1 vertical (revops); named in relationship field; name "HubSpot" not in body (source ob=2, need=1)
+- [tools:demandbase] -> [tools:linkedin-ads]: shares 1 vertical (revops); named in relationship field; name "LinkedIn Ads" not in body (source ob=2, need=1)
+- [tools:demandbase] -> [tools:outreach]: shares 1 vertical (revops); named in relationship field; name "Outreach" not in body (source ob=2, need=1)
+- [tools:demandbase] -> [tools:salesloft]: shares 1 vertical (revops); named in relationship field; name "Salesloft" not in body (source ob=2, need=1)
+- [tools:discourse] -> [tools:circle-so]: shares 1 vertical (customer-success); **name in body, unlinked** (source ob=2, need=1)
+- [tools:discourse] -> [tools:higher-logic-vanilla]: shares 1 vertical (customer-success); **name in body, unlinked** (source ob=2, need=1)
+- [tools:discourse] -> [tools:khoros]: shares 1 vertical (customer-success); **name in body, unlinked** (source ob=2, need=1)
+- [tools:discourse] -> [tools:salesforce]: shares 1 vertical (customer-success); named in relationship field; **name in body, unlinked** (source ob=2, need=1)
+- [tools:discourse] -> [tools:zendesk]: shares 1 vertical (customer-success); named in relationship field; **name in body, unlinked** (source ob=2, need=1)
+- [tools:discourse] -> [tools:slack]: shares 1 vertical (customer-success); named in relationship field; name "Slack" not in body (source ob=2, need=1)
+- [tools:eightfold] -> [tools:greenhouse]: shares 1 vertical (recruiting); named in relationship field; name "Greenhouse" not in body (source ob=2, need=1)
+- [tools:eightfold] -> [tools:icims]: shares 1 vertical (recruiting); named in relationship field; name "iCIMS" not in body (source ob=2, need=1)
+- [tools:enterpret] -> [tools:amplitude]: shares 1 vertical (customer-success); named in relationship field; **name in body, unlinked** (source ob=1, need=2)
+- [tools:enterpret] -> [tools:chattermill]: shares 1 vertical (customer-success); **name in body, unlinked** (source ob=1, need=2)
+- [tools:enterpret] -> [tools:claude]: shares 1 vertical (customer-success); **name in body, unlinked** (source ob=1, need=2)
+- [tools:enterpret] -> [tools:discourse]: shares 1 vertical (customer-success); **name in body, unlinked** (source ob=1, need=2)
+- [tools:enterpret] -> [tools:elevenlabs]: shares 1 vertical (customer-success); **name in body, unlinked** (source ob=1, need=2)
+- [tools:enterpret] -> [tools:front]: shares 1 vertical (customer-success); named in relationship field; **name in body, unlinked** (source ob=1, need=2)
+- [tools:evenup] -> [tools:proplaintiff]: shares 1 vertical (legal-ops); **name in body, unlinked** (source ob=2, need=1)
+- [tools:everlaw] -> [tools:spellbook]: shares 1 vertical (legal-ops); **name in body, unlinked** (source ob=2, need=1)
+- [tools:everlaw] -> [tools:google-workspace]: shares 1 vertical (legal-ops); named in relationship field; name "Google Workspace" not in body (source ob=2, need=1)
+- [tools:everlaw] -> [tools:slack]: shares 1 vertical (legal-ops); named in relationship field; name "Slack" not in body (source ob=2, need=1)
+- [tools:everstage] -> [tools:chargebee]: shares 1 vertical (revops); **name in body, unlinked** (source ob=1, need=2)
+- [tools:everstage] -> [tools:claude]: shares 1 vertical (revops); **name in body, unlinked** (source ob=1, need=2)
+- [tools:everstage] -> [tools:cursor]: shares 1 vertical (revops); **name in body, unlinked** (source ob=1, need=2)
+- [tools:everstage] -> [tools:hubspot]: shares 1 vertical (revops); named in relationship field; **name in body, unlinked** (source ob=1, need=2)
+- [tools:everstage] -> [tools:maxio]: shares 1 vertical (revops); **name in body, unlinked** (source ob=1, need=2)
+- [tools:everstage] -> [tools:microsoft-teams]: shares 1 vertical (revops); **name in body, unlinked** (source ob=1, need=2)
+- [tools:findem] -> [tools:ashby]: shares 1 vertical (recruiting); named in relationship field; name "Ashby" not in body (source ob=1, need=2)
+- [tools:findem] -> [tools:greenhouse]: shares 1 vertical (recruiting); named in relationship field; name "Greenhouse" not in body (source ob=1, need=2)
+- [tools:findem] -> [tools:icims]: shares 1 vertical (recruiting); named in relationship field; name "iCIMS" not in body (source ob=1, need=2)
+- [tools:findem] -> [tools:lever]: shares 1 vertical (recruiting); named in relationship field; name "Lever" not in body (source ob=1, need=2)
+- [tools:findem] -> [tools:workday]: shares 1 vertical (recruiting); named in relationship field; name "Workday" not in body (source ob=1, need=2)
+- [tools:juro] -> [tools:google-drive]: shares 1 vertical (legal-ops); named in relationship field; name "Google Drive" not in body (source ob=0, need=3)
+- [tools:juro] -> [tools:slack]: shares 1 vertical (legal-ops); named in relationship field; name "Slack" not in body (source ob=0, need=3)
+- [tools:linksquares] -> [tools:slack]: shares 1 vertical (legal-ops); named in relationship field; name "Slack" not in body (source ob=1, need=2)
+- [tools:make] -> [tools:hubspot]: shares 1 vertical (revops); named in relationship field; name "HubSpot" not in body (source ob=2, need=1)
+- [tools:make] -> [tools:salesforce]: shares 1 vertical (revops); named in relationship field; name "Salesforce" not in body (source ob=2, need=1)
+- [tools:notion] -> [tools:hubspot]: shares 1 vertical (revops); named in relationship field; name "HubSpot" not in body (source ob=2, need=1)
+- [tools:notion] -> [tools:salesforce]: shares 1 vertical (revops); named in relationship field; name "Salesforce" not in body (source ob=2, need=1)
+- [tools:ravio] -> [tools:aon-radford]: shares 1 vertical (recruiting); **name in body, unlinked** (source ob=1, need=2)
+- [tools:ravio] -> [tools:ashby]: shares 1 vertical (recruiting); named in relationship field; **name in body, unlinked** (source ob=1, need=2)
+- [tools:ravio] -> [tools:bamboohr]: shares 1 vertical (recruiting); named in relationship field; **name in body, unlinked** (source ob=1, need=2)
+- [tools:ravio] -> [tools:deel]: shares 1 vertical (recruiting); **name in body, unlinked** (source ob=1, need=2)
+- [tools:ravio] -> [tools:greenhouse]: shares 1 vertical (recruiting); named in relationship field; **name in body, unlinked** (source ob=1, need=2)
+- [tools:ravio] -> [tools:gusto]: shares 1 vertical (recruiting); **name in body, unlinked** (source ob=1, need=2)
+- [tools:thomson-reuters-cocounsel] -> [tools:practical-law]: shares 1 vertical (legal-ops); named in relationship field; **name in body, unlinked** (source ob=2, need=1)
+- [tools:thomson-reuters-cocounsel] -> [tools:ironclad]: shares 1 vertical (legal-ops); named in relationship field; name "Ironclad" not in body (source ob=2, need=1)
+- [tools:zapier] -> [tools:hubspot]: shares 1 vertical (revops); named in relationship field; name "HubSpot" not in body (source ob=2, need=1)
+- [tools:zapier] -> [tools:salesforce]: shares 1 vertical (revops); named in relationship field; name "Salesforce" not in body (source ob=2, need=1)
+- [learn:churn-rate-calculation] -> [tools:churnzero]: shares 1 vertical (customer-success); named in relationship field; name "ChurnZero" not in body (source ob=1, need=1)
+- [learn:churn-rate-calculation] -> [tools:gainsight]: shares 1 vertical (customer-success); named in relationship field; name "Gainsight" not in body (source ob=1, need=1)
+- [learn:churn-rate-calculation] -> [tools:totango]: shares 1 vertical (customer-success); named in relationship field; name "Totango" not in body (source ob=1, need=1)
+- [learn:ltv-cac] -> [tools:gainsight]: shares 1 vertical (revops); named in relationship field; name "Gainsight" not in body (source ob=1, need=1)
+- [learn:ltv-cac] -> [tools:hubspot]: shares 1 vertical (revops); named in relationship field; name "HubSpot" not in body (source ob=1, need=1)
+- [learn:ltv-cac] -> [tools:salesforce]: shares 1 vertical (revops); named in relationship field; name "Salesforce" not in body (source ob=1, need=1)
+- [learn:ltv-cac] -> [workflows:forecast-meeting-prep-skill]: shares 1 vertical (revops); named in relationship field; name "Prepare a forecast meeting from two weekly pipeline snapshots" not in body (source ob=1, need=1)
