@@ -27,7 +27,7 @@ Each line carries at most one lifecycle marker, appended in place:
 
 ## Refresh queue
 
-- refresh:C: [type:comparison] [vertical:legal-ops] definely-vs-spellbook — body 182d stale (last_updated 2026-06-21, SLA 180d)
+- refresh:C: [type:comparison] [vertical:legal-ops] definely-vs-spellbook — body 182d stale (last_updated 2026-06-21, SLA 180d) → claimed: refresh 2026-12-20T21:13:10Z
 - refresh:C: [type:comparison] [vertical:legal-ops] evenup-vs-eve-legal — body 183d stale (last_updated 2026-06-20, SLA 180d)
 - refresh:C: [type:comparison] [vertical:legal-ops] ivo-vs-spellbook — body 181d stale (last_updated 2026-06-22, SLA 180d)
 - refresh:C: [type:comparison] [vertical:recruiting] apriora-vs-hirevue — body 183d stale (last_updated 2026-06-20, SLA 180d)
