@@ -27,7 +27,7 @@ Each line carries at most one lifecycle marker, appended in place:
 
 ## Refresh queue
 
-- refresh:C: [type:tool] [vertical:legal-ops] spellbook — material change found in definely-vs-spellbook re-author 2026-12-20: Autonomous Contract Management went GA Oct 2026 (entry still says waitlist), DocuSign integration for ACM customers Nov 2026, Google Docs now a listed drafting surface (entry says Word-only, Google Drive reads files only), rebrand to "contract AI" Dec 1 2026, 5,000+ legal teams (entry 4,500+), pricing page now quotes on users + contract volume + org size with Repository and ACM scoped separately; security page lists SOC 2 Type II, HIPAA, GDPR, EU AI Act, TX-RAMP L2 → claimed: refresh 2026-12-21T01:13:18Z
+- refresh:C: [type:tool] [vertical:legal-ops] spellbook — material change found in definely-vs-spellbook re-author 2026-12-20: Autonomous Contract Management went GA Oct 2026 (entry still says waitlist), DocuSign integration for ACM customers Nov 2026, Google Docs now a listed drafting surface (entry says Word-only, Google Drive reads files only), rebrand to "contract AI" Dec 1 2026, 5,000+ legal teams (entry 4,500+), pricing page now quotes on users + contract volume + org size with Repository and ACM scoped separately; security page lists SOC 2 Type II, HIPAA, GDPR, EU AI Act, TX-RAMP L2 → slug: spellbook
 - refresh:C: [type:comparison] [vertical:legal-ops] definely-vs-spellbook — body 182d stale (last_updated 2026-06-21, SLA 180d) → slug: definely-vs-spellbook
 - refresh:C: [type:comparison] [vertical:legal-ops] evenup-vs-eve-legal — body 183d stale (last_updated 2026-06-20, SLA 180d)
 - refresh:C: [type:comparison] [vertical:legal-ops] ivo-vs-spellbook — body 181d stale (last_updated 2026-06-22, SLA 180d)
