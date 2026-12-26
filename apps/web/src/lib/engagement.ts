@@ -19,6 +19,12 @@ declare global {
 export function engagementPayload(name: string, input: Details): Record<string, string> | undefined {
   const locale = typeof input.locale === "string" && LOCALES.includes(input.locale) ? input.locale : undefined;
   if (!locale) return undefined;
+  if (name === "ad_enquiry") {
+    const { placement, action } = input;
+    if (placement !== "general" && placement !== "tool-sidebar" && placement !== "vertical-banner") return undefined;
+    if (action !== "email" && action !== "copy") return undefined;
+    return { locale, placement, action };
+  }
   if (name === "newsletter_signup") {
     return {
       locale,
@@ -113,6 +119,13 @@ export function installEngagementControls(doc: Document, win: Window): void {
     if (!control) return;
     const data = control.dataset;
     const details = { workflow_slug: data.workflowSlug, placement: data.placement, artifact_type: data.artifactType, download_kind: data.downloadKind };
+
+    if (data.ooligoEvent === "ad_enquiry") {
+      if (control instanceof HTMLAnchorElement && control.protocol === "mailto:") {
+        track("ad_enquiry", { placement: data.placement, action: "email" });
+      }
+      return;
+    }
 
     if (data.ooligoCopy === SAMPLE_COMMAND && control instanceof HTMLButtonElement) {
       if (control.disabled || data.workflowSlug !== SAMPLE_WORKFLOW) return;
