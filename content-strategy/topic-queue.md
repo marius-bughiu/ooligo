@@ -23,10 +23,61 @@ Each line carries at most one lifecycle marker, appended in place:
 
 `refresh:` items live in the top `## Refresh queue` section and carry a tier prefix — `refresh:A:` (verify pricing, one frontmatter field), `refresh:B:` (pricing patch), `refresh:C:` (full 6-locale re-author). Only Tier C consumes a full authoring slot. New-content items live under `## Tools`, `## Comparisons`, `## Workflows`, `## Learn`, `## Stacks`.
 
-`last-swept: 2026-12-20`
+`last-swept: 2026-12-27`
 
 ## Refresh queue
 
+- refresh:C: [type:stack] [vertical:legal-ops] enterprise-clm-stack — cascade (material: spellbook 2026-12-21 > stack's last_updated 2026-08-23)
+- refresh:C: [type:stack] [vertical:legal-ops] legal-ops-team-of-one-stack — cascade (material: spellbook 2026-12-21 > stack's last_updated 2026-08-24)
+- refresh:C: [type:stack] [vertical:legal-ops] mid-market-legal-ops-stack — cascade (material: spellbook 2026-12-21 > stack's last_updated 2026-08-27)
+- refresh:C: [type:comparison] [vertical:cross] dust-vs-relevance-ai — body 186d stale (last_updated 2026-06-24, SLA 180d)
+- refresh:C: [type:comparison] [vertical:cross] gumloop-vs-n8n — body 184d stale (last_updated 2026-06-26, SLA 180d)
+- refresh:C: [type:comparison] [vertical:cross] lindy-vs-gumloop — body 185d stale (last_updated 2026-06-25, SLA 180d)
+- refresh:C: [type:tool] [vertical:legal-ops] eudia — body 187d stale (last_updated 2026-06-23, SLA 180d)
+- refresh:A: [type:tool] [vertical:cross] box — pricing 67d unverified (pricing_checked 2026-10-21, SLA 60d)
+- refresh:A: [type:tool] [vertical:cross] databricks — pricing 67d unverified (pricing_checked 2026-10-21, SLA 60d)
+- refresh:A: [type:tool] [vertical:cross] google-bigquery — pricing 67d unverified (pricing_checked 2026-10-21, SLA 60d)
+- refresh:A: [type:tool] [vertical:cross] google-drive — pricing 61d unverified (pricing_checked 2026-10-27, SLA 60d)
+- refresh:A: [type:tool] [vertical:cross] microsoft-sharepoint — pricing 67d unverified (pricing_checked 2026-10-21, SLA 60d)
+- refresh:A: [type:tool] [vertical:cross] microsoft-teams — pricing 61d unverified (pricing_checked 2026-10-27, SLA 60d)
+- refresh:A: [type:tool] [vertical:cross] tableau — pricing 67d unverified (pricing_checked 2026-10-21, SLA 60d)
+- refresh:A: [type:tool] [vertical:cross] typesafe-jev — pricing 67d unverified (pricing_checked 2026-10-21, SLA 60d)
+- refresh:A: [type:tool] [vertical:customer-success] docebo — pricing 61d unverified (pricing_checked 2026-10-27, SLA 60d)
+- refresh:A: [type:tool] [vertical:customer-success] gainsight-px — pricing 61d unverified (pricing_checked 2026-10-27, SLA 60d)
+- refresh:A: [type:tool] [vertical:customer-success] khoros — pricing 61d unverified (pricing_checked 2026-10-27, SLA 60d)
+- refresh:A: [type:tool] [vertical:customer-success] salesforce-service-cloud — pricing 62d unverified (pricing_checked 2026-10-26, SLA 60d)
+- refresh:A: [type:tool] [vertical:legal-ops] adobe-acrobat-sign — pricing 63d unverified (pricing_checked 2026-10-25, SLA 60d)
+- refresh:A: [type:tool] [vertical:legal-ops] bighand — pricing 63d unverified (pricing_checked 2026-10-25, SLA 60d)
+- refresh:A: [type:tool] [vertical:legal-ops] billables-ai — pricing 65d unverified (pricing_checked 2026-10-23, SLA 60d)
+- refresh:A: [type:tool] [vertical:legal-ops] datasite — pricing 65d unverified (pricing_checked 2026-10-23, SLA 60d)
+- refresh:A: [type:tool] [vertical:legal-ops] ebrevia — pricing 64d unverified (pricing_checked 2026-10-24, SLA 60d)
+- refresh:A: [type:tool] [vertical:legal-ops] elite-3e — pricing 66d unverified (pricing_checked 2026-10-22, SLA 60d)
+- refresh:A: [type:tool] [vertical:legal-ops] epiq — pricing 63d unverified (pricing_checked 2026-10-25, SLA 60d)
+- refresh:A: [type:tool] [vertical:legal-ops] glm-legal — pricing 67d unverified (pricing_checked 2026-10-21, SLA 60d)
+- refresh:A: [type:tool] [vertical:legal-ops] lawpay — pricing 66d unverified (pricing_checked 2026-10-22, SLA 60d)
+- refresh:A: [type:tool] [vertical:legal-ops] legatics — pricing 63d unverified (pricing_checked 2026-10-25, SLA 60d)
+- refresh:A: [type:tool] [vertical:legal-ops] lex-machina — pricing 65d unverified (pricing_checked 2026-10-23, SLA 60d)
+- refresh:A: [type:tool] [vertical:legal-ops] microsoft-copilot-for-legal — pricing 64d unverified (pricing_checked 2026-10-24, SLA 60d)
+- refresh:A: [type:tool] [vertical:legal-ops] practical-law — pricing 66d unverified (pricing_checked 2026-10-22, SLA 60d)
+- refresh:A: [type:tool] [vertical:legal-ops] red-oak — pricing never verified (no pricing_checked, SLA 60d)
+- refresh:A: [type:tool] [vertical:legal-ops] saifr — pricing never verified (no pricing_checked, SLA 60d)
+- refresh:A: [type:tool] [vertical:legal-ops] thomson-reuters-highq — pricing 63d unverified (pricing_checked 2026-10-25, SLA 60d)
+- refresh:A: [type:tool] [vertical:legal-ops] wolters-kluwer-elm — pricing 65d unverified (pricing_checked 2026-10-23, SLA 60d)
+- refresh:A: [type:tool] [vertical:recruiting] clearco — pricing 62d unverified (pricing_checked 2026-10-26, SLA 60d)
+- refresh:A: [type:tool] [vertical:recruiting] hackerearth — pricing 63d unverified (pricing_checked 2026-10-25, SLA 60d)
+- refresh:A: [type:tool] [vertical:recruiting] hiringthing — pricing 62d unverified (pricing_checked 2026-10-26, SLA 60d)
+- refresh:A: [type:tool] [vertical:recruiting] jobadder — pricing 63d unverified (pricing_checked 2026-10-25, SLA 60d)
+- refresh:A: [type:tool] [vertical:recruiting] pave — pricing 62d unverified (pricing_checked 2026-10-26, SLA 60d)
+- refresh:A: [type:tool] [vertical:recruiting] tempworks — pricing 62d unverified (pricing_checked 2026-10-26, SLA 60d)
+- refresh:A: [type:tool] [vertical:revops] aligned — pricing 66d unverified (pricing_checked 2026-10-22, SLA 60d)
+- refresh:A: [type:tool] [vertical:revops] conga-cpq — pricing 65d unverified (pricing_checked 2026-10-23, SLA 60d)
+- refresh:A: [type:tool] [vertical:revops] consensus — pricing 66d unverified (pricing_checked 2026-10-22, SLA 60d)
+- refresh:A: [type:tool] [vertical:revops] crayon — pricing 65d unverified (pricing_checked 2026-10-23, SLA 60d)
+- refresh:A: [type:tool] [vertical:revops] demandtools — pricing 64d unverified (pricing_checked 2026-10-24, SLA 60d)
+- refresh:A: [type:tool] [vertical:revops] letter-ai — pricing 66d unverified (pricing_checked 2026-10-22, SLA 60d)
+- refresh:A: [type:tool] [vertical:revops] salesforce-account-engagement — pricing 64d unverified (pricing_checked 2026-10-24, SLA 60d)
+- refresh:A: [type:tool] [vertical:revops] sumble — pricing 65d unverified (pricing_checked 2026-10-23, SLA 60d)
+- refresh:A: [type:tool] [vertical:revops] twilio-segment — pricing 66d unverified (pricing_checked 2026-10-22, SLA 60d)
 - refresh:C: [type:stack] [vertical:legal-ops] personal-injury-ai-stack — material change found in evenup re-author 2026-12-26: EvenUp section predates the PLAAS staffed service (May 2026), Expert vs Express Demands and LexisNexis Protégé in Companion (Oct 2026); cites 10,000 cases/week (now 20,000) and $200-500 per-user seats, but EvenUp now quotes per case; the ~$300 per-demand figure traces to a competitor page and is unconfirmed; standard terms v9.3.26 let EvenUp terminate on 30 days notice → slug: personal-injury-ai-stack
 - refresh:C: [type:comparison] [vertical:customer-success] alternatives-to-decagon — material change found in decagon-vs-intercom re-author 2026-12-23: Salesforce completed the Fin acquisition 2026-09-10 (entry says pending, close expected Q4 FY2027); entry calls Decagon "the independent one", but Business Insider (2026-10-13) reported a bank hired and early sale talks (ServiceNow denied interest) and The Information (2026-11-30) a ~$300M raise at $6B alongside inbound acquisition interest; $50K platform fee behind the 8,500/month crossover is unconfirmed by Decagon; Fin voice now $1.99 per outcome, $49/month minimum → slug: alternatives-to-decagon
 - refresh:C: [type:tool] [vertical:customer-success] ada — material change found in alternatives-to-decagon re-author 2026-12-24: merger with Dialpad announced 2026-11-04 (expected close ~2026-11-12, no closing notice found; Craig Walker CEO, Mike Murchison Chief AI Officer; Ada says contracts, pricing and integrations continue, no end date) per ada.cx/media-center; entry still presents Ada as independent. Also a maths error: the entry says per-resolution billing is cheaper at a flat 25% resolution rate, but at its own $0.35 vs $1.50 rates the break-even is ~23%, so per-conversation is already cheaper at 25%; the old Decagon/Lorikeet framing should be rechecked too → slug: ada
