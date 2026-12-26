@@ -158,7 +158,7 @@ Each line carries at most one lifecycle marker, appended in place:
 - refresh:C: [type:tool] [vertical:revops] crossbeam — body 197d stale (last_updated 2026-05-23, SLA 180d)
 - refresh:C: [type:tool] [vertical:customer-success] decagon — body 183d stale (last_updated 2026-06-06, SLA 180d)
 - refresh:C: [type:tool] [vertical:legal-ops] definely — body 185d stale (last_updated 2026-06-04, SLA 180d)
-- refresh:C: [type:tool] [vertical:legal-ops] evenup — body 186d stale (last_updated 2026-06-03, SLA 180d); material found 2026-12-25 in evenup-vs-eve-legal re-author: PLAAS staffed service launched May 2026, LexisNexis Protégé live in Companion Oct 2026, $150M+ contracted revenue and 30% of top-100 PI firms (entry says 20%), pricing is per case, not seats; plaintiff in trade-secret suit against Eve
+- refresh:C: [type:tool] [vertical:legal-ops] evenup — body 186d stale (last_updated 2026-06-03, SLA 180d); material found 2026-12-25 in evenup-vs-eve-legal re-author: PLAAS staffed service launched May 2026, LexisNexis Protégé live in Companion Oct 2026, $150M+ contracted revenue and 30% of top-100 PI firms (entry says 20%), pricing is per case, not seats; plaintiff in trade-secret suit against Eve → claimed: refresh 2026-12-26T01:13:54Z
 - refresh:C: [type:tool] [vertical:customer-success] forethought — body 183d stale (last_updated 2026-06-06, SLA 180d)
 - refresh:C: [type:tool] [vertical:customer-success] freshdesk — body 183d stale (last_updated 2026-06-06, SLA 180d)
 - refresh:C: [type:tool] [vertical:customer-success] gladly — body 183d stale (last_updated 2026-06-06, SLA 180d)
