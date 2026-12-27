@@ -203,6 +203,30 @@ test("actual newsletter handler counts only an accepted response and keeps succe
 
 const artifactSource = readFileSync(new URL("../components/ArtifactBrowser.astro", import.meta.url), "utf8").match(/<script is:inline define:vars=\{\{ id, artifactSlug, artifactType, locale \}\}>([\s\S]*?)<\/script>/)![1]!;
 
+test("the files link restores the overview from a file preview without counting a download", () => {
+  const overview = new Map([["data-pane", "overview"], ["data-active", "false"]]);
+  const preview = new Map([["data-pane-file", "0"], ["data-active", "true"]]);
+  const panes = [overview, preview].map(attributes => ({
+    getAttribute: (name: string) => attributes.get(name),
+    setAttribute: (name: string, value: string) => attributes.set(name, value),
+  }));
+  const root = { querySelectorAll: (selector: string) => selector === ".ab-pane" ? panes : [] };
+  let follow: () => void = () => assert.fail("missing files link handler");
+  const link = { addEventListener: (name: string, fn: () => void) => {
+    if (name === "click") follow = fn;
+  } };
+  const events: unknown[][] = [];
+  vm.runInNewContext(artifactSource, {
+    id: "ab-demo", artifactSlug: "demo",
+    document: { querySelector: (selector: string) => selector === 'a[href="#ab-demo-files"]' ? link : root },
+    window: { ooligoTrack: (...args: unknown[]) => events.push(args) },
+  });
+  follow();
+  assert.equal(overview.get("aria-hidden"), "false");
+  assert.equal(preview.get("aria-hidden"), "true");
+  assert.deepEqual(events, []);
+});
+
 test("actual artifact handlers distinguish download clicks from successful clipboard writes", async () => {
   for (const allowed of [true, false]) {
     const events: unknown[][] = [];
@@ -215,7 +239,8 @@ test("actual artifact handlers distinguish download clicks from successful clipb
       querySelector: () => ({ textContent: "private artifact contents" }),
     };
     vm.runInNewContext(artifactSource, {
-      id: "demo", artifactSlug: "demo", artifactType: "prompt", locale: "en", document: { querySelector: () => root },
+      id: "demo", artifactSlug: "demo", artifactType: "prompt", locale: "en",
+      document: { querySelector: (selector: string) => selector.startsWith(".ab-layout") ? root : null },
       navigator: { clipboard: { writeText: async () => { if (!allowed) throw new Error("blocked"); } } },
       window: { ooligoTrack: (...args: unknown[]) => events.push(args) }, setTimeout() {},
     });

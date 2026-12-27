@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import matter from "gray-matter";
-import { prioritizeLinks, selectToolLinks, selectVerticalLinks, TOOL_LINKS, VERTICAL_LINKS } from "./relatedLinks";
+import { prioritizeLinks, selectToolBundle, selectToolLinks, selectVerticalLinks, TOOL_LINKS, VERTICAL_LINKS } from "./relatedLinks";
+import { workflowZipUrl } from "./workflowBundle";
 
 type Data = Parameters<typeof selectToolLinks>[1] & { ooligo_score?: number | null };
 type Entry = { data: Data };
@@ -93,6 +96,38 @@ test("fallbacks prefer real relationships over alphabetical order and ignore qua
   assert.deepEqual(slugs(selected.learn), ["z-workflow-guide", "a-related-tool"]);
   assert.deepEqual(slugs(input.tools), ["target", "a-unrelated", "z-compared"]);
   assert.deepEqual(slugs(prioritizeLinks([entry("z"), entry("a"), entry("a")], { locale: "en", limit: 3 })), ["a", "z"]);
+});
+
+test("the header offers one local bundle for this tool and preserves editorial paths", () => {
+  const tool = { data: { slug: "crm", locale: "fr" } };
+  const entry = (slug: string, locale = "fr", target = "crm") =>
+    ({ data: { slug, locale, tools_used: [target] } });
+  const others = [entry("untranslated", "en"), entry("alternative", "fr", "other"), entry("guide")];
+  const available = (slug: string) => slug !== "guide";
+  assert.equal(selectToolBundle(tool, others, available), undefined);
+  const featured = entry("first");
+  const options = [...others, featured, entry("second")];
+  assert.equal(selectToolBundle(tool, options, available), featured);
+  assert.equal(selectToolBundle({ ...tool, body: "[Guide](/fr/workflows/guide/)" }, options, available), undefined);
+});
+
+test("bundle links need both a source directory and a generated nonempty ZIP", t => {
+  const base = mkdtempSync(join(tmpdir(), "workflow-files-"));
+  t.after(() => rmSync(base, { recursive: true, force: true }));
+  const dir = join(base, "public", "artifacts");
+  mkdirSync(dir, { recursive: true });
+  const zip = join(dir, "demo.zip");
+  writeFileSync(zip, "stale");
+  assert.equal(workflowZipUrl("demo", base), undefined);
+  mkdirSync(join(dir, "demo"));
+  assert.equal(workflowZipUrl("demo", base), undefined);
+  writeFileSync(join(dir, "demo", "README.md"), "Instructions");
+  rmSync(zip);
+  assert.equal(workflowZipUrl("demo", base), undefined);
+  writeFileSync(zip, "");
+  assert.equal(workflowZipUrl("demo", base), undefined);
+  writeFileSync(zip, "fixture");
+  assert.equal(workflowZipUrl("demo", base), "/artifacts/demo.zip");
 });
 
 test("automatic tool clusters retain distinct identities and all detail rails stay locale-safe", () => {
