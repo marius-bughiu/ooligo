@@ -44,6 +44,54 @@ test("broken encoded links and localized missing entries are not mistaken for as
   assert.match(linkProblem("/en/tools/missing.html", "/en/tools/clay/", index), /no page/);
 });
 
+test("translated articles get a local detail link suggestion only when its route exists", () => {
+  const sections = { comparisons: "vs", learn: "learn", stacks: "stacks", tools: "tools", workflows: "workflows" };
+  for (const [collection, section] of Object.entries(sections)) {
+    const article = doc("learn", "pt-BR", "guide", `Intro\n[Leia](/en/${section}/clay?via=guide#start)`);
+    const original = doc(collection, "en", "clay");
+    const translation = doc(collection, "pt-BR", "clay");
+    assert.deepEqual(checkDocuments([original, article], config).problems, []);
+    const { problems } = checkDocuments([original, translation, { ...article, lineOffset: 6 }], config);
+    assert.equal(problems.length, 1);
+    assert.equal(problems[0].file, article.file);
+    assert.equal(problems[0].line, 8);
+    assert.equal(problems[0].href, `/en/${section}/clay?via=guide#start`);
+    assert.ok(problems[0].reason.includes(`/pt-BR/${section}/clay?via=guide#start`));
+  }
+});
+
+test("English references, absolute URLs and literal hrefs are checked without touching examples", () => {
+  const body = [
+    "[Producto][ref]",
+    "[Producto](https://www.ooligo.com/en/tools/clay/)",
+    '<a href="/en/tools/clay/">Clay</a>',
+    "[Local](/es/tools/clay/)",
+    "`[Código](/en/tools/clay/)`",
+    "~~~md", "[Ejemplo](/en/tools/clay/)", "~~~",
+    "", "[ref]: /en/tools/clay/",
+  ].join("\n");
+  const result = checkDocuments([...documents, doc("learn", "es", "guide", body)], config);
+  assert.equal(result.checked, 4);
+  assert.deepEqual(result.problems.map((p) => p.line).sort(), [1, 2, 3]);
+  assert.ok(result.problems.every((p) => p.reason.includes("/es/tools/clay/")));
+});
+
+test("an explicit English link or the original article is allowed, but still must exist", () => {
+  const body = [
+    '<a hrefLang="en" href="/en/tools/clay/">Clay (English)</a>',
+    '<a href="/en/tools/clay/" hreflang={"en"}>English</a>',
+    "[Original](/en/learn/guide/)",
+    "[English index](/en/tools/)",
+    '<a hrefLang="en" href="/en/tools/gone/">Missing</a>',
+    '<a hrefLang="es" href="/en/tools/clay/">Wrong language</a>',
+  ].join("\n");
+  const result = checkDocuments([...documents, doc("learn", "en", "guide"), doc("learn", "es", "guide", body)], config);
+  assert.equal(result.checked, 6);
+  assert.deepEqual(result.problems.map((p) => p.line), [5, 6]);
+  assert.match(result.problems[0].reason, /no page/);
+  assert.match(result.problems[1].reason, /\/es\/tools\/clay\//);
+});
+
 test("Markdown links support angle destinations, link titles, escaped and balanced parentheses", () => {
   const links = extractLinks('[Clay](/en/tools/clay/ "Tool")\n[Guide](</en/learn/guide/>)\n[URL](https://example.com/a_(b))\n[Escaped](/en/learn/a\\(b\\)/)');
   assert.deepEqual(links, [

@@ -4,6 +4,8 @@
  * Uses the same frontmatter routes as build:page, but checks the entire catalog
  * and does not exempt previously broken links. Scope: Markdown links/references,
  * autolinks and literal HTML/MDX hrefs to content, vertical and static pages.
+ * Translated articles should link to translated detail pages when available.
+ * Mark intentional English links with <a hrefLang="en" href="...">.
  * Assets, dynamic JSX URLs and fragment IDs still need their own/build checks.
  */
 import { readFileSync, readdirSync } from "node:fs";
@@ -63,7 +65,9 @@ function destination(source, start) {
 export function extractLinks(body) {
   let source = linkSource(body);
   const links = [];
-  const add = (href, offset) => links.push({ href: decodeHref(href), line: source.slice(0, offset).split("\n").length });
+  const add = (href, offset, attributes = {}) => links.push({
+    href: decodeHref(href), line: source.slice(0, offset).split("\n").length, ...attributes,
+  });
   const definitions = new Map();
   const definitionPattern = /^ {0,3}\[([^\]\n]+)\]:[ \t]*/gm;
   const spans = [];
@@ -88,7 +92,10 @@ export function extractLinks(body) {
   }
   for (const match of source.matchAll(/<[A-Za-z][\w.-]*\b[^>]*>/g)) {
     const href = /\bhref\s*=\s*(?:\{\s*)?(?:"([^"]*)"|'([^']*)')/.exec(match[0]);
-    if (href) add(href[1] ?? href[2], match.index);
+    if (href) {
+      const hreflang = /\shreflang\s*=\s*(?:\{\s*)?["']([\w-]+)["']/i.exec(match[0])?.[1];
+      add(href[1] ?? href[2], match.index, hreflang ? { hreflang } : {});
+    }
   }
   for (const match of source.matchAll(/<(https?:\/\/[^\s<>]+)>/g)) add(match[1], match.index);
   return links;
@@ -118,7 +125,7 @@ export function createRouteIndex(documents, locales, verticals, staticPaths = []
   return { routes, locales, problems };
 }
 
-export function linkProblem(href, pageUrl, index) {
+export function linkProblem(href, pageUrl, index, hreflang) {
   if (!href || href.startsWith("#")) return undefined;
   let target;
   try { target = new URL(href, ORIGIN + pageUrl); } catch { return "invalid link URL"; }
@@ -126,8 +133,21 @@ export function linkProblem(href, pageUrl, index) {
   let pathname;
   try { pathname = decodeURIComponent(target.pathname); } catch { return "invalid URL encoding"; }
   const normalized = pathname === "/" ? "/" : pathname.replace(/\/+$/, "") + "/";
-  if (normalized === "/" || index.routes.has(normalized)) return null;
+  if (normalized === "/") return null;
   const parts = pathname.split("/").filter(Boolean);
+  if (index.routes.has(normalized)) {
+    // A translated article may still link to its own original or an English-only entry.
+    const locale = pageUrl.split("/")[1];
+    if (locale !== "en" && parts[0] === "en" && parts.length === 3 &&
+        Object.values(SECTIONS).includes(parts[1]) && hreflang?.toLowerCase() !== "en") {
+      const local = normalized.replace(/^\/en\//, `/${locale}/`);
+      if (local !== pageUrl && index.routes.has(local)) {
+        const suggestion = pathname.replace(/^\/en\//, `/${locale}/`) + target.search + target.hash;
+        return `English detail link has a local equivalent. Use ${suggestion} or mark an intentional English link with hrefLang="en"`;
+      }
+    }
+    return null;
+  }
   // Check content and locale page routes; assets/API endpoints are outside scope.
   const firstIsSection = PAGE_SECTIONS.has(parts[0]?.toLowerCase());
   const secondIsSection = PAGE_SECTIONS.has(parts[1]?.toLowerCase());
@@ -149,7 +169,7 @@ export function checkDocuments(documents, { locales, verticals, staticPaths = []
     const section = SECTIONS[doc.file.replace(/\\/g, "/").split("/").at(-3)];
     const pageUrl = `/${doc.data.locale}/${section}/${doc.data.slug}/`;
     for (const link of extractLinks(doc.body)) {
-      const reason = linkProblem(link.href, pageUrl, index);
+      const reason = linkProblem(link.href, pageUrl, index, link.hreflang);
       if (reason !== undefined) checked++;
       if (reason) problems.push({ file: doc.file, line: link.line + (doc.lineOffset ?? 0), href: link.href, reason });
     }
