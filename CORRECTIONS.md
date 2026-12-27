@@ -79,6 +79,12 @@ Not every report results in a fix. Common close-reasons:
 
 *New entries below this line. Most recent at the top.*
 
+### 2026-12-27 — Lavender Email Coach retirement
+
+[Internal review #121](https://github.com/marius-bughiu/ooligo/issues/121) found that we still recommended a free Coach pilot. [Lavender](https://lavender.ai/) gives December 31, 2026 as the end date. Its pricing table still loads. The transition link leads to [ZoomInfo’s acquisition announcement](https://www.zoominfo.com/newsroom/press-releases/zoominfo-acquires-lavender), which gives no account transfer instructions. [Ora](https://lavender.ai/ora) is a separate sales agent.
+
+The [correction](https://github.com/marius-bughiu/ooligo/commit/678b90457b720e943cedfb5783168f9aee5dd2aa) preserves the profile and comparison in all six languages. We removed the rollout recommendation and checked the linked offers. [Regie.ai](https://regie.ai/pricing) lists RegieGO plans, and [Amplemarket](https://www.amplemarket.com/pricing) quotes Startup at $600 per month on an annual term including 2 users. The $300 figure was an allocation per user. We verified the cards, pricing links and structured data against the revised articles.
+
 ### 2026-12-27 — Which Workable modules the quoted price includes
 
 In [the hiring guide](https://ooligo.com/en/stacks/high-volume-recruiting-stack/), we attributed the Recruiting price to the Recruiting and HR bundle. [Workable’s calculator](https://www.workable.com/pricing) promotes the bundle while the HR switch is off. With annual billing and 1–20 employees selected, Standard costs $3,588 a year for Recruiting alone and $4,308 with HR. We checked both switch positions and the next three employee bands.
