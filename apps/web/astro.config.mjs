@@ -1,5 +1,6 @@
 import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
+import { checkAds } from "./scripts/check-ads.ts";
 import { groupedSitemap } from "./scripts/sitemap.mjs";
 import tailwindcss from "@tailwindcss/vite";
 import { releaseTailwindBuildContext } from "./scripts/tailwind-release-build-context.mjs";
@@ -19,7 +20,18 @@ const siteUrl = process.env.PUBLIC_SITE_URL ?? "https://ooligo.com";
 export default defineConfig({
   site: siteUrl,
   output: "static",
-  integrations: [mdx(), groupedSitemap({ site: siteUrl })],
+  integrations: [
+    mdx(),
+    groupedSitemap({ site: siteUrl }),
+    {
+      name: "direct-ads",
+      hooks: {
+        "astro:build:start": async () => {
+          if (!process.env.BUILD_ONLY) await checkAds();
+        },
+      },
+    },
+  ],
   i18n: {
     defaultLocale: "en",
     locales: ["en", "es", "pt-BR", "ja", "fr", "de"],
