@@ -79,6 +79,10 @@ Not every report results in a fix. Common close-reasons:
 
 *New entries below this line. Most recent at the top.*
 
+### 2026-12-27 — When to use the LeanData routing reader
+
+[Internal review #125](https://github.com/marius-bughiu/ooligo/issues/125) found that our workflow overlooked routing questions available to eligible admins in the [LeanData MCP beta](https://support.leandata.com/s/article/LeanData-MCP). The [revised guides and bundled README](https://github.com/marius-bughiu/ooligo/commit/f826245daf6cc47096d587f8e5fb737ca0eb66e9) explain how [cloud history](https://support.leandata.com/s/article/Audit-Logs) differs from the Salesforce rows the reader can see. We updated the [Salesforce setup guidance](https://developer.salesforce.com/docs/platform/api-rest/guide/intro-oauth-and-connected-apps.html) and checked the request counts and row limits with synthetic data.
+
 ### 2026-12-27 — Lavender Email Coach retirement
 
 [Internal review #121](https://github.com/marius-bughiu/ooligo/issues/121) found that we still recommended a free Coach pilot. [Lavender](https://lavender.ai/) gives December 31, 2026 as the end date. Its pricing table still loads. The transition link leads to [ZoomInfo’s acquisition announcement](https://www.zoominfo.com/newsroom/press-releases/zoominfo-acquires-lavender), which gives no account transfer instructions. [Ora](https://lavender.ai/ora) is a separate sales agent.

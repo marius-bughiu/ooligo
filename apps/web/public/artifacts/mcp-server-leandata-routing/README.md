@@ -1,127 +1,115 @@
 # leandata-routing-mcp
 
-A read-only MCP server that puts LeanData's routing audit log in front of an agent, so it can answer *"why did this lead land on this rep?"* without anyone opening the LeanData UI.
+A local MCP server with five tools for reading LeanData routing records in Salesforce. Use it when you need a restricted view of Salesforce rows under an approved service identity, for example to compare the count for a routing graph with the current processing queue. It cannot change assignments or book meetings.
 
-LeanData writes one `LeanData__Log__c` row per record per trip through a deployed routing graph. This server queries that object through the Salesforce REST API and exposes five read tools. It writes nothing, anywhere.
+> **Not runtime-tested against a live LeanData org.** Check the decision below before installing anything. The numbered checks at the end are prerequisites for considering production use.
 
-**Scheduling is deliberately out of scope.** LeanData ships its own BookIt MCP server covering availability, meeting lookups, booking, cancel/reschedule, reassignment and credit requests. Use that for anything meeting-shaped — see § Use the official server instead, below.
+## Can the official connector answer the question?
 
-> **Not runtime-tested against a live LeanData org.** The scaffold compiles and the Salesforce REST calls follow documented endpoints, but no maintainer has run it against a production managed-package install. Work the numbered list in § Known limits before production use.
+[LeanData MCP (beta)](https://support.leandata.com/s/article/LeanData-MCP) can already explain a record’s owner, trace routing history and group counts and errors. For those questions, check the following first.
 
-## Use the official server instead, when
+- LeanData documents version 10.x and the LeanData Connection package. Orchestration Premium includes MCP. For BookIt alone, confirm eligibility with the account team.
+- Routing answers require a LeanData admin with the LeanData Custom Objects Full Access permission set, cloud audit logs and a deployed graph. Salesforce admin status alone is insufficient. A BookIt user without that admin role gets scheduling tools, and receiving routed leads alone gives no access.
+- Existing BookIt MCP connections retain their original tools. They do not gain routing tools automatically. The old connector is unsupported for new setups. Eligible admins need the current connector and their own Salesforce sign-in.
+- The official routing questions are read-only. Other tools on that connector can change data. Review the allowed actions with your admin before enabling a connector.
 
-- **You want to book, cancel, reschedule or reassign a meeting.** That is BookIt MCP's job and it enforces BookIt permission sets while doing it. This server has no write path to add.
-- **A human is asking one-off routing questions in the LeanData UI.** The Q2-2026 Audit Logs experience ships an embedded AI assistant that answers natural-language routing questions and cites node paths and evaluated conditions. It is included, it needs no code, and it is the right tool for interactive debugging.
+For a weekly report, try a native Salesforce report first. [LeanData’s audit guide](https://support.leandata.com/s/article/Audit-Logs) distinguishes its 24-month cloud history from the records retained in Salesforce for the configured period. This scaffold queries only those Salesforce records visible to its execution user. An empty result cannot establish that a record never routed.
 
-Build this one when the routing question has to be answerable *by your own agent*, in the same conversation as the rest of your GTM stack, under a service identity rather than a signed-in person.
+## Salesforce prerequisites
+
+Have your Salesforce administrator review the intended sandbox, the client application and its effective permissions first. This package implements OAuth client credentials. [Salesforce restricts creation of Connected Apps since Spring ’26](https://developer.salesforce.com/docs/platform/api-rest/guide/intro-oauth-and-connected-apps.html) and recommends External Client Apps. An existing approved Connected App can still be used if it supports this flow. If the flow is unavailable or unapproved, stop here.
+
+1. For a new integration, have the admin review an **External Client App** with the client credentials flow and a dedicated **Run As** user. Follow the org’s approval policy. The client must be permitted to use the Salesforce API.
+2. Keep the execution user limited to the approved read-only objects, records and fields. Include only the routing log and the specific fields needed for the test. The separate queue count is optional. No routing changes, scheduling rights or extra data access are required to test the log reader.
+3. Confirm the sandbox My Domain base URL and use your approved secret manager to provide the app settings to the server process only. Do not put keys or secrets in chat, shell history, source files or a shared MCP configuration.
 
 ## Install
 
-Requires Python 3.11+.
+Extract the ZIP into a dedicated directory. From the directory containing `pyproject.toml`, use a Python 3.11+ virtual environment.
 
 ```bash
-cd mcp-server-leandata-routing
-pip install -e .
+python -m pip install -e .
 ```
-
-## Salesforce setup
-
-The server authenticates with the OAuth **client-credentials** flow. Username-password is disabled by default on new Salesforce orgs and ties an integration to one human's password lifecycle; client credentials gives the server its own identity.
-
-1. **Setup → App Manager → New Connected App.** Enable OAuth settings, callback URL can be any placeholder — the flow never redirects.
-2. Select scopes `api` and `refresh_token`.
-3. Under **Flow Enablement**, tick *Enable Client Credentials Flow*.
-4. Set a **Run As** user. **This is where least-privilege is configured, not in this code.** The server can read exactly what that user can read.
-5. Give the Run As user read-only access to `LeanData__Log__c` — object read, plus field-level read on the fields you want the agent to see. Withhold field-level read on anything you do not want in an LLM transcript; the server projects whatever `describe` returns, so hiding a field in Salesforce hides it from the agent.
-6. Copy the consumer key and secret from **Manage Consumer Details**.
 
 ## Environment variables
 
-| Variable | Default | Where the value comes from |
+| Variable | Default | What to provide |
 |---|---|---|
-| `SF_CLIENT_ID` | *(required)* | Connected App → Manage Consumer Details → Consumer Key |
-| `SF_CLIENT_SECRET` | *(required)* | Connected App → Manage Consumer Details → Consumer Secret |
-| `SF_LOGIN_URL` | `https://login.salesforce.com` | `https://test.salesforce.com` for a sandbox; your My Domain URL if the org enforces one |
-| `SF_API_VERSION` | `v61.0` | Setup → Apex Classes → any class → API Version, or the highest your org supports |
-| `LD_LOG_OBJECT` | `LeanData__Log__c` | Only change this if your managed-package version names it differently |
-| `LD_QUEUE_OBJECT` | `LeanData__CC_Inserted_Object__c` | LeanData's processing-queue object; used only for the backlog reading in `get_routing_throughput` |
-| `LD_MAX_ROWS` | `200` | Hard ceiling on rows any single tool may return. Lower it if transcripts get long |
-| `LD_HTTP_TIMEOUT` | `30` | Seconds per Salesforce request |
+| `SF_CLIENT_ID` | Required | Approved app’s consumer key, supplied by the administrator through the secret manager |
+| `SF_CLIENT_SECRET` | Required | Matching consumer secret, delivered to this process through the same approved channel |
+| `SF_LOGIN_URL` | Generic Salesforce login host | Set explicitly to the approved sandbox My Domain origin. Use the base URL without a trailing slash. The code appends the token path |
+| `SF_API_VERSION` | `v61.0` | REST API version supported by the target org |
+| `LD_LOG_OBJECT` | `LeanData__Log__c` | Routing log API name confirmed by the admin |
+| `LD_QUEUE_OBJECT` | `LeanData__CC_Inserted_Object__c` | Verify the processing queue API name before testing throughput |
+| `LD_MAX_ROWS` | `200` | Positive limit on explicit history and error requests and grouped throughput results. See check 5 |
+| `LD_HTTP_TIMEOUT` | `30` | HTTP timeout in seconds, set according to the test environment |
 
 ## Register with Claude
 
-Claude Code:
+First check how the client starts local stdio processes. These examples assume your approved environment supplies the settings above to the server process. A desktop app may not inherit a terminal’s environment. If you have no approved way to supply these settings, stop before registering.
 
-```bash
-claude mcp add leandata-routing \
-  --env SF_CLIENT_ID=... \
-  --env SF_CLIENT_SECRET=... \
-  --env SF_LOGIN_URL=https://yourdomain.my.salesforce.com \
-  -- python -m leandata_routing_mcp.server
-```
-
-Claude Desktop — add to `claude_desktop_config.json`:
+For Claude Desktop, merge this example into `claude_desktop_config.json`. Replace the illustrative path with the absolute path to Python in your virtual environment.
 
 ```json
 {
   "mcpServers": {
     "leandata-routing": {
-      "command": "python",
-      "args": ["-m", "leandata_routing_mcp.server"],
-      "env": {
-        "SF_CLIENT_ID": "3MVG9...",
-        "SF_CLIENT_SECRET": "ABCD...",
-        "SF_LOGIN_URL": "https://yourdomain.my.salesforce.com"
-      }
+      "command": "/absolute/path/to/venv/bin/python",
+      "args": ["-m", "leandata_routing_mcp.server"]
     }
   }
 }
 ```
 
+For [Claude Code](https://code.claude.com/docs/en/mcp), use the same Python path for local registration.
+
+```bash
+claude mcp add --scope local --transport stdio leandata-routing -- /absolute/path/to/venv/bin/python -m leandata_routing_mcp.server
+```
+
 ## Sanity check
 
-Ask Claude:
+Use only synthetic records in an approved test environment. Start with this request.
 
-> Run `describe_routing_log` and tell me which fields this org uses for the routing graph and for errors.
+> Run `describe_routing_log`. Show the candidate graph and error fields and the lookup fields. Stop before querying any records.
 
-A healthy response names real field API names per role. Two failure shapes worth recognising immediately:
+Confirm the candidates with the admin. A missing match can reflect naming conventions or permissions. Do not broaden access to make this test pass. If the process reports missing settings, check how the client launches the server without printing any values.
 
-- *"SF_CLIENT_ID and SF_CLIENT_SECRET must be set"* — the env block did not reach the process. Check the client config, not Salesforce.
-- *`describe` returns few fields, most roles `(none matched)`* — the Run As user has object read but little field-level read. Fix in Salesforce profile/permission set.
+Then try a known synthetic case. The sample below illustrates the input shape only. Supply the actual 15- or 18-character ID of the synthetic test record in your sandbox.
 
-Then, with a Lead ID that you know routed:
+```json
+{"record_id":"00Q000000000001","limit":1}
+```
 
-> Use `get_routing_history` on 00Q5e00000ABCDEF and explain how it reached its current owner.
+Call `get_routing_history` with that input. Check that the newest matching row belongs to the intended record and that its owner and timestamp agree with the test fixture. Stop if unexpected fields appear or if the result cannot be reconciled.
 
-## Tools
+## Tools and request costs
 
-All five are reads. None writes.
+These are normal data API reads for a successful lookup after the metadata cache is warm. The first lookup adds one `describe` request per log object and process. Authentication, retries and validation failures can change the total. The [Salesforce API allocation](https://developer.salesforce.com/docs/platform/salesforce-app-limits-cheatsheet/guide/salesforce-app-limits-platform-api.html) is shared across the org and depends on edition, license types and purchased capacity.
 
-| Tool | What it does |
-|---|---|
-| `describe_routing_log` | Field inventory for this org, grouped by role (graph, outcome, owner, matched, error, path). Run first |
-| `get_routing_history` | Routing trips for one record ID, newest first |
-| `explain_assignment` | Every populated field on one log row — the full picture for a single trip |
-| `find_routing_errors` | Rows in a date window whose error fields are populated |
-| `get_routing_throughput` | Row counts grouped by graph, plus current processing-queue depth |
+| Tool | Normal queries | What to expect |
+|---|---:|---|
+| `describe_routing_log` | 0 | Cached field roles and lookup candidates |
+| `get_routing_history` | 1 | Rows referencing the record through a visible lookup other than `OwnerId`, newest first |
+| `explain_assignment` | 1 | Populated values on a single log row, with a much wider field selection |
+| `find_routing_errors` | 1 | Rows with populated candidate error fields. Check the names reported in the header |
+| `get_routing_throughput` | 2 | Counts by graph, or one total if no graph field matches, followed by a separate queue count |
 
-**Field API names are resolved at runtime, never hardcoded.** LeanData ships a managed package and customers stamp their own fields onto the Log object, so the inventory differs per org. Every tool calls `describe` and matches field names and labels against the role hints in `_ROLE_HINTS` (`server.py`), caching the result for the process lifetime.
+A first throughput call can therefore make three data requests. An unreadable queue can leave a valid count with an unavailable backlog. A missing lookup or error field can stop a search before its query. After the cache is warm, one history check and one throughput check normally use three queries together.
 
 ## Security model
 
-- **Read-only by construction.** The dispatch table in `server.py` contains no write path — no DML, no PATCH, no POST to any sObject endpoint. Adding one would mean adding a tool, not flipping a flag.
-- **Scope lives in Salesforce.** The Run As user's profile is the access boundary. This code cannot read anything that user cannot.
-- **Routing logs carry PII.** Log rows reference Leads and Contacts and, depending on the org's custom fields, may carry names, emails and territory attributes. Everything returned enters the conversation and lives in the transcript. Withhold field-level read on anything that must not.
-- **Injection surface is closed.** Record IDs are matched against `^[a-zA-Z0-9]{15}(?:[a-zA-Z0-9]{3})?$` and dates against an ISO-8601 pattern before either reaches a SOQL string. Values failing the check raise before the query is built.
-- **Paging is deliberately not followed.** `SalesforceClient.query` returns the first page and ignores `nextRecordsUrl`. Every tool clamps its own row count to `LD_MAX_ROWS`. Silently paging a large result set into an agent's context is the failure this design refuses.
+- The tools query Salesforce through the Run As identity. Anyone who can invoke this process may receive data visible to that identity. Restrict local access and approve the model client and its transcript handling before use.
+- The code has no tool for writing Salesforce records. This does not restrict the permissions of the underlying app or other connectors.
+- Results and errors can enter the conversation. Use synthetic data for checks, review field visibility and stop if sensitive data could reach a transcript.
 
-## Known limits — work these before production
+## Known limits to check before production
 
-1. **Not runtime-tested.** No maintainer has run this against a live managed-package install. Verify every tool against a sandbox with real routing history first.
-2. **Role hints are heuristics.** `_ROLE_HINTS` matches substrings like `graph`, `outcome`, `error`. An org with unusual field naming will get `(none matched)` for a role and the affected tool degrades to a message instead of an answer. Run `describe_routing_log` on day one and extend the hints to your org's naming.
-3. **`find_routing_errors` infers error fields by name.** A field named for something else that happens to contain `error` will be included; a genuine failure field named `LeanData__Disposition__c` will not. Confirm the inferred list — the tool prints which fields it checked.
-4. **Retention silently bounds every answer.** Default log retention is 90 days, configurable in LeanData Admin → Settings → Reporting, and a daily job deletes past it. A question about a lead routed last quarter may return "no rows" when the truth is "the log aged out". The tool says so in its empty-result message; humans still misread it.
-5. **The new Audit Logs experience is a different store.** LeanData v8.x moves audit logs to cloud infrastructure with 24-month storage and a 15-minute sync. This server reads the Salesforce object. Confirm which experience your org is on and whether `LeanData__Log__c` is still populated for you before trusting throughput counts.
-6. **`LD_QUEUE_OBJECT` is version-sensitive.** The processing-queue object name varies across package versions. `get_routing_throughput` degrades to a message rather than failing if it is unreadable, but the backlog reading is the useful half of that tool.
-7. **No API-call budget.** Every tool call spends Salesforce API requests against the org's daily allocation, shared with every other integration. Enterprise orgs get 100,000 + 1,000 per license. An agent in a loop is a noisy neighbour to the whole org — add a counter before running it unattended.
-8. **`describe` is cached for the process lifetime.** An admin adding a field mid-session will not see it until restart.
+1. **Verify the package locally.** This is an untested scaffold. Compare all five tools with known synthetic cases in a sandbox, including a record with no visible history.
+2. **Check field matching.** Graph and role hints are heuristic. A reference can point to a matched account rather than the routed record. Confirm the correct lookup before attributing an assignment.
+3. **Test a known error.** The filter inspects API names on text, textarea and picklist fields. A populated candidate can be unrelated to failure. Despite the fallback message, this version has no environment variable to override error fields. Stop if the mapping is wrong.
+4. **Check the time window.** Query dates use UTC midnight when no time is supplied. Both ends are inclusive. Check the Salesforce retention period and the user’s visibility before interpreting missing rows.
+5. **Bound the result.** Omitted limits default to 20 history rows or 50 error rows even when `LD_MAX_ROWS` is lower. Pass explicit positive limits for smaller samples. Only the first query page is returned. Lists select up to 40 fields, but `explain_assignment` requests all visible fields except address and location types.
+6. **Check queue semantics.** The backlog is a current snapshot, independent of the historical count window. An unavailable queue is unknown, never zero.
+7. **Budget the calls.** No daily request counter or stop threshold is built in. Check the org allocation and the model’s usage policy before scheduling anything.
+8. **Refresh field metadata.** Restart the process after schema or permission changes and inspect `describe_routing_log` again.
