@@ -79,6 +79,10 @@ Not every report results in a fix. Common close-reasons:
 
 *New entries below this line. Most recent at the top.*
 
+### 2026-12-27 — HackerRank attempts and comparison prices
+
+The [homepage](https://www.hackerrank.com/) flagged in [#38](https://github.com/marius-bughiu/ooligo/issues/38) returned 500 to HEAD and 200 to GET. We kept the working link. [HackerRank’s online terms](https://www.hackerrank.com/about-us/pricing-terms) count a test start or interview join, so we removed the claim that unfinished tests are free from the profiles and comparisons in all six languages. We compared [HackerRank](https://www.hackerrank.com/work/pricing), [CodeSignal](https://codesignal.com/pricing/) and [TestGorilla](https://www.testgorilla.com/pricing/) by billable session and updated [Chakra invitation permissions](https://www.hackerrank.com/work/mcp/docs/).
+
 ### 2026-12-27 — Talview pilot fees and candidate minimums
 
 The six profiles now link directly to [Talview’s English site](https://www.talview.com/en/) after the root URL failures in [#67](https://github.com/marius-bughiu/ooligo/issues/67). [Talview’s pricing FAQ](https://www.talview.com/en/pricing) describes a typical minimum of about 150 to 200 candidates and possible pilot charges above 10 candidates. We removed unsupported implementation estimates and discount claims. The new example compares quotes for 200 candidates with and without supervision of 40 technical interviews.
