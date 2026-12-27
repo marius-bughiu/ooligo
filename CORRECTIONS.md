@@ -79,6 +79,10 @@ Not every report results in a fix. Common close-reasons:
 
 *New entries below this line. Most recent at the top.*
 
+### 2026-12-27 — Holly sourcing credits and hireEZ access
+
+[Link review #12](https://github.com/marius-bughiu/ooligo/issues/12) found a product link that led to a company announcement. We now link directly to the [recruitment service](https://www.hiringagents.ai/company). The six profiles and comparisons explain [HiringAgents’ credit and refund terms](https://www.hiringagents.ai/pricing) and compare three billable introductions with [hireEZ’s monthly starting price](https://hireez.com/pricing/). Eligibility for Growth affects which costs less.
+
 ### 2026-12-27 — When to use the LeanData routing reader
 
 [Internal review #125](https://github.com/marius-bughiu/ooligo/issues/125) found that our workflow overlooked routing questions available to eligible admins in the [LeanData MCP beta](https://support.leandata.com/s/article/LeanData-MCP). The [revised guides and bundled README](https://github.com/marius-bughiu/ooligo/commit/f826245daf6cc47096d587f8e5fb737ca0eb66e9) explain how [cloud history](https://support.leandata.com/s/article/Audit-Logs) differs from the Salesforce rows the reader can see. We updated the [Salesforce setup guidance](https://developer.salesforce.com/docs/platform/api-rest/guide/intro-oauth-and-connected-apps.html) and checked the request counts and row limits with synthetic data.
