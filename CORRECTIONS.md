@@ -79,6 +79,10 @@ Not every report results in a fix. Common close-reasons:
 
 *New entries below this line. Most recent at the top.*
 
+### 2026-12-27 — Luminance NDA review and negotiation
+
+[Issue #41](https://github.com/marius-bughiu/ooligo/issues/41) flagged a dead press link in the contract review SOP. The [March announcement](https://www.luminance.com/press-releases/luminance-enhances-the-legal-industrys-only-100-ai-autonomous-contract-negotiation-tool-to-show-the-why-behind-every-decision-and-opens-it-to-the-entire-enterprise) put NDAs above 15% of enterprise contracts in Luminance’s own data and described a beta with selected customers. The [October update](https://www.luminance.com/resources/forward-october-2026) invited teams to join the NDA Negotiation Agent waitlist. The SOP, two related guides, the Luminance profile and the Kira comparison now distinguish preparing a draft from sending it automatically, in all six languages.
+
 ### 2026-12-27 — OnRamp pricing and assistant permissions
 
 The address in [#40](https://github.com/marius-bughiu/ooligo/issues/40) redirects to [OnRamp’s current pricing](https://onramp.ai/pricing). The $15,000 starting price has no stated billing period. We removed the annual estimates from OnRamp and the fixed annual price from GUIDEcx’s comparison in all six languages. The profiles now compare two quotes for the same 80 projects and explain [MCP activation and permissions](https://help.onramp.ai/articles/connect-an-ai-assistant-to-onramp-mcp).
