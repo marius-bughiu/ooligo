@@ -79,6 +79,12 @@ Not every report results in a fix. Common close-reasons:
 
 *New entries below this line. Most recent at the top.*
 
+### 2026-12-27 — Which Workable modules the quoted price includes
+
+In [the hiring guide](https://ooligo.com/en/stacks/high-volume-recruiting-stack/), we attributed the Recruiting price to the Recruiting and HR bundle. [Workable’s calculator](https://www.workable.com/pricing) promotes the bundle while the HR switch is off. With annual billing and 1–20 employees selected, Standard costs $3,588 a year for Recruiting alone and $4,308 with HR. We checked both switch positions and the next three employee bands.
+
+[Internal review #109](https://github.com/marius-bughiu/ooligo/issues/109) also found an outdated $169 starting price. [The profile correction](https://github.com/marius-bughiu/ooligo/pull/113) covers the plans and billing options. The [Gusto comparison](https://ooligo.com/en/tools/gusto/) now explains how to price Recruiting separately when a team already has HR software. The changes cover all six languages. For future price checks, record the selected modules, employee band and billing period together.
+
 ### 2026-12-27 — Mutiny credit pricing
 
 [Internal review #101](https://github.com/marius-bughiu/ooligo/issues/101) found estimates tied to team size and a stale Enterprise minimum. [Mutiny’s plans](https://www.mutinyhq.com/pricing) now agree with its [FAQ](https://www.mutinyhq.com/faqs/how-much-does-mutiny-cost). Paid plans charge for credit use and include unlimited members. The [six revised profiles](https://github.com/marius-bughiu/ooligo/commit/a812872ba827b21ed17e7d649554747c1c3d72e4) show representative tasks and how to measure the cost of revisions.
