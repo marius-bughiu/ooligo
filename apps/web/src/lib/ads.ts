@@ -12,67 +12,17 @@
  * ships.
  *
  * To book a slot: add an `AdCreative` to `AD_CREATIVES`. To take it down:
- * remove it, or let `ends` lapse. An unfilled placement renders the
+ * remove it and republish. An unfilled placement renders the
  * "available" placeholder rather than collapsing, so the layout is identical
  * whether or not a slot is sold.
  */
 
 import type { LocaleCode } from "./config";
 
-/** Where advertising enquiries go. Not an editorial channel — see contact.ts. */
-export const ADS_CONTACT_EMAIL = "contact@ooligo.com" as const;
+// Only the enquiry helpers are also imported by the rate sheet’s browser script.
+export * from "./adEnquiry.ts";
 
 export type AdPlacementId = "tool-sidebar" | "vertical-banner";
-
-type AdEnquiry = { placement: AdPlacementId; target?: string };
-
-/** Bare placement fragments link to the preview's inventory row. Only
- * published targets of that placement in this locale may enter an email. */
-export function adEnquiryFromHash(
-  hash: string,
-  targets: Record<AdPlacementId, string[]>,
-): AdEnquiry | undefined {
-  const [slot, target, extra] = hash.split("/", 3);
-  if (slot !== "#tool-sidebar" && slot !== "#vertical-banner") return;
-  const placement = slot === "#tool-sidebar" ? "tool-sidebar" : "vertical-banner";
-  if (extra !== undefined || target === "") return;
-  if (target !== undefined && !targets[placement].includes(target)) return;
-  return { placement, target };
-}
-
-// Use a real local page even without JavaScript. Prefer the selected tool
-// when a visitor follows a rate-sheet link from a published placement.
-export function toolExample(slugs: string[], choice?: AdEnquiry): string | undefined {
-  if (choice?.placement === "tool-sidebar" && choice.target && slugs.includes(choice.target)) return choice.target;
-  return slugs.includes("attio") ? "attio" : slugs[0];
-}
-
-export function adEnquiryMailto(enquiry?: AdEnquiry): string {
-  const subject = enquiry
-    ? `Ad placement — ${enquiry.placement} (${enquiry.target ?? "run-of-site"})`
-    : "Ad placement enquiry";
-  return `mailto:${ADS_CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`;
-}
-
-/** Rate-sheet only. Keep the site-wide controls independent of ad scripts. */
-export async function copyAdAddress(button: HTMLButtonElement, win: Window): Promise<void> {
-  if (button.disabled) return;
-  button.disabled = true;
-  const { placement, copySuccess, copyError } = button.dataset;
-  const status = button.parentElement?.querySelector<HTMLElement>("[data-copy-status]");
-  try {
-    await win.navigator.clipboard.writeText(ADS_CONTACT_EMAIL);
-    if (status) status.textContent = copySuccess ?? "";
-  } catch {
-    if (status) status.textContent = copyError ?? "";
-    return;
-  } finally {
-    button.disabled = false;
-  }
-  try {
-    win.ooligoTrack?.("ad_enquiry", { placement, action: "copy", locale: win.document.documentElement.lang });
-  } catch { /* blocked analytics cannot invalidate a successful copy */ }
-}
 
 /** How a placement's inventory is addressed when booking. */
 export type AdTargeting = "tool" | "vertical";
@@ -121,23 +71,23 @@ export interface AdCreative {
   placement: AdPlacementId;
   /** Advertiser name. Rendered in the disclosure label — never hidden. */
   advertiser: string;
-  /** Image path under /public (e.g. "/ads/acme-300x250.png") or absolute URL. */
+  /** Static 2x image hosted under public/ads (e.g. "/ads/example.png"). */
   src: string;
   /** Click destination. Rendered with rel="sponsored noopener". */
   href: string;
   /** Alt text. Required: the creative carries the message, so it must be described. */
   alt: string;
   /**
-   * Targeting. Empty/omitted means the creative runs across all inventory for
+   * Targeting. Omitted means the creative runs across all inventory for
    * its placement. `tools` applies to tool-sidebar, `verticals` to
    * vertical-banner; `locales` narrows either.
    */
   tools?: string[];
   verticals?: string[];
   locales?: LocaleCode[];
-  /** Flight window, ISO date (inclusive). Omit for open-ended. */
-  starts?: string;
-  ends?: string;
+  /** Inclusive UTC calendar dates, YYYY-MM-DD. */
+  starts: string;
+  ends: string;
 }
 
 /**
@@ -160,41 +110,29 @@ export interface AdSlotContext {
   tool?: string;
   /** Vertical slug, for vertical-banner. */
   vertical?: string;
-  /** Today, ISO date. Injected so the caller controls the build-time clock. */
-  today?: string;
+  /** UTC calendar day, shared by every page of the build. */
+  today: string;
 }
 
-function withinFlight(creative: AdCreative, today: string): boolean {
-  if (creative.starts && today < creative.starts) return false;
-  if (creative.ends && today > creative.ends) return false;
-  return true;
-}
+export const adBuildDay = new Date().toISOString().slice(0, 10);
 
-/**
- * Pick the creative for a slot, or null when the slot is unsold.
- *
- * More specific beats less specific: a creative naming this exact tool or
- * vertical wins over a run-of-network one, so a targeted booking is never
- * crowded out by a broad one. Ties break on declaration order.
- */
-export function resolveCreative(ctx: AdSlotContext): AdCreative | null {
-  const today = ctx.today ?? new Date().toISOString().slice(0, 10);
+/** Targetless rate-sheet examples are never bookable. Never arbitrate a double sale. */
+export function resolveCreative(
+  ctx: AdSlotContext,
+  bookings: readonly AdCreative[] = AD_CREATIVES,
+): AdCreative | null {
+  const sidebar = ctx.placement === "tool-sidebar";
+  const target = sidebar ? ctx.tool : ctx.vertical;
+  if (!target || (sidebar ? ctx.vertical : ctx.tool)) return null;
 
-  const eligible = AD_CREATIVES.filter((c) => {
-    if (c.placement !== ctx.placement) return false;
-    if (!withinFlight(c, today)) return false;
-    if (c.locales?.length && !c.locales.includes(ctx.locale)) return false;
-    if (c.tools?.length && (!ctx.tool || !c.tools.includes(ctx.tool))) return false;
-    if (c.verticals?.length && (!ctx.vertical || !c.verticals.includes(ctx.vertical))) {
-      return false;
-    }
-    return true;
+  const matches = bookings.filter((c) => {
+    if (c.placement !== ctx.placement || !(c.starts <= ctx.today && ctx.today <= c.ends)) return false;
+    if (c.locales && !c.locales.includes(ctx.locale)) return false;
+    const targets = sidebar ? c.tools : c.verticals;
+    return !(sidebar ? c.verticals : c.tools) && (!targets || targets.includes(target));
   });
-
-  if (eligible.length === 0) return null;
-
-  const specificity = (c: AdCreative) =>
-    (c.tools?.length ? 2 : 0) + (c.verticals?.length ? 2 : 0) + (c.locales?.length ? 1 : 0);
-
-  return eligible.reduce((best, c) => (specificity(c) > specificity(best) ? c : best));
+  if (matches.length > 1) {
+    throw new Error(`Overlapping bookings for ${ctx.placement} ${ctx.locale}/${target} on ${ctx.today}`);
+  }
+  return matches[0] ?? null;
 }

@@ -25,6 +25,16 @@ After `npm ci`, run `node scripts/triage-link-rot.mjs 'https://vendor.example/pr
 
 Run `node --test scripts/check-content-links.test.mjs scripts/triage-link-rot.test.mjs` for offline regression checks.
 
+## Check direct placements
+
+After `npm ci`, run `npm run check:ads` offline. It checks every flight in [AD_CREATIVES](./apps/web/src/lib/ads.ts), including future and past dates. The report uses one-based booking numbers, inclusive UTC dates and counts of localized pages. The first error stops the check. A full Astro build runs it too. Narrow `build:page` previews skip the global check.
+
+- Use `tools` for tool sidebars and `verticals` for hub banners. Omit a list to cover all published pages of that placement. Omit `locales` for all configured languages. Each named slug must exist in every selected locale. Even one shared day on the same slot conflicts.
+- Keep only public display and targeting details in the record. Include the advertiser name, descriptive alt text and an HTTPS destination. Store static artwork in `apps/web/public/ads/` and reference it as `/ads/example.png`. The check decodes PNG, JPG or simple self-contained SVG under 150,000 bytes. Supply 600 × 500 for sidebars or 1456 × 180 for banners. Review the alt text, artwork and legibility on the dark background by hand.
+- Set both `starts` and `ends` to `YYYY-MM-DD`. Static HTML reflects the UTC day used at build time. **Manually rebuild and publish on the start day and again on the day after the inclusive end.** Verify the published placement and both unsold rate-sheet examples. A missed or failed publication leaves the previous HTML in place. There is no automatic switch.
+
+Run `node --import tsx --test apps/web/scripts/check-ads.test.ts` for synthetic regression checks.
+
 ## License
 
 ooligo uses a split license model:
