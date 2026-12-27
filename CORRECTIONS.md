@@ -79,6 +79,10 @@ Not every report results in a fix. Common close-reasons:
 
 *New entries below this line. Most recent at the top.*
 
+### 2026-12-27 — Talview pilot fees and candidate minimums
+
+The six profiles now link directly to [Talview’s English site](https://www.talview.com/en/) after the root URL failures in [#67](https://github.com/marius-bughiu/ooligo/issues/67). [Talview’s pricing FAQ](https://www.talview.com/en/pricing) describes a typical minimum of about 150 to 200 candidates and possible pilot charges above 10 candidates. We removed unsupported implementation estimates and discount claims. The new example compares quotes for 200 candidates with and without supervision of 40 technical interviews.
+
 ### 2026-12-27 — Luminance NDA review and negotiation
 
 [Issue #41](https://github.com/marius-bughiu/ooligo/issues/41) flagged a dead press link in the contract review SOP. The [March announcement](https://www.luminance.com/press-releases/luminance-enhances-the-legal-industrys-only-100-ai-autonomous-contract-negotiation-tool-to-show-the-why-behind-every-decision-and-opens-it-to-the-entire-enterprise) put NDAs above 15% of enterprise contracts in Luminance’s own data and described a beta with selected customers. The [October update](https://www.luminance.com/resources/forward-october-2026) invited teams to join the NDA Negotiation Agent waitlist. The SOP, two related guides, the Luminance profile and the Kira comparison now distinguish preparing a draft from sending it automatically, in all six languages.
