@@ -79,6 +79,10 @@ Not every report results in a fix. Common close-reasons:
 
 *New entries below this line. Most recent at the top.*
 
+### 2026-12-27 — Superblocks hosted apps and Enterprise commitments
+
+Issues [#64](https://github.com/marius-bughiu/ooligo/issues/64) and [#65](https://github.com/marius-bughiu/ooligo/issues/65) flagged intermittent access to the pricing page and homepage. We kept both vendor links. The six profiles now show how [Teams pricing](https://www.superblocks.com/pricing) adds hosting charges for extra apps. The [Enterprise billing guide](https://docs.superblocks.com/admin/billing-overview) explains how Clark usage and published apps draw on the same dollar commitment. We removed the estimated dashboard quota, unsupported top-up rates and suggested contract prices.
+
 ### 2026-12-27 — TestGorilla assessment pricing
 
 The old TestGorilla entry priced jobs, and the Vervoe comparison used older plan rates. We updated both pages in all six languages. [TestGorilla](https://www.testgorilla.com/pricing/) prices assessment plans per account and sourcing separately per seat. We show the annual starting prices and [credit charges](https://support.testgorilla.com/hc/en-us/articles/42729664355739-Everything-you-need-to-know-about-credits) for two screening scenarios. We also removed the old estimates from the comparison because [Vervoe requests a quote](https://vervoe.com/pricing/).
