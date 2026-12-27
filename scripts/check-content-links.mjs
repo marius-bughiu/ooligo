@@ -21,7 +21,7 @@ const blank = (s) => s.replace(/[^\r\n]/g, " ");
 const normalizeLabel = (s) => s.trim().replace(/\s+/g, " ").toLowerCase();
 
 /** Keep offsets/line numbers while hiding examples that do not render as links. */
-function linkSource(body) {
+export function linkSource(body, { keepComments = false } = {}) {
   let fence;
   const lines = body.split(/(?<=\n)/).map((line) => {
     const match = /^ {0,3}(`{3,}|~{3,})(.*)/.exec(line);
@@ -32,9 +32,9 @@ function linkSource(body) {
     if (match) { fence = match[1]; return blank(line); }
     return line;
   });
-  return lines.join("")
-    .replace(/<!--[\s\S]*?-->|\{\/\*[\s\S]*?\*\/\}/g, blank)
-    .replace(/(`+)([\s\S]*?)\1(?!`)/g, blank);
+  const source = lines.join("");
+  const visible = keepComments ? source : source.replace(/<!--[\s\S]*?-->|\{\/\*[\s\S]*?\*\/\}/g, blank);
+  return visible.replace(/(`+)([\s\S]*?)\1(?!`)/g, blank);
 }
 
 function decodeHref(value) {
@@ -188,15 +188,19 @@ export function staticPageUrls(file, locales) {
   return expanded.filter((url) => !url.includes("[")).map((url) => url.replace(/\/$/, "") + "/");
 }
 
-export function checkRepository(root = ROOT) {
-  const locales = JSON.parse(readFileSync(join(root, "content/locales.json"), "utf8")).locales.map((l) => l.code);
-  const verticals = JSON.parse(readFileSync(join(root, "content/verticals.json"), "utf8")).verticals.map((v) => v.slug);
-  const documents = Object.keys(SECTIONS).flatMap((collection) => filesUnder(join(root, "content", collection)))
+export function readDocuments(root = ROOT) {
+  return Object.keys(SECTIONS).flatMap((collection) => filesUnder(join(root, "content", collection)))
     .filter((file) => file.endsWith(".mdx")).map((file) => {
       const raw = readFileSync(file, "utf8");
       const parsed = matter(raw);
       return { file: relative(root, file), data: parsed.data, body: parsed.content, lineOffset: raw.slice(0, raw.length - parsed.content.length).split("\n").length - 1 };
     });
+}
+
+export function checkRepository(root = ROOT) {
+  const locales = JSON.parse(readFileSync(join(root, "content/locales.json"), "utf8")).locales.map((l) => l.code);
+  const verticals = JSON.parse(readFileSync(join(root, "content/verticals.json"), "utf8")).verticals.map((v) => v.slug);
+  const documents = readDocuments(root);
   const pagesRoot = join(root, "apps/web/src/pages");
   const staticPaths = filesUnder(pagesRoot).filter((file) => file.endsWith(".astro"))
     .flatMap((file) => staticPageUrls(relative(pagesRoot, file), locales));
