@@ -40,6 +40,13 @@ export function adEnquiryFromHash(
   return { placement, target };
 }
 
+// Use a real local page even without JavaScript. Prefer the selected tool
+// when a visitor follows a rate-sheet link from a published placement.
+export function toolExample(slugs: string[], choice?: AdEnquiry): string | undefined {
+  if (choice?.placement === "tool-sidebar" && choice.target && slugs.includes(choice.target)) return choice.target;
+  return slugs.includes("attio") ? "attio" : slugs[0];
+}
+
 export function adEnquiryMailto(enquiry?: AdEnquiry): string {
   const subject = enquiry
     ? `Ad placement — ${enquiry.placement} (${enquiry.target ?? "run-of-site"})`
