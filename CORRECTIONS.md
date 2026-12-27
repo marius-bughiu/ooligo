@@ -79,6 +79,18 @@ Not every report results in a fix. Common close-reasons:
 
 *New entries below this line. Most recent at the top.*
 
+### 2026-12-27 — Mutiny credit pricing
+
+[Internal review #101](https://github.com/marius-bughiu/ooligo/issues/101) found estimates tied to team size and a stale Enterprise minimum. [Mutiny’s plans](https://www.mutinyhq.com/pricing) now agree with its [FAQ](https://www.mutinyhq.com/faqs/how-much-does-mutiny-cost). Paid plans charge for credit use and include unlimited members. The [six revised profiles](https://github.com/marius-bughiu/ooligo/commit/a812872ba827b21ed17e7d649554747c1c3d72e4) show representative tasks and how to measure the cost of revisions.
+
+### 2026-12-27 — Standalone products, usage charges and pricing comparisons
+
+[Sense #102](https://github.com/marius-bughiu/ooligo/issues/102) corrected a $500 offer that represented a standalone tool and a $2,000 starting price attributed to Enterprise Staffing. [Sense’s price list](https://www.sensehq.com/sense-pricing) distinguishes Staffing Teams from its quoted enterprise package. We also updated the Paradox comparison and related ConverzAI references.
+
+[Reveal #103](https://github.com/marius-bughiu/ooligo/issues/103) removed unsupported contract estimates and rollout schedules. The six [profiles](https://ooligo.com/en/tools/reveal/) now distinguish a negotiated platform quote from [aji review units](https://docs.revealdata.com/docs/aji-billing). Related Relativity, Syllo and Consilio comparisons follow the same distinction.
+
+The [correction](https://github.com/marius-bughiu/ooligo/commit/70cdc86be4de74941029bd9b3c64be873b1b4106) covers the six languages. We verified the table headers no longer hide the prices and both values fit side by side on phones.
+
 ### 2026-12-27 — Pinpoint pricing and recruiting comparisons
 
 [Internal review #100](https://github.com/marius-bughiu/ooligo/issues/100) found a $600 monthly starting price in the [Pinpoint profile](https://ooligo.com/en/tools/pinpoint/) and its structured offer. [Pinpoint requests a quote](https://www.pinpointhq.com/request-pricing). The six editions now explain how to compare brand coverage, implementation and renewal terms. We also corrected related Kula and Zoho Recruit comparisons and checked [Pinpoint’s MCP support](https://www.pinpointhq.com/features/mcp). The [correction](https://github.com/marius-bughiu/ooligo/commit/7a56cc8590979e7882a7025377ae72f2f3b5e5bf) preserves the editorial scores.
