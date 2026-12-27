@@ -33,7 +33,7 @@ After `npm ci`, run `npm run check:ads` offline. It checks every flight in [AD_C
 - Keep only public display and targeting details in the record. Include the advertiser name, descriptive alt text and an HTTPS destination. Store static artwork in `apps/web/public/ads/` and reference it as `/ads/example.png`. The check decodes PNG, JPG or simple self-contained SVG under 150,000 bytes. Supply 600 × 500 for sidebars or 1456 × 180 for banners. Review the alt text, artwork and legibility on the dark background by hand.
 - Set both `starts` and `ends` to `YYYY-MM-DD`. Static HTML reflects the UTC day used at build time. **Manually rebuild and publish on the start day and again on the day after the inclusive end.** Verify the published placement and both unsold rate-sheet examples. A missed or failed publication leaves the previous HTML in place. There is no automatic switch.
 
-Run `node --import tsx --test apps/web/scripts/check-ads.test.ts` for synthetic regression checks.
+Run `node --import tsx --test apps/web/scripts/check-ads.test.ts` for synthetic preflight checks. Before accepting dates, run `node --import tsx --test apps/web/scripts/ad-delivery.test.mjs` offline and follow the [delivery and rollback procedure](./docs/direct-placements.md).
 
 ## License
 
