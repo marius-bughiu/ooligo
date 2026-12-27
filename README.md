@@ -15,6 +15,16 @@ ooligo is a multi-vertical, multi-language marketplace cataloguing every AI tool
 
 See [ROADMAP.md](./ROADMAP.md) · [ARCHITECTURE.md](./ARCHITECTURE.md) · [CONTENT_PIPELINE.md](./CONTENT_PIPELINE.md)
 
+## Review a reported external link
+
+After `npm ci`, run `node scripts/triage-link-rot.mjs 'https://vendor.example/pricing'` with a reported URL. Omit the URL for every target ever logged as DEAD or FLAKY. The command reads the [failure log](./content-strategy/link-rot.log) and current MDX locally, outputs JSON and never contacts the targets or changes issues.
+
+- Use `--as-of YYYY-MM-DD` for the Sunday of a report. Otherwise the window ends on the latest logged date. The three status lists follow the three Sundays in `dates`. A missing entry means unknown. Gaps, conflicts and off-schedule observations leave the streak unconfirmed.
+- Look at `sources` separately. Check literal links and URL fields in context. Review bare mentions manually. For code-only examples, check the vendor documentation before changing the example. A request to an API address can fail even when the example is valid.
+- The source scan always reflects the current checkout, even with a historical date. A missing match, a failure streak or a code example alone cannot establish whether a vendor page works.
+
+Run `node --test scripts/check-content-links.test.mjs scripts/triage-link-rot.test.mjs` for offline regression checks.
+
 ## License
 
 ooligo uses a split license model:
