@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
-import { ADS_CONTACT_EMAIL, adEnquiryFromHash, adEnquiryMailto, copyAdAddress } from "./ads";
+import { advertiseByLocale } from "./advertiseStrings";
+import { locales } from "./config";
+import { toolExample, ADS_CONTACT_EMAIL, adEnquiryFromHash, adEnquiryMailto, copyAdAddress } from "./ads";
 import { analyticsConfig, copySampleCommand, engagementPayload, initializeAnalytics, installEngagementControls, sendEngagement } from "./engagement";
 
 const origin = "https://ooligo.com";
@@ -226,4 +228,31 @@ test("actual artifact handlers distinguish download clicks from successful clipb
     if (allowed) assert.equal(events[1]?.[0], "artifact_copy");
     assert.equal(JSON.stringify(events).includes("private artifact contents"), false);
   }
+});
+
+test("placement examples use real tool pages, keep their locale and never open an enquiry", () => {
+  const localised = new Set<string>();
+  for (const { code } of locales) {
+    const page = advertiseByLocale[code];
+    assert.ok(page);
+    const label = page.viewOnTool;
+    assert.ok(label && label.trim().length > 5);
+    localised.add(label);
+    assert.match(page.placements["tool-sidebar"].where, /1[.,  ]?024/);
+    const copy = JSON.stringify(page);
+    assert.doesNotMatch(copy, /published rubric|rúbrica publicada|rubrica publicada|公開されたルーブリック|grille publiée|veröffentlichten Bewertungsraster/i);
+    const tools = ["clay", "attio"];
+    const targets = { "tool-sidebar": tools, "vertical-banner": ["revops"] };
+    for (const [hash, name] of [
+      ["#tool-sidebar/clay", "clay"], ["#vertical-banner/revops", "attio"],
+      ["#tool-sidebar/unpublished", "attio"], ["#tool-sidebar/https://example.com", "attio"], ["", "attio"],
+    ]) {
+      const choice = adEnquiryFromHash(hash, targets);
+      assert.equal(toolExample(tools, choice), name);
+      assert.ok(readFileSync(new URL(`../../../../content/tools/${code}/${name}.mdx`, import.meta.url), "utf8"));
+    }
+  }
+  assert.equal(localised.size, locales.length);
+  assert.equal(toolExample([]), undefined);
+  assert.equal(toolExample(["clay"], { placement: "tool-sidebar", target: "attio" }), "clay");
 });

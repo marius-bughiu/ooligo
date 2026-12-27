@@ -44,6 +44,7 @@ export interface AdvertisePage {
   colTargeting: string;
   colRate: string;
   rateOnRequest: string;
+  viewOnTool: string;
   placements: Record<AdPlacementId, AdvertisePlacementCopy>;
   specHeading: string;
   specNote: string;
@@ -60,7 +61,7 @@ export interface AdvertisePage {
   copyError: string;
 }
 
-const LAST_UPDATED = "2026-07-25";
+const LAST_UPDATED = "2026-12-27";
 
 const en: AdvertisePage = {
   title: "Advertise — ooligo",
@@ -79,10 +80,11 @@ const en: AdvertisePage = {
   colTargeting: "Targeting",
   colRate: "Rate",
   rateOnRequest: "On request",
+  viewOnTool: "Inspect the placement on a tool page",
   placements: {
     "tool-sidebar": {
       name: "Tool sidebar",
-      where: "Sticky sidebar on a tool detail page",
+      where: "In a scrollable sidebar from 1,024 px wide. Below the review and specifications on narrower screens.",
       targeting: "By tool",
     },
     "vertical-banner": {
@@ -99,7 +101,7 @@ const en: AdvertisePage = {
     {
       heading: "How targeting works",
       body: [
-        "Tool targeting puts your creative in the sidebar of specific tool pages. Buy one page, or every tool in a category. This is the placement to buy if you want to be in front of someone at the moment they're reading about a competitor.",
+        "Choose a single tool page or every tool in a category. The slot follows the specifications. Use the example above to check its position on your screen.",
         "Vertical targeting puts a banner on a vertical hub — RevOps, Legal Ops, Recruiting. Hub traffic is broader and lands earlier in the evaluation than a tool page, so it reads as awareness rather than intercept.",
         "Either axis narrows by locale. ooligo publishes in English, Spanish, Portuguese, Japanese, French, and German, and a booking can run in all six or in one.",
       ],
@@ -108,13 +110,13 @@ const en: AdvertisePage = {
       heading: "Pricing",
       body: [
         "Rates are quoted per booking. Two things move the number: how broad the targeting is — one tool page costs less than a whole category — and how long the flight runs. There is no CPM, no auction, and no impression minimum. You are buying a slot for a period, not inventory by the thousand.",
-        "Traffic for a specific placement is shared on request. Name the page you're considering and we'll send the numbers for it.",
+        "Ask for recent page traffic by URL and language. Page views alone cannot tell us whether someone saw the ad.",
       ],
     },
     {
       heading: "Where advertising stops",
       body: [
-        "Advertising buys placement. It does not buy coverage, position in a comparison, or a number in the ooligo score — those come from the published rubric and don't move for money. A sponsor gets no advance notice of a review and no right of reply beyond the correction process open to everyone.",
+        "A booking buys ad space only. Editors decide coverage, comparison order and the ooligo score independently. Sponsors receive no advance notice of a review and use the same correction process as everyone else.",
         "Every paid placement carries the advertiser's name in its label. We don't run native units that imitate editorial content.",
         "Some pages also carry programmatic ads through Google AdSense, labeled the same way. Those are separate from direct bookings and aren't sold here.",
       ],
@@ -133,7 +135,7 @@ const en: AdvertisePage = {
     {
       q: "Can we advertise on a competitor's tool page?",
       a: [
-        "Yes — that's what tool targeting is for. The slot is labeled as an ad and sits in the sidebar, not in the body of the review.",
+        "Yes. Choose the competitor’s tool page. We label the ad and keep it separate from the review.",
       ],
     },
     {
@@ -185,10 +187,11 @@ const es: AdvertisePage = {
   colTargeting: "Segmentación",
   colRate: "Tarifa",
   rateOnRequest: "A consultar",
+  viewOnTool: "Ver la ubicación en la página de una herramienta",
   placements: {
     "tool-sidebar": {
       name: "Barra lateral de herramienta",
-      where: "Barra lateral fija en la página de una herramienta",
+      where: "En una barra lateral desplazable a partir de 1.024 px de ancho. En pantallas más estrechas, debajo de la reseña y las especificaciones.",
       targeting: "Por herramienta",
     },
     "vertical-banner": {
@@ -205,7 +208,7 @@ const es: AdvertisePage = {
     {
       heading: "Cómo funciona la segmentación",
       body: [
-        "La segmentación por herramienta coloca tu creatividad en la barra lateral de páginas de herramientas concretas. Compra una sola página o todas las herramientas de una categoría. Es el espacio que se compra para estar delante de alguien justo mientras lee sobre un competidor.",
+        "Elige una página o todas las herramientas de una categoría. El anuncio va después de las especificaciones. Comprueba su posición en tu pantalla con el ejemplo de arriba.",
         "La segmentación por vertical coloca un banner en un hub vertical: RevOps, Legal Ops, Recruiting. El tráfico de los hubs es más amplio y llega antes en la evaluación que el de una página de herramienta, así que funciona más como notoriedad que como intercepción.",
         "Cualquiera de los dos ejes se puede acotar por idioma. ooligo publica en inglés, español, portugués, japonés, francés y alemán, y una reserva puede correr en los seis o en uno solo.",
       ],
@@ -214,13 +217,13 @@ const es: AdvertisePage = {
       heading: "Precios",
       body: [
         "Las tarifas se cotizan por reserva. Dos cosas mueven el número: qué tan amplia es la segmentación —una página de herramienta cuesta menos que una categoría entera— y cuánto dura la campaña. No hay CPM, ni subasta, ni mínimo de impresiones. Compras un espacio por un periodo, no inventario por millar.",
-        "Compartimos el tráfico de un espacio concreto a petición. Dinos qué página te interesa y te enviamos sus números.",
+        "Pide las cifras de tráfico reciente por URL e idioma. Las visitas a la página por sí solas no indican si alguien vio el anuncio.",
       ],
     },
     {
       heading: "Dónde se detiene la publicidad",
       body: [
-        "La publicidad compra ubicación. No compra cobertura, ni posición en una comparativa, ni un número en el ooligo score: eso sale de la rúbrica publicada y no se mueve por dinero. Un anunciante no recibe aviso previo de una reseña ni derecho de réplica más allá del proceso de corrección abierto a todo el mundo.",
+        "La reserva solo cubre el espacio publicitario. El equipo editorial decide de forma independiente la cobertura, el orden de las comparativas y el ooligo score. Los anunciantes no reciben avisos previos de las reseñas y utilizan el mismo proceso de corrección que los demás.",
         "Cada espacio pagado lleva el nombre del anunciante en su etiqueta. No vendemos formatos nativos que imiten contenido editorial.",
         "Algunas páginas también llevan publicidad programática de Google AdSense, etiquetada igual. Es independiente de las reservas directas y no se vende aquí.",
       ],
@@ -239,7 +242,7 @@ const es: AdvertisePage = {
     {
       q: "¿Podemos anunciarnos en la página de un competidor?",
       a: [
-        "Sí, para eso existe la segmentación por herramienta. El espacio está etiquetado como anuncio y va en la barra lateral, no en el cuerpo de la reseña.",
+        "Sí. Elige la página de la herramienta de tu competidor. Identificamos el anuncio como publicidad y lo mantenemos separado de la reseña.",
       ],
     },
     {
@@ -293,10 +296,11 @@ const ptBR: AdvertisePage = {
   colTargeting: "Segmentação",
   colRate: "Valor",
   rateOnRequest: "Sob consulta",
+  viewOnTool: "Ver a posição na página de uma ferramenta",
   placements: {
     "tool-sidebar": {
       name: "Barra lateral de ferramenta",
-      where: "Barra lateral fixa na página de uma ferramenta",
+      where: "Em uma barra lateral com rolagem a partir de 1.024 px de largura. Em telas menores, abaixo da análise e das especificações.",
       targeting: "Por ferramenta",
     },
     "vertical-banner": {
@@ -313,7 +317,7 @@ const ptBR: AdvertisePage = {
     {
       heading: "Como funciona a segmentação",
       body: [
-        "A segmentação por ferramenta coloca a sua peça na barra lateral de páginas específicas. Compre uma página só ou todas as ferramentas de uma categoria. É o espaço que se compra para estar na frente de alguém no momento em que essa pessoa lê sobre um concorrente.",
+        "Escolha uma página ou todas as ferramentas de uma categoria. O anúncio fica depois das especificações. Confira a posição na sua tela pelo exemplo acima.",
         "A segmentação por vertical coloca um banner no hub da vertical — RevOps, Legal Ops, Recruiting. O tráfego dos hubs é mais amplo e chega mais cedo na avaliação do que o de uma página de ferramenta, então funciona mais como awareness do que como intercepção.",
         "Qualquer um dos eixos pode ser restringido por idioma. O ooligo publica em inglês, espanhol, português, japonês, francês e alemão, e uma reserva pode rodar nos seis ou em um.",
       ],
@@ -322,13 +326,13 @@ const ptBR: AdvertisePage = {
       heading: "Preços",
       body: [
         "Os valores são cotados por reserva. Duas coisas mexem no número: o quão ampla é a segmentação — uma página de ferramenta custa menos que uma categoria inteira — e quanto tempo a veiculação dura. Não existe CPM, nem leilão, nem mínimo de impressões. Você compra um espaço por um período, não inventário por milheiro.",
-        "Compartilhamos o tráfego de um espaço específico sob consulta. Diga qual página interessa e mandamos os números dela.",
+        "Peça os dados de tráfego recente por URL e idioma. As visualizações da página, por si só, não indicam se alguém viu o anúncio.",
       ],
     },
     {
       heading: "Onde a publicidade para",
       body: [
-        "Publicidade compra espaço. Não compra cobertura, posição em uma comparação, nem número no ooligo score — isso vem da rubrica publicada e não se mexe por dinheiro. Um anunciante não recebe aviso prévio de uma análise nem direito de resposta além do processo de correção aberto a todo mundo.",
+        "A reserva cobre apenas o espaço publicitário. A equipe editorial decide de forma independente a cobertura, a ordem nos comparativos e o ooligo score. Os anunciantes não recebem aviso prévio das análises e usam o mesmo processo de correção que todos os leitores.",
         "Todo espaço pago leva o nome do anunciante no rótulo. Não vendemos formatos nativos que imitem conteúdo editorial.",
         "Algumas páginas também exibem anúncios programáticos via Google AdSense, com o mesmo rótulo. Isso é separado das reservas diretas e não é vendido aqui.",
       ],
@@ -347,7 +351,7 @@ const ptBR: AdvertisePage = {
     {
       q: "Podemos anunciar na página de um concorrente?",
       a: [
-        "Pode — é exatamente para isso que existe a segmentação por ferramenta. O espaço é sinalizado como anúncio e fica na barra lateral, não no corpo da análise.",
+        "Sim. Escolha a página da ferramenta concorrente. Identificamos o anúncio como publicidade e o mantemos separado da análise.",
       ],
     },
     {
@@ -401,10 +405,11 @@ const ja: AdvertisePage = {
   colTargeting: "ターゲティング",
   colRate: "料金",
   rateOnRequest: "お問い合わせください",
+  viewOnTool: "ツールページで掲載位置を確認する",
   placements: {
     "tool-sidebar": {
       name: "ツールサイドバー",
-      where: "ツール詳細ページの追従サイドバー",
+      where: "画面幅が1,024 px以上ではスクロール可能なサイドバー内、それより狭い画面ではレビューと仕様の下に表示されます。",
       targeting: "ツール単位",
     },
     "vertical-banner": {
@@ -421,7 +426,7 @@ const ja: AdvertisePage = {
     {
       heading: "ターゲティングの仕組み",
       body: [
-        "ツールターゲティングでは、指定したツールページのサイドバーにクリエイティブを掲載します。1ページ単位でも、カテゴリ内の全ツール単位でも購入できます。競合製品について読んでいるまさにその瞬間に接触したい場合に選ぶ枠です。",
+        "特定のツールページ、またはカテゴリ内の全ツールページを選べます。広告枠は仕様の後にあります。上のリンクからお使いの画面で掲載位置をご確認ください。",
         "バーティカルターゲティングでは、RevOps・Legal Ops・Recruitingといったバーティカルハブにバナーを掲載します。ハブの流入はツールページより幅広く、検討のより早い段階にあたるため、刈り取りよりも認知に近い性質を持ちます。",
         "どちらの軸も言語で絞り込めます。ooligoは英語・スペイン語・ポルトガル語・日本語・フランス語・ドイツ語で公開しており、6言語すべてでも1言語のみでも掲載できます。",
       ],
@@ -430,13 +435,13 @@ const ja: AdvertisePage = {
       heading: "料金",
       body: [
         "料金は個別見積もりです。金額を左右するのは、ターゲティングの広さ（1ツールページよりカテゴリ全体のほうが高くなります）と掲載期間の2点です。CPMもオークションも最低インプレッション数もありません。購入するのは一定期間の枠であり、千インプレッション単位の在庫ではありません。",
-        "特定の枠のトラフィックはご請求に応じて開示します。検討中のページをお知らせいただければ、その数値をお送りします。",
+        "直近のアクセス数はURLと言語を指定してお問い合わせください。ページの閲覧数だけでは、広告が実際に見られたかどうかは分かりません。",
       ],
     },
     {
       heading: "広告が及ばない範囲",
       body: [
-        "広告で買えるのは掲載枠だけです。取り上げるかどうか、比較記事での順位、ooligo scoreの数値は買えません。これらは公開されたルーブリックに基づくもので、金銭では動きません。広告主にレビューの事前通知はなく、反論の機会も、誰にでも開かれた訂正プロセス以上のものはありません。",
+        "ご購入いただけるのは広告枠のみです。掲載する記事、比較記事での順位、ooligo scoreは編集部が独立して決定します。広告主へのレビューの事前通知はありません。訂正依頼の手続きは他の読者と同じです。",
         "有料掲載にはすべてラベルに広告主名を表示します。編集コンテンツを模倣するネイティブ広告は扱いません。",
         "一部のページではGoogle AdSenseによるプログラマティック広告も同じラベルで表示されます。これは直接販売の枠とは別で、ここでの販売対象ではありません。",
       ],
@@ -455,7 +460,7 @@ const ja: AdvertisePage = {
     {
       q: "競合ツールのページに広告を出せますか。",
       a: [
-        "出せます。ツールターゲティングはそのための仕組みです。枠は広告として明示され、レビュー本文ではなくサイドバーに配置されます。",
+        "はい。競合ツールのページを指定してください。広告であることを明示し、レビュー本文とは別に掲載します。",
       ],
     },
     {
@@ -509,10 +514,11 @@ const fr: AdvertisePage = {
   colTargeting: "Ciblage",
   colRate: "Tarif",
   rateOnRequest: "Sur demande",
+  viewOnTool: "Voir l’emplacement sur une fiche outil",
   placements: {
     "tool-sidebar": {
       name: "Colonne outil",
-      where: "Colonne latérale fixe d'une page outil",
+      where: "Dans une colonne latérale défilante à partir de 1 024 px de large. Sur les écrans plus étroits, sous l’évaluation et les caractéristiques.",
       targeting: "Par outil",
     },
     "vertical-banner": {
@@ -529,7 +535,7 @@ const fr: AdvertisePage = {
     {
       heading: "Comment fonctionne le ciblage",
       body: [
-        "Le ciblage par outil place votre création dans la colonne latérale de pages outils précises. Achetez une seule page, ou tous les outils d'une catégorie. C'est l'emplacement à acheter pour apparaître au moment exact où quelqu'un lit une fiche concurrente.",
+        "Choisissez une fiche ou tous les outils d’une catégorie. L’annonce suit les caractéristiques. Utilisez l’exemple ci-dessus pour vérifier sa position sur votre écran.",
         "Le ciblage par verticale place une bannière sur un hub vertical : RevOps, Legal Ops, Recruiting. Le trafic des hubs est plus large et intervient plus tôt dans l'évaluation qu'une page outil, il relève donc davantage de la notoriété que de l'interception.",
         "Les deux axes se restreignent par langue. ooligo publie en anglais, espagnol, portugais, japonais, français et allemand, et une réservation peut couvrir les six langues ou une seule.",
       ],
@@ -538,13 +544,13 @@ const fr: AdvertisePage = {
       heading: "Tarifs",
       body: [
         "Les tarifs sont établis par réservation. Deux paramètres font varier le montant : l'étendue du ciblage — une page outil coûte moins qu'une catégorie entière — et la durée de la campagne. Ni CPM, ni enchères, ni minimum d'impressions. Vous achetez un emplacement pour une période, pas de l'inventaire au mille.",
-        "Le trafic d'un emplacement précis est communiqué sur demande. Indiquez la page envisagée et nous envoyons ses chiffres.",
+        "Demandez les chiffres récents de fréquentation par URL et par langue. Les pages vues ne permettent pas à elles seules de savoir si l’annonce a été vue.",
       ],
     },
     {
       heading: "Là où la publicité s'arrête",
       body: [
-        "La publicité achète un emplacement. Elle n'achète ni la couverture, ni la position dans un comparatif, ni un point de ooligo score : cela découle de la grille publiée et ne bouge pas contre de l'argent. Un annonceur n'est pas prévenu à l'avance d'une évaluation et ne dispose d'aucun droit de réponse au-delà du processus de correction ouvert à tous.",
+        "La réservation couvre uniquement l’espace publicitaire. La rédaction décide en toute indépendance des sujets traités, du classement dans les comparatifs et du ooligo score. Les annonceurs ne sont pas prévenus avant une évaluation et suivent la même procédure de correction que les autres lecteurs.",
         "Chaque emplacement payant affiche le nom de l'annonceur dans son libellé. Nous ne vendons pas de formats natifs imitant du contenu éditorial.",
         "Certaines pages portent aussi des publicités programmatiques via Google AdSense, identifiées de la même façon. Elles sont distinctes des réservations directes et ne sont pas vendues ici.",
       ],
@@ -563,7 +569,7 @@ const fr: AdvertisePage = {
     {
       q: "Peut-on annoncer sur la page d'un concurrent ?",
       a: [
-        "Oui — c'est précisément l'objet du ciblage par outil. L'emplacement est identifié comme publicité et se trouve dans la colonne latérale, pas dans le corps de l'évaluation.",
+        "Oui. Choisissez la fiche de l’outil concurrent. Nous signalons la publicité et la séparons du texte de l’évaluation.",
       ],
     },
     {
@@ -617,10 +623,11 @@ const de: AdvertisePage = {
   colTargeting: "Targeting",
   colRate: "Preis",
   rateOnRequest: "Auf Anfrage",
+  viewOnTool: "Platzierung auf einer Tool-Seite ansehen",
   placements: {
     "tool-sidebar": {
       name: "Tool-Sidebar",
-      where: "Fixierte Sidebar auf einer Tool-Detailseite",
+      where: "Ab 1.024 px Breite in einer scrollbaren Seitenleiste. Auf schmaleren Bildschirmen unter der Bewertung und den technischen Daten.",
       targeting: "Nach Tool",
     },
     "vertical-banner": {
@@ -637,7 +644,7 @@ const de: AdvertisePage = {
     {
       heading: "Wie das Targeting funktioniert",
       body: [
-        "Tool-Targeting platziert Ihr Motiv in der Sidebar bestimmter Tool-Seiten. Buchen Sie eine einzelne Seite oder alle Tools einer Kategorie. Das ist die Platzierung für den Moment, in dem jemand gerade über einen Wettbewerber liest.",
+        "Wählen Sie eine einzelne Tool-Seite oder alle Tools einer Kategorie. Die Anzeige folgt auf die technischen Daten. Im Beispiel oben sehen Sie die Position auf Ihrem Bildschirm.",
         "Vertical-Targeting platziert ein Banner auf einem Vertical-Hub: RevOps, Legal Ops, Recruiting. Hub-Traffic ist breiter und liegt früher im Evaluierungsprozess als eine Tool-Seite, wirkt also eher wie Awareness als wie Abfangen.",
         "Beide Achsen lassen sich nach Sprache eingrenzen. ooligo publiziert auf Englisch, Spanisch, Portugiesisch, Japanisch, Französisch und Deutsch; eine Buchung läuft in allen sechs Sprachen oder in einer.",
       ],
@@ -646,13 +653,13 @@ const de: AdvertisePage = {
       heading: "Preise",
       body: [
         "Preise werden pro Buchung kalkuliert. Zwei Faktoren bewegen die Zahl: wie breit das Targeting ist — eine Tool-Seite kostet weniger als eine ganze Kategorie — und wie lange die Laufzeit ist. Kein CPM, keine Auktion, kein Impression-Minimum. Sie kaufen einen Platz für einen Zeitraum, kein Inventar nach Tausenderkontakt.",
-        "Den Traffic einer konkreten Platzierung teilen wir auf Anfrage. Nennen Sie die Seite, die Sie erwägen, und wir schicken die Zahlen dazu.",
+        "Fragen Sie nach aktuellen Aufrufzahlen für eine bestimmte URL und Sprache. Seitenaufrufe allein zeigen nicht, ob jemand die Anzeige gesehen hat.",
       ],
     },
     {
       heading: "Wo Werbung aufhört",
       body: [
-        "Werbung kauft Platzierung. Sie kauft keine Berichterstattung, keine Position in einem Vergleich und keinen Punkt im ooligo score — das ergibt sich aus dem veröffentlichten Bewertungsraster und bewegt sich nicht für Geld. Ein Werbekunde wird über eine Bewertung nicht vorab informiert und hat kein Gegendarstellungsrecht über den Korrekturprozess hinaus, der allen offensteht.",
+        "Sie buchen ausschließlich die Werbefläche. Über Berichterstattung, Reihenfolge im Vergleich und den ooligo score entscheidet die Redaktion unabhängig. Werbekunden erfahren nichts vorab über eine Bewertung. Für Korrekturen gilt das gleiche Verfahren wie für alle anderen.",
         "Jede bezahlte Platzierung trägt den Namen des Werbekunden im Label. Native Formate, die redaktionelle Inhalte nachahmen, führen wir nicht.",
         "Einige Seiten tragen zusätzlich programmatische Werbung über Google AdSense, gleich gekennzeichnet. Sie ist von Direktbuchungen getrennt und wird hier nicht verkauft.",
       ],
@@ -671,7 +678,7 @@ const de: AdvertisePage = {
     {
       q: "Dürfen wir auf der Seite eines Wettbewerbers werben?",
       a: [
-        "Ja — genau dafür ist Tool-Targeting da. Der Platz ist als Werbung gekennzeichnet und sitzt in der Sidebar, nicht im Fließtext der Bewertung.",
+        "Ja. Wählen Sie die Seite des Konkurrenzprodukts. Die Anzeige ist als Werbung gekennzeichnet und vom Text der Bewertung getrennt.",
       ],
     },
     {
