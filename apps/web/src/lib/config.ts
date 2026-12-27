@@ -60,6 +60,12 @@ export function localizedTagline(vertical: Vertical, locale: LocaleCode): string
 // Read a value from a locale-keyed table, falling back to `en` when the locale
 // has no entry. Used by per-page label tables and chrome strings so adding a
 // new locale to `locales.json` does not require touching every table.
+// A partial or complete table can use literal copy in every language.
+// The result is a union of the translations actually supplied.
+export function localeText<T extends Partial<Record<LocaleCode, unknown>> & { en: unknown }>(
+  table: T,
+  locale: LocaleCode,
+): T["en"] | NonNullable<T[keyof T & LocaleCode]>;
 export function localeText<T>(
   table: Partial<Record<LocaleCode, T>> & { en: T },
   locale: LocaleCode,
