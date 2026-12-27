@@ -147,6 +147,17 @@ export function selectVerticalLinks<T extends Entry, W extends Entry, C extends 
   };
 }
 
+/** Surface one existing recommendation. Editorial links in the article
+ * already give readers a path, and the rail can include alternative tools. */
+export function selectToolBundle<W extends Entry>(
+  tool: Entry & { body?: string }, recommendations: readonly W[],
+  hasBundle: (slug: string) => boolean,
+): W | undefined {
+  if (tool.body?.includes("/workflows/")) return;
+  return recommendations.find(({ data }) =>
+    data.locale === tool.data.locale && data.tools_used?.includes(tool.data.slug) && hasBundle(data.slug));
+}
+
 export function selectToolLinks<T extends Entry, W extends Entry, C extends Entry, L extends Entry>(
   catalog: Catalog<T, W, C, L>, tool: LinkData,
 ) {
