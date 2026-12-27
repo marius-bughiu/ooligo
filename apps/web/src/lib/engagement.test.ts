@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { onRequestPost } from "../../functions/api/subscribe";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
@@ -190,6 +191,7 @@ test("actual newsletter handler counts only an accepted response and keeps succe
     const form = new Form();
     vm.runInNewContext(footerSource, {
       document: { querySelectorAll: () => [form], documentElement: { lang: "en" } }, HTMLFormElement: Form,
+      AbortController, setTimeout, clearTimeout,
       FormData: class { get() { return "private@example.com"; } },
       fetch: async () => ({ ok: httpOk, json: async () => ({ ok: jsonOk }) }),
       window: { ooligoTrack: (...args: unknown[]) => { if (throwAnalytics) throw new Error("blocked"); events.push(args); } },
@@ -201,6 +203,112 @@ test("actual newsletter handler counts only an accepted response and keeps succe
     assert.equal(button.disabled, false);
     if (httpOk && jsonOk) assert.equal(status.textContent, "Subscribed");
   }
+});
+
+test("one newsletter request at a time, retaining the address on failure", async () => {
+  for (const source of ["footer", "vertical_page"]) {
+    const field = { value: "reader@example.test", readOnly: false };
+    const button = { disabled: false, textContent: "", getAttribute: () => "Subscribe" };
+    const status = { hidden: true, classList: { remove() {}, add() {} }, getAttribute: () => "message" };
+    const events: unknown[] = [];
+    const requests: { body: string; signal?: AbortSignal }[] = [];
+    let submit!: (e: { preventDefault(): void }) => Promise<void>;
+    let complete!: (response: Response) => void;
+    let expire!: () => void;
+    class Form {
+      hidden = true;
+      action = "/api/subscribe";
+      dataset = { source, vertical: source === "footer" ? "global" : "revops" };
+      parentElement = { querySelector: () => status };
+      querySelector(selector: string) { return selector.includes("email") ? field : button; }
+      addEventListener(_name: string, handler: typeof submit) { submit = handler; }
+    }
+    const form = new Form();
+    vm.runInNewContext(footerSource, {
+      document: { querySelectorAll: () => [form], documentElement: { lang: "en" } }, HTMLFormElement: Form,
+      FormData: class { get() { return field.value; } },
+      AbortController,
+      setTimeout(fn: () => void) { expire = fn; return 1; },
+      clearTimeout() {},
+      fetch: async (_url: string, init: typeof requests[number]) => {
+        requests.push(init);
+        return new Promise<Response>((resolve, reject) => {
+          complete = resolve;
+          init.signal?.addEventListener("abort", () => reject(new Error("timeout")));
+        });
+      },
+      window: { ooligoTrack: (...args: unknown[]) => events.push(args) },
+    });
+    const event = { preventDefault() {} };
+    assert.equal(form.hidden, false);
+    assert.equal(status.hidden, true);
+    const stalled = submit(event);
+    void submit(event);
+    assert.equal(requests.length, 1);
+    assert.equal(field.readOnly, true);
+    assert.equal(button.disabled, true);
+    expire();
+    await stalled;
+    assert.equal(form.hidden, false);
+    assert.equal(status.hidden, false);
+    assert.equal(button.disabled, false);
+    assert.equal(field.readOnly, false);
+    assert.equal(field.value, "reader@example.test");
+    assert.equal(events.length, 0);
+
+    const malformed = submit(event);
+    complete(Response.json({ ok: "false" }));
+    await malformed;
+    assert.equal(events.length, 0);
+    assert.equal(field.readOnly, false);
+    field.value = "corrected@example.test";
+    const retry = submit(event);
+    assert.equal(JSON.parse(requests[2]!.body).email, field.value);
+    complete(Response.json({ ok: true }));
+    await retry;
+    await submit(event);
+    assert.equal(requests.length, 3);
+    assert.equal(form.hidden, true);
+    assert.equal(events.length, 1);
+    assert.equal(JSON.stringify(events).includes("@"), false);
+  }
+});
+
+test("signup handles provider errors without logging addresses or forwarding page details", async (t) => {
+  const request = (body: unknown) => onRequestPost({
+    env: { BEEHIIV_PUBLICATION_ID: "pub_test", BEEHIIV_API_KEY: "test" },
+    request: new Request("https://ooligo.example/api/subscribe", {
+      method: "POST",
+      headers: { referer: "https://ooligo.example/r/?private-detail" },
+      body: JSON.stringify(body),
+    }),
+  } as Parameters<typeof onRequestPost>[0]);
+  const privateData = "synthetic@example.test";
+  const logs = t.mock.method(console, "error", () => {});
+  const payloads: { referring_site?: string; email: string; utm_campaign: string }[] = [];
+  let status = 502;
+  t.mock.method(globalThis, "fetch", async (_url: string, init: RequestInit) => {
+    payloads.push(JSON.parse(String(init.body)));
+    if (!status) throw new Error(privateData);
+    return new Response(privateData, { status, statusText: privateData });
+  });
+  const reader = { email: privateData, vertical: "revops", source: "vertical_page" };
+  const failed = await request(reader);
+  assert.equal(failed.status, 502);
+  assert.deepEqual(await failed.json(), { ok: false, error: "server_error" });
+  assert.equal(JSON.stringify(logs.mock.calls.map(call => call.arguments)).includes(privateData), false);
+  assert.equal(JSON.stringify(payloads[0]).includes("private-detail"), false);
+  status = 0;
+  assert.equal((await request(reader)).status, 502);
+  assert.equal(JSON.stringify(logs.mock.calls.map(call => call.arguments)).includes(privateData), false);
+  status = 429;
+  assert.equal((await request(reader)).status, 429);
+  status = 200;
+  assert.deepEqual(await (await request(reader)).json(), { ok: true });
+  assert.equal(payloads[3]!.utm_campaign, "revops");
+  assert.equal(payloads[3]!.email, privateData);
+  assert.equal((await request(null)).status, 400);
+  assert.equal(payloads.length, 4);
 });
 
 const artifactSource = readFileSync(new URL("../components/ArtifactBrowser.astro", import.meta.url), "utf8").match(/<script is:inline define:vars=\{\{ id, artifactSlug, artifactType, locale \}\}>([\s\S]*?)<\/script>/)![1]!;

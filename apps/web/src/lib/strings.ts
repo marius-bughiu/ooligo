@@ -41,6 +41,8 @@ export type ChromeStrings = {
     subscribe_blurb: string;
     subscribe_placeholder: string;
     subscribe_loading: string;
+    subscribe_js: string;
+    subscribe_unknown: string;
     subscribe_success: string;
     subscribe_error: string;
     subscribe_invalid_email: string;
@@ -102,7 +104,9 @@ const en: ChromeStrings = {
       "New tools, comparisons, and workflows for ops leaders. Free, weekly, vertical-tagged.",
     subscribe_placeholder: "you@company.com",
     subscribe_loading: "Subscribing…",
-    subscribe_success: "Thanks for subscribing.",
+    subscribe_js: "This form needs JavaScript. Enable it and reload the page to subscribe.",
+    subscribe_unknown: "We couldn’t confirm your request. Check your inbox before trying again.",
+    subscribe_success: "Signup request received. Check your inbox for any confirmation steps.",
     subscribe_error: "Something went wrong. Please try again.",
     subscribe_invalid_email: "Please enter a valid email address.",
     roadmap: "Roadmap",
@@ -163,7 +167,9 @@ const es: ChromeStrings = {
       "Nuevas herramientas, comparaciones y workflows para líderes de operaciones. Gratis, semanal, etiquetado por vertical.",
     subscribe_placeholder: "tu@empresa.com",
     subscribe_loading: "Suscribiendo…",
-    subscribe_success: "Gracias por suscribirte.",
+    subscribe_js: "Este formulario necesita JavaScript. Actívalo y vuelve a cargar la página para suscribirte.",
+    subscribe_unknown: "No pudimos confirmar tu solicitud. Revisa tu correo antes de volver a intentarlo.",
+    subscribe_success: "Hemos recibido tu solicitud. Revisa tu correo por si necesitas confirmar la suscripción.",
     subscribe_error: "Algo salió mal. Inténtalo de nuevo.",
     subscribe_invalid_email: "Ingresa un correo electrónico válido.",
     roadmap: "Hoja de ruta",
@@ -224,7 +230,9 @@ const ptBR: ChromeStrings = {
       "Novas ferramentas, comparações e workflows para líderes de operações. Grátis, semanal, com tag por vertical.",
     subscribe_placeholder: "voce@empresa.com",
     subscribe_loading: "Assinando…",
-    subscribe_success: "Obrigado por assinar.",
+    subscribe_js: "Este formulário requer JavaScript. Ative-o e recarregue a página para se inscrever.",
+    subscribe_unknown: "Não foi possível confirmar a solicitação. Confira seu e-mail antes de tentar novamente.",
+    subscribe_success: "Recebemos sua solicitação. Confira seu e-mail para ver se é preciso confirmar a inscrição.",
     subscribe_error: "Algo deu errado. Tente novamente.",
     subscribe_invalid_email: "Insira um e-mail válido.",
     roadmap: "Roadmap",
@@ -285,7 +293,9 @@ const ja: ChromeStrings = {
       "オペレーションリーダー向けの新しいツール、比較、ワークフロー。無料、毎週、業種別タグ付き。",
     subscribe_placeholder: "you@company.com",
     subscribe_loading: "登録中…",
-    subscribe_success: "ご登録ありがとうございます。",
+    subscribe_js: "登録には JavaScript が必要です。有効にしてページを再読み込みしてください。",
+    subscribe_unknown: "お申し込みを確認できませんでした。再度お試しになる前に、受信トレイをご確認ください。",
+    subscribe_success: "お申し込みを受け付けました。確認が必要な場合は、届いたメールの案内に従ってください。",
     subscribe_error: "問題が発生しました。もう一度お試しください。",
     subscribe_invalid_email: "有効なメールアドレスを入力してください。",
     roadmap: "ロードマップ",
@@ -346,7 +356,9 @@ const fr: ChromeStrings = {
       "Nouveaux outils, comparaisons et workflows pour les responsables ops. Gratuit, hebdomadaire, balisé par secteur.",
     subscribe_placeholder: "vous@entreprise.com",
     subscribe_loading: "Inscription…",
-    subscribe_success: "Merci pour votre abonnement.",
+    subscribe_js: "Ce formulaire nécessite JavaScript. Activez-le et rechargez la page pour vous inscrire.",
+    subscribe_unknown: "Nous n’avons pas pu confirmer votre demande. Consultez vos e-mails avant de réessayer.",
+    subscribe_success: "Nous avons reçu votre demande. Consultez vos e-mails pour voir si vous devez confirmer votre inscription.",
     subscribe_error: "Une erreur est survenue. Veuillez réessayer.",
     subscribe_invalid_email: "Veuillez saisir une adresse e-mail valide.",
     roadmap: "Roadmap",
@@ -407,7 +419,9 @@ const de: ChromeStrings = {
       "Neue Tools, Vergleiche und Workflows für Ops-Verantwortliche. Kostenlos, wöchentlich, branchenspezifisch getaggt.",
     subscribe_placeholder: "sie@firma.com",
     subscribe_loading: "Wird abonniert…",
-    subscribe_success: "Danke fürs Abonnieren.",
+    subscribe_js: "Dieses Formular benötigt JavaScript. Aktiviere es und lade die Seite neu, um dich anzumelden.",
+    subscribe_unknown: "Wir konnten deine Anmeldung nicht bestätigen. Prüfe deinen Posteingang, bevor du es erneut versuchst.",
+    subscribe_success: "Deine Anmeldung ist eingegangen. Schau in deinem Postfach nach, ob du sie bestätigen musst.",
     subscribe_error: "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
     subscribe_invalid_email: "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
     roadmap: "Roadmap",
