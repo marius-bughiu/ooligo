@@ -1,129 +1,139 @@
 /**
- * "Contact" page prose, per locale.
- *
- * The only contact channel is the public GitHub repository — issues
- * for bug reports / feature requests / questions, pull requests for
- * fact corrections, discussions for broader threads. No form, no
- * private inbox: every conversation is public.
+ * Contact happens on GitHub. All six locales point to the same public
+ * issue form and describe what to leave out before opening it.
  */
 
 import type { ContactPage } from "./types";
-import type { LocaleCode } from "../config";
+import { REPO_URL, type LocaleCode } from "../config";
 
-const LAST_UPDATED = "2026-05-13";
+export const SUGGEST_TOOL_URL = `${REPO_URL}/issues/new?template=suggest-tool.yml`;
+
+const LAST_UPDATED = "2026-12-27";
 
 const en: ContactPage = {
   title: "Contact — ooligo",
   description:
-    "Get in touch via the public GitHub repository — issues, pull requests, and discussions.",
+    "Suggest a tool for editorial review, report an error or ask a question in a public GitHub issue.",
   heading: "Contact",
   lastUpdated: LAST_UPDATED,
-  lead: "ooligo is run in the open and the only contact channel is the public GitHub repository.",
+  lead: "GitHub issues are public. Omit personal details, credentials and confidential data.",
   sections: [
     {
-      heading: "How to reach us",
+      heading: "Suggest a tool",
       body: [
-        "Open an issue for bug reports, missing tools, or factual errors. Open a pull request to propose a correction or addition directly. Open a discussion for broader questions — pricing context, vendor relationships, editorial direction, or anything that doesn't fit the issue/PR mold.",
-        "Everything is public by design. If a topic genuinely needs to stay private, please don't send it here — there's no private channel to route it to.",
+        "Describe a use case and your relationship to the vendor. Link to the product, prices and limits on free use. Skip affiliate links.",
+        "Editorial review is independent. Listing isn’t guaranteed. Advertising is separate.",
       ],
     },
   ],
-  githubLinkLabel: "Open an issue on GitHub →",
+  suggestToolLabel: "Suggest a tool on GitHub →",
+  otherRequests: "For bugs, corrections and questions, check existing issues first. You can also propose a change in a pull request.",
+  githubLinkLabel: "Browse GitHub issues →",
 };
 
 const es: ContactPage = {
   title: "Contacto — ooligo",
   description:
-    "Ponte en contacto a través del repositorio público de GitHub: issues, pull requests y discusiones.",
+    "Propón una herramienta para revisión editorial, informa de un error o haz una pregunta en un issue público de GitHub.",
   heading: "Contacto",
   lastUpdated: LAST_UPDATED,
-  lead: "ooligo se mantiene en abierto y el único canal de contacto es el repositorio público de GitHub.",
+  lead: "Los issues de GitHub son públicos. Omite datos personales, credenciales e información confidencial.",
   sections: [
     {
-      heading: "Cómo contactarnos",
+      heading: "Proponer una herramienta",
       body: [
-        "Abre un issue para reportar errores, herramientas que faltan o inexactitudes. Abre un pull request para proponer una corrección o adición directamente. Abre una discusión para preguntas más amplias: contexto de precios, relaciones con proveedores, dirección editorial o cualquier cosa que no encaje como issue o PR.",
-        "Todo es público por diseño. Si un tema realmente necesita permanecer privado, por favor no lo envíes aquí — no hay un canal privado al que enrutarlo.",
+        "Indica un uso y tu relación con el proveedor. Enlaza el producto, sus precios y los límites del plan gratuito. Evita enlaces de afiliados.",
+        "La revisión editorial es independiente. No se garantiza la inclusión. La publicidad se gestiona aparte.",
       ],
     },
   ],
-  githubLinkLabel: "Abrir un issue en GitHub →",
+  suggestToolLabel: "Proponer una herramienta en GitHub (formulario en inglés) →",
+  otherRequests: "Para errores, correcciones y preguntas, consulta primero los issues existentes. También puedes proponer un cambio mediante un pull request.",
+  githubLinkLabel: "Ver los issues de GitHub →",
 };
 
 const ptBR: ContactPage = {
   title: "Contato — ooligo",
   description:
-    "Fale com a gente pelo repositório público no GitHub: issues, pull requests e discussions.",
+    "Sugira uma ferramenta para avaliação editorial, informe um erro ou faça uma pergunta em uma issue pública no GitHub.",
   heading: "Contato",
   lastUpdated: LAST_UPDATED,
-  lead: "O ooligo é mantido em aberto e o único canal de contato é o repositório público no GitHub.",
+  lead: "As issues do GitHub são públicas. Omita dados pessoais, credenciais e informações confidenciais.",
   sections: [
     {
-      heading: "Como falar com a gente",
+      heading: "Sugerir uma ferramenta",
       body: [
-        "Abra um issue para relatar bugs, ferramentas faltando ou imprecisões. Abra um pull request para propor uma correção ou adição direto. Abra uma discussion para perguntas mais amplas: contexto de preço, relações com fornecedores, direção editorial ou qualquer coisa que não caiba como issue ou PR.",
-        "Tudo é público por design. Se um assunto realmente precisa ficar privado, por favor não envie por aqui — não há um canal privado para onde encaminhá-lo.",
+        "Informe um caso de uso e sua relação com o fornecedor. Inclua links oficiais do produto, preços e limites gratuitos. Evite links de afiliados.",
+        "A avaliação editorial é independente. A inclusão não é garantida. A publicidade é tratada à parte.",
       ],
     },
   ],
-  githubLinkLabel: "Abrir um issue no GitHub →",
+  suggestToolLabel: "Sugerir uma ferramenta no GitHub (formulário em inglês) →",
+  otherRequests: "Para relatar erros, pedir correções ou tirar dúvidas, consulte primeiro as issues existentes. Você também pode propor mudanças com um pull request.",
+  githubLinkLabel: "Ver as issues no GitHub →",
 };
 
 const ja: ContactPage = {
   title: "お問い合わせ — ooligo",
   description:
-    "公開されたGitHubリポジトリからお問い合わせいただけます——issue、pull request、discussionが利用できます。",
+    "GitHubの公開Issueで、掲載候補のツールの提案、不具合の報告、質問ができます。",
   heading: "お問い合わせ",
   lastUpdated: LAST_UPDATED,
-  lead: "ooligoはオープンに運営しており、お問い合わせ手段は公開GitHubリポジトリのみです。",
+  lead: "GitHubのIssueは公開されます。個人情報、認証情報、機密情報は記載しないでください。",
   sections: [
     {
-      heading: "ご連絡方法",
+      heading: "ツールを提案する",
       body: [
-        "バグ報告、不足しているツール、事実関係の誤りについてはissueをご利用ください。修正や追加の提案は直接pull requestをお送りいただけます。価格情報の背景、ベンダーとの関係、編集方針など、issueやPRに収まらない広範な質問はdiscussionをご利用ください。",
-        "すべては設計上、公開された場で行われます。本当に非公開で扱う必要のある話題は、こちらには送らないでください——個別の非公開チャネルはご用意していません。",
+        "用途と提供元との関係を記載し、製品、料金、無料枠の制限がわかる公式ページへのリンクを添えてください。アフィリエイトリンクはご遠慮ください。",
+        "編集部が独自に検討します。掲載の保証はありません。広告は別扱いです。",
       ],
     },
   ],
-  githubLinkLabel: "GitHubでissueを開く →",
+  suggestToolLabel: "GitHubでツールを提案する（英語フォーム）→",
+  otherRequests: "不具合の報告、訂正、質問の前に既存のIssueをご確認ください。プルリクエストで修正を提案することもできます。",
+  githubLinkLabel: "GitHubのIssue一覧を見る →",
 };
 
 const fr: ContactPage = {
   title: "Contact — ooligo",
   description:
-    "Contactez-nous via le dépôt GitHub public : issues, pull requests et discussions.",
+    "Proposez un outil à la rédaction, signalez une erreur ou posez une question dans une issue publique sur GitHub.",
   heading: "Contact",
   lastUpdated: LAST_UPDATED,
-  lead: "ooligo est tenu en open source et le seul canal de contact est le dépôt GitHub public.",
+  lead: "Les issues GitHub sont publiques. Évitez les données personnelles, les identifiants et les informations confidentielles.",
   sections: [
     {
-      heading: "Comment nous joindre",
+      heading: "Proposer un outil",
       body: [
-        "Ouvrez une issue pour signaler un bug, un outil manquant ou une inexactitude. Ouvrez une pull request pour proposer directement une correction ou un ajout. Ouvrez une discussion pour les questions plus larges : contexte tarifaire, relations avec les éditeurs, ligne éditoriale, ou tout ce qui n'entre pas dans le moule issue / PR.",
-        "Tout est public par conception. Si un sujet doit vraiment rester privé, merci de ne pas l'envoyer ici — il n'y a pas de canal privé vers lequel le rediriger.",
+        "Décrivez un usage et vos liens avec l’éditeur. Ajoutez les liens officiels du produit, des tarifs et des limites de l’offre gratuite. Évitez les liens d’affiliation.",
+        "La rédaction décide en toute indépendance. La publication n’est pas garantie. La publicité est gérée à part.",
       ],
     },
   ],
-  githubLinkLabel: "Ouvrir une issue sur GitHub →",
+  suggestToolLabel: "Proposer un outil sur GitHub (formulaire en anglais) →",
+  otherRequests: "Pour les bugs, corrections ou questions, consultez d’abord les issues existantes. Vous pouvez aussi proposer une modification par pull request.",
+  githubLinkLabel: "Voir les issues GitHub →",
 };
 
 const de: ContactPage = {
   title: "Kontakt — ooligo",
   description:
-    "Nehmen Sie über das öffentliche GitHub-Repository Kontakt auf — Issues, Pull Requests und Discussions.",
+    "Schlagen Sie ein Tool zur redaktionellen Prüfung vor, melden Sie einen Fehler oder stellen Sie eine Frage in einem öffentlichen GitHub-Issue.",
   heading: "Kontakt",
   lastUpdated: LAST_UPDATED,
-  lead: "ooligo wird offen betrieben und der einzige Kontaktkanal ist das öffentliche GitHub-Repository.",
+  lead: "GitHub-Issues sind öffentlich. Lassen Sie persönliche Daten, Zugangsdaten und Vertrauliches weg.",
   sections: [
     {
-      heading: "So erreichen Sie uns",
+      heading: "Ein Tool vorschlagen",
       body: [
-        "Öffnen Sie eine Issue für Fehlermeldungen, fehlende Tools oder sachliche Ungenauigkeiten. Öffnen Sie eine Pull Request, um direkt eine Korrektur oder Ergänzung vorzuschlagen. Öffnen Sie eine Discussion für breitere Fragen — Preiskontext, Anbieterbeziehungen, redaktionelle Ausrichtung oder alles, was nicht in Issue oder PR passt.",
-        "Alles ist absichtlich öffentlich. Wenn ein Thema wirklich vertraulich bleiben muss, senden Sie es bitte nicht hierher — es gibt keinen privaten Kanal, an den es weitergeleitet werden könnte.",
+        "Nennen Sie einen Anwendungsfall und Ihre Beziehung zum Anbieter. Verlinken Sie Produkt, Preise und Grenzen der kostenlosen Nutzung. Keine Affiliate-Links.",
+        "Die Redaktion entscheidet unabhängig. Eine Aufnahme ist nicht garantiert. Werbung wird getrennt behandelt.",
       ],
     },
   ],
-  githubLinkLabel: "Issue auf GitHub öffnen →",
+  suggestToolLabel: "Tool auf GitHub vorschlagen (Formular auf Englisch) →",
+  otherRequests: "Prüfen Sie bei Fehlern, Korrekturen und Fragen zuerst die vorhandenen Issues. Sie können Änderungen auch per Pull Request vorschlagen.",
+  githubLinkLabel: "GitHub-Issues ansehen →",
 };
 
 export const contactByLocale: Partial<Record<LocaleCode, ContactPage>> & { en: ContactPage } = {
