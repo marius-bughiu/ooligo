@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import matter from "gray-matter";
@@ -75,6 +75,25 @@ test("real non-English pages retain their own opening prose and pilot descriptio
     const stackDescription = pageDescription({ ...stack.data, title: stack.data.title, locale, body: stack.content });
     assert.ok(openingParagraph(stack.content)?.startsWith(stackDescription.replace(/…$/, "")));
     assert.notEqual(stackDescription, stack.data.use_case);
+  }
+});
+
+test("RevOps MCP workflow headings translate the action while preserving Claude and MCP", () => {
+  const root = fileURLToPath(new URL("../../../../content/workflows/", import.meta.url));
+  const read = (locale: string, file: string) => matter(readFileSync(`${root}${locale}/${file}`, "utf8")).data;
+  for (const file of readdirSync(`${root}en`).filter((name) => name.endsWith(".mdx"))) {
+    const source = read("en", file);
+    if (source.artifact_type !== "mcp-server" || !source.verticals.includes("revops")) continue;
+    // Product names can be identical. These headings describe an action in English.
+    if (!/\b(?:from|into|to) Claude\b/.test(source.title)) continue;
+    for (const { code } of locales) {
+      if (code === "en") continue;
+      const { title } = read(code, file);
+      assert.notEqual(title.trim(), source.title.trim(), `${code}/${file} still uses the English title`);
+      for (const term of ["Claude", "MCP"]) {
+        if (source.title.includes(term)) assert.ok(title.includes(term), `${code}/${file} lost ${term}`);
+      }
+    }
   }
 });
 
