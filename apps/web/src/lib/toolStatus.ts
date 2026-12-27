@@ -9,31 +9,37 @@ type Tool = {
 
 const labels = {
   en: {
+    lavender: "Coach retirement · Dec 31, 2026", acquirer: "Acquired by",
     profile: "Historical profile", retired: "Product discontinued", closed: "Closed to new customers",
     retiring: "Being phased out", standalone: "No longer sold separately",
     successor: "Successor", alternative: "Alternative to compare",
   },
   es: {
+    lavender: "Fin de Coach · 31 dic 2026", acquirer: "Adquirida por",
     profile: "Ficha histórica", retired: "Producto retirado", closed: "No admite nuevos clientes",
     retiring: "En proceso de retirada", standalone: "Ya no se vende por separado",
     successor: "Producto sucesor", alternative: "Alternativa para comparar",
   },
   "pt-BR": {
+    lavender: "Fim do Coach · 31 dez 2026", acquirer: "Adquirida pela",
     profile: "Perfil histórico", retired: "Produto descontinuado", closed: "Não aceita novos clientes",
     retiring: "Em fase de descontinuação", standalone: "Não é mais vendido separadamente",
     successor: "Produto sucessor", alternative: "Alternativa para comparar",
   },
   de: {
+    lavender: "Ende von Coach · 31.12.2026", acquirer: "Übernahme durch",
     profile: "Früheres Angebot", retired: "Produkt eingestellt", closed: "Für Neukunden nicht mehr erhältlich",
     retiring: "Wird schrittweise eingestellt", standalone: "Nicht mehr separat erhältlich",
     successor: "Nachfolgeprodukt", alternative: "Alternative zum Vergleich",
   },
   fr: {
+    lavender: "Fin de Coach · 31 déc. 2026", acquirer: "Rachat par",
     profile: "Fiche historique", retired: "Produit arrêté", closed: "Indisponible pour les nouveaux clients",
     retiring: "Retrait progressif", standalone: "N’est plus vendu séparément",
     successor: "Produit successeur", alternative: "Alternative à comparer",
   },
   ja: {
+    lavender: "Coach 提供終了日 · 2026年12月31日", acquirer: "買収企業",
     profile: "過去の製品情報", retired: "提供終了", closed: "新規受付終了",
     retiring: "段階的に提供終了", standalone: "単体での販売終了",
     successor: "後継製品", alternative: "比較候補",
@@ -47,6 +53,7 @@ export function sunsetStatus(tool: Tool, locale: LocaleCode) {
   if (tool.vendor_status !== "sunset") return;
   const copy = labels[locale];
   if (retired.has(tool.slug)) return copy.retired;
+  if (tool.slug === "lavender") return copy.lavender;
   if (tool.slug === "drift") return copy.retiring;
   if (tool.slug === "plum") return copy.standalone;
   return copy.closed;
@@ -64,8 +71,10 @@ export function historicalProfile<T extends Tool & { name: string }>(
   const successor = (tool.slug === "casetext" && other?.slug === "thomson-reuters-cocounsel")
     || (tool.slug === "drift" && other?.slug === "1mind");
   const copy = labels[locale];
+  const label = tool.slug === "lavender" && other?.slug === "zoominfo"
+    ? copy.acquirer : successor ? copy.successor : copy.alternative;
   return {
     status, label: copy.profile,
-    link: other && { label: successor ? copy.successor : copy.alternative, name: other.name, href: `/${locale}/tools/${other.slug}/` },
+    link: other && { label, name: other.name, href: `/${locale}/tools/${other.slug}/` },
   };
 }
