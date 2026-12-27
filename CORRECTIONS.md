@@ -91,6 +91,10 @@ Not every report results in a fix. Common close-reasons:
 
 [Internal review #131](https://github.com/marius-bughiu/ooligo/issues/131) found that our six profiles described the gifts themselves as free. Starter has no subscription fee. Goody’s [fee guide](https://www.ongoody.com/blog/goody-pricing-explained) lists a 5% processing fee on the gift price before shipping and tax. We clarified payment timing and [Pro billing options](https://support.ongoody.com/en_us/choose-a-plan-rJIo8pRhl) and removed the annual plan’s monthly equivalent from cards and structured offers.
 
+### 2026-12-27 — Interview scheduling with incomplete calendars
+
+[Issue #139](https://github.com/marius-bughiu/ooligo/issues/139) reproduced suggestions when one calendar was missing or unreadable. The inactive n8n example now requires a confirmed window for the current stage and interview, plus complete coverage from [Calendar](https://developers.google.com/workspace/calendar/api/v3/reference/freebusy/query). The six guides describe the offline checks and why [Greenhouse events](https://docs.greenhouse.io/webhooks.html#candidate-stage-change) need verified email mapping and duplicate handling before any live use.
+
 ### 2026-12-27 — Lavender Email Coach retirement
 
 [Internal review #121](https://github.com/marius-bughiu/ooligo/issues/121) found that we still recommended a free Coach pilot. [Lavender](https://lavender.ai/) gives December 31, 2026 as the end date. Its pricing table still loads. The transition link leads to [ZoomInfo’s acquisition announcement](https://www.zoominfo.com/newsroom/press-releases/zoominfo-acquires-lavender), which gives no account transfer instructions. [Ora](https://lavender.ai/ora) is a separate sales agent.
