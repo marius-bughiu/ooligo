@@ -27,7 +27,7 @@ test("historical tool images stay shareable across locales and omit stale offers
     ai_native: true, ooligo_score: 9.5, vendor_status: "sunset",
   } as const;
   for (const [slug, status] of Object.entries({
-    casetext: "Product discontinued", drift: "Being phased out",
+    casetext: "Product discontinued", drift: "Being phased out", lavender: "Coach retirement · Dec 31, 2026",
     plum: "No longer sold separately", "oracle-taleo": "Closed to new customers",
   })) {
     const images = locales.map(({ code }) => renderToolOg({ ...tool, slug, locale: code }));

@@ -65,6 +65,33 @@ test("historical tools retain localized context and point only to translated cat
   assert.equal(labels.size, locales.length);
 });
 
+test("Lavender points to the acquirer without offering Coach or claiming a replacement", () => {
+  type Tool = Data & {
+    name: string;
+    pricing_url?: string;
+    pricing_starts_at?: number | null;
+    ooligo_score_breakdown?: unknown;
+  };
+  const tools = catalog.tools as { data: Tool }[];
+  const labels = new Set<string>();
+  for (const locale of locales) {
+    const { data } = tools.find(t => t.data.slug === "lavender" && t.data.locale === locale)!;
+    const profile = historicalProfile(data, locale, tools);
+    assert.ok(profile?.link, locale);
+    assert.match(profile.status, /2026/);
+    assert.equal(profile.link.href, `/${locale}/tools/zoominfo/`);
+    labels.add(profile.link.label);
+    if (locale === "en") assert.equal(profile.link.label, "Acquired by");
+    assert.equal(data.ooligo_score, undefined);
+    assert.equal(data.ooligo_score_breakdown, undefined);
+    assert.equal(data.pricing_url, undefined);
+    assert.equal(data.pricing_starts_at, null);
+    const regie = tools.find(t => t.data.slug === "regie-ai" && t.data.locale === locale)!;
+    assert.ok(!slugs(selectToolLinks(catalog, regie.data).alternatives).includes("lavender"));
+  }
+  assert.equal(labels.size, locales.length);
+});
+
 test("never guess a successor or treat an acquisition as a shutdown", () => {
   const tool = { locale: "en", slug: "casetext", name: "Old", vendor_status: "sunset", superseded_by: "next" };
   const next = { slug: "next", locale: "en", name: "Different tool" };
