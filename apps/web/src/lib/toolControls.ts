@@ -3,6 +3,7 @@ import type { LocaleCode } from "./config";
 type Controls = {
   visit: (name: string) => string;
   priceLink: string;
+  quoteLink: string;
   affiliate: string;
   pricing: string;
   score: string;
@@ -17,9 +18,15 @@ type Controls = {
   models: Record<"free" | "freemium" | "flat" | "usage-based" | "custom", string>;
 };
 
+// The link destination determines the action. A custom plan can still have a public pricing table.
+export function pricingLinkLabel(labels: Pick<Controls, "priceLink" | "quoteLink">, action?: "view" | "quote") {
+  return action === "quote" ? labels.quoteLink : labels.priceLink;
+}
+
 // Keep the whole action translatable, including the position of the tool name.
 export const toolControls = {
   en: {
+    quoteLink: "Request a quote",
     visit: (name) => `Visit ${name}`,
     priceLink: "View pricing", affiliate: "Affiliate link supports ooligo",
     pricing: "Pricing", score: "ooligo score", native: "AI-native", mcp: "MCP server", api: "Public API",
@@ -28,6 +35,7 @@ export const toolControls = {
     month: "mo", models: { free: "free", freemium: "freemium", flat: "flat rate", "usage-based": "usage-based", custom: "custom" },
   },
   es: {
+    quoteLink: "Solicitar cotización",
     visit: (name) => `Visitar ${name}`,
     priceLink: "Ver precios", affiliate: "Este enlace de afiliado apoya a ooligo",
     pricing: "Precios", score: "Puntaje de ooligo", native: "IA nativa", mcp: "Servidor MCP", api: "API pública",
@@ -36,6 +44,7 @@ export const toolControls = {
     month: "mes", models: { free: "gratis", freemium: "freemium", flat: "tarifa fija", "usage-based": "por uso", custom: "a medida" },
   },
   "pt-BR": {
+    quoteLink: "Pedir cotação",
     visit: (name) => `Visitar ${name}`,
     priceLink: "Ver preços", affiliate: "Este link de afiliado apoia a ooligo",
     pricing: "Preços", score: "Nota da ooligo", native: "IA nativa", mcp: "Servidor MCP", api: "API pública",
@@ -44,6 +53,7 @@ export const toolControls = {
     month: "mês", models: { free: "grátis", freemium: "freemium", flat: "preço fixo", "usage-based": "por uso", custom: "sob consulta" },
   },
   fr: {
+    quoteLink: "Demander un devis",
     visit: (name) => `Accéder à ${name}`,
     priceLink: "Voir les tarifs", affiliate: "Ce lien d’affiliation soutient ooligo",
     pricing: "Tarifs", score: "Note ooligo", native: "IA native", mcp: "Serveur MCP", api: "API publique",
@@ -52,6 +62,7 @@ export const toolControls = {
     month: "mois", models: { free: "gratuit", freemium: "freemium", flat: "forfait", "usage-based": "à l’usage", custom: "sur devis" },
   },
   de: {
+    quoteLink: "Angebot anfordern",
     visit: (name) => `Zu ${name}`,
     priceLink: "Preise ansehen", affiliate: "Dieser Affiliate-Link unterstützt ooligo",
     pricing: "Preise", score: "ooligo-Wertung", native: "KI-nativ", mcp: "MCP-Server", api: "Öffentliche API",
@@ -60,6 +71,7 @@ export const toolControls = {
     month: "Monat", models: { free: "kostenlos", freemium: "Freemium", flat: "Festpreis", "usage-based": "nach Verbrauch", custom: "auf Anfrage" },
   },
   ja: {
+    quoteLink: "見積もりを依頼",
     visit: (name) => `${name}のサイトを見る`,
     priceLink: "料金を見る", affiliate: "このアフィリエイトリンクはooligoの運営を支えています",
     pricing: "料金", score: "ooligoの評価", native: "AIネイティブ", mcp: "MCPサーバー", api: "公開API",

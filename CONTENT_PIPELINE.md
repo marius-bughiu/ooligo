@@ -149,7 +149,8 @@ A tool entry is a buying-decision aid for an ops leader who has 40-100 tools to 
 **Concrete signals:**
 
 - The page names the specific scoped use case where this tool is the right pick — not "for sales teams," but "for outbound SDR teams in the 5-25 rep range building dedicated-domain warm-up infrastructure."
-- Pricing reality is named, not just MSRP. "$45/seat list" is the website. "$28/seat at the 50-seat tier with annual commit" is what teams actually pay; that's what the reader needs.
+- Identify what the price buys, its billing period and its unit. Check whether a published minimum covers the platform or one add-on. If there is a quote form, explain which details to send and what to compare across quotes.
+- Publish a typical contract range only with evidence for comparable customers and terms. A headcount alone cannot tell you a credit bill. Where rates are unknown, give readers a short test they can run with their own workload.
 - The page tells someone explicitly NOT to use it. The anti-ICP is the highest-signal sentence on the page — it eliminates 30-60% of readers in one line and saves them an evaluation cycle.
 - ≥1 alternative is named with the rule for picking it instead.
 - "Watch-outs" name implementation gotchas (long ramp, vendor support quality, integration debt), not generic "be sure to evaluate carefully."
@@ -158,7 +159,7 @@ A tool entry is a buying-decision aid for an ops leader who has 40-100 tools to 
 
 - *What it is* (1 paragraph: category, what it does, what category leader it most resembles)
 - *Why it shows up in [vertical] stacks* (the concrete reason — "only one with native MCP support," "lowest-cost tier that has API access")
-- *Pricing reality* (MSRP, typical-paid, the tier you need for the use case, what the next tier up unlocks)
+- *Pricing reality* (confirmed terms, how to get a comparable quote, the tier you need for the use case, what the next tier up unlocks)
 - *Best for* (role + scoped use case + the segment band where ROI is best)
 - *Versus the alternative* (≥1 named competitor, the rule for picking each, pricing/scope tradeoff)
 - *Watch-outs* (each paired with a guard — implementation gotchas, vendor-support quality, integration debt, ramp time)
@@ -169,7 +170,7 @@ A tool page under 400 words is almost always skipping a decision. The exceptions
 
 - "Collaborative platform for modern teams." — meaningless.
 - "Scales to any team size." — false; flag the size band where ROI inverts.
-- Listing the MSRP from the pricing page without naming what teams actually pay.
+- Filling gaps in a rate card with guessed discounts, tiers, add-on prices or contract estimates.
 - No anti-ICP — every tool has someone who shouldn't use it; if you can't name them, the page isn't done.
 - Watch-outs that aren't paired with a guard ("watch out for vendor lock-in" → so what; "watch out for vendor lock-in — Outreach's contact-record schema is proprietary; export to a neutral format quarterly" → actionable).
 
@@ -177,7 +178,8 @@ A tool page under 400 words is almost always skipping a decision. The exceptions
 
 - [ ] Body ≥ 400 words (typical authoritative depth: 500-800; under 400 almost always means a skipped decision)
 - [ ] Names ≥ 1 specific scoped use case where this tool is the right pick
-- [ ] Names the real-world price band, not just the MSRP from the pricing page
+- [ ] Verifies the price and billing unit against the vendor, or explains how to obtain a quote. Use custom pricing with a null starting amount if no comparable base price is published. Set `pricing_action: quote` when the pricing link opens a quote request.
+- [ ] Checks the published price and scope on cards, in structured offers, in comparisons and in every language. When a price changes, revisit the recommendation it supported.
 - [ ] Names ≥ 1 alternative + the rule for picking it instead. **Competitive coverage**: the named alternative(s) must include the top 2 by market share in the segment AND the fastest-growing entrant — not the easiest-to-write-against. Naming a weak alternative satisfies the form and misleads the reader.
 - [ ] If `affiliate_link` is set in frontmatter, the body includes an inline disclosure ("ooligo earns a referral fee on signups via this page — the recommendation is unaffected; see `CORRECTIONS.md` if you spot bias") and the recommendation is held to the same bar as a non-affiliated entry. If you can't write the entry honestly with affiliation in mind, drop the affiliate link.
 - [ ] Has an explicit "best for…" line that names the role + use case

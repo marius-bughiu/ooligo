@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { toolControls } from "./toolControls";
+import { pricingLinkLabel, toolControls } from "./toolControls";
 import { localeText, type LocaleCode } from "./config";
 
 test("partial literal tables preserve translated labels and fall back to English", () => {
@@ -26,6 +26,20 @@ test("tool actions keep the product name intact and place it in the local word o
     en: "Visit A&B Pro", es: "Visitar A&B Pro", "pt-BR": "Visitar A&B Pro",
     fr: "Accéder à A&B Pro", de: "Zu A&B Pro", ja: "A&B Proのサイトを見る",
   });
+});
+
+test("quote requests opt in to a local action without relabeling published prices", () => {
+  const quotes: Record<LocaleCode, string> = {
+    en: "Request a quote", es: "Solicitar cotización", "pt-BR": "Pedir cotação",
+    fr: "Demander un devis", de: "Angebot anfordern", ja: "見積もりを依頼",
+  };
+  for (const locale of Object.keys(toolControls) as LocaleCode[]) {
+    const labels = toolControls[locale];
+    assert.equal(pricingLinkLabel(labels, "quote"), quotes[locale]);
+    assert.equal(pricingLinkLabel(labels), labels.priceLink);
+    assert.equal(pricingLinkLabel(labels, "view"), labels.priceLink);
+    assert.notEqual(labels.priceLink, quotes[locale]);
+  }
 });
 
 test("pricing, referral and capability labels do not fall back to English", () => {
