@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import { onRequestPost } from "../../functions/api/subscribe";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import test from "node:test";
 import vm from "node:vm";
+import { getViteConfig } from "astro/config";
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { createServer } from "vite";
 import { advertiseByLocale } from "./advertiseStrings";
 import { locales } from "./config";
 import { toolExample, ADS_CONTACT_EMAIL, adEnquiryFromHash, adEnquiryMailto, copyAdAddress } from "./ads";
@@ -10,6 +14,24 @@ import { analyticsConfig, copySampleCommand, engagementPayload, initializeAnalyt
 
 const origin = "https://ooligo.com";
 const workflow = { workflow_slug: "lead-enrichment-clay-claude", locale: "ja", placement: "sample" };
+
+test("rate-sheet previews keep the enquiry link without a self-link that clears the target", async (t) => {
+  const root = resolve(import.meta.dirname, "../..");
+  const config = getViteConfig({
+    server: { middlewareMode: true, ws: false, watch: null },
+    resolve: { alias: { "~": resolve(root, "src") } },
+  }, { root, configFile: false });
+  const vite = await createServer(await config({ command: "serve", mode: "test" }));
+  t.after(() => vite.close());
+  const { default: AdSlot } = await vite.ssrLoadModule("/src/components/AdSlot.astro");
+  const container = await AstroContainer.create();
+  for (const placement of ["tool-sidebar", "vertical-banner"] as const) {
+    const html = await container.renderToString(AdSlot, { props: { placement, locale: "en" } });
+    const links = html.match(/<a\b[^>]*>/g) ?? [];
+    assert.equal(links.length, 1, placement);
+    assert.ok(links[0].includes(`href="${adEnquiryMailto({ placement })}"`));
+  }
+});
 
 test("the rate sheet accepts only its own published slots and targets", () => {
   const targets = { "tool-sidebar": ["clay"], "vertical-banner": ["revops"] };
