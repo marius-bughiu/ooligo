@@ -79,6 +79,10 @@ Not every report results in a fix. Common close-reasons:
 
 *New entries below this line. Most recent at the top.*
 
+### 2026-12-27 — Clari forecast and pipeline exports
+
+[Issue #34](https://github.com/marius-bughiu/ooligo/issues/34) flagged the sample gateway. The [Clari API reference](https://developer.clari.com/documentation/external_spec) sets the gateway default to `v4` while the document version is `5.0.0`. The six guides and sample now use that default. The sample reads [forecast entries](https://help.salesloft.com/s/article/How-to-Read-Claris-Export-API-Output) and audit `items`, flags partial results and stops at one audit page. Verification used simulated responses only.
+
 ### 2026-12-27 — Holly sourcing credits and hireEZ access
 
 [Link review #12](https://github.com/marius-bughiu/ooligo/issues/12) found a product link that led to a company announcement. We now link directly to the [recruitment service](https://www.hiringagents.ai/company). The six profiles and comparisons explain [HiringAgents’ credit and refund terms](https://www.hiringagents.ai/pricing) and compare three billable introductions with [hireEZ’s monthly starting price](https://hireez.com/pricing/). Eligibility for Growth affects which costs less.
