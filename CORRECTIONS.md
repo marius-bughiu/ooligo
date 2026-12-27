@@ -79,6 +79,10 @@ Not every report results in a fix. Common close-reasons:
 
 *New entries below this line. Most recent at the top.*
 
+### 2026-12-27 — OnRamp pricing and assistant permissions
+
+The address in [#40](https://github.com/marius-bughiu/ooligo/issues/40) redirects to [OnRamp’s current pricing](https://onramp.ai/pricing). The $15,000 starting price has no stated billing period. We removed the annual estimates from OnRamp and the fixed annual price from GUIDEcx’s comparison in all six languages. The profiles now compare two quotes for the same 80 projects and explain [MCP activation and permissions](https://help.onramp.ai/articles/connect-an-ai-assistant-to-onramp-mcp).
+
 ### 2026-12-27 — Ringover call charges
 
 The links flagged by [#47](https://github.com/marius-bughiu/ooligo/issues/47) and [#48](https://github.com/marius-bughiu/ooligo/issues/48) work in a browser. We checked [US plan prices](https://www.ringover.com/pricing), [add-ons](https://www.ringover.com/add-ons-prices) and [AIRO billing](https://support.ringover.com/en-gb/knowledge-base/41860922431121-how-to-create-your-voice-agent). The six profiles now count conversations by duration, include outbound charges from the first ring and show how to budget for 20 people. We left CRM Autofill out of the subtotal because the plan cards and comparison table disagree.
