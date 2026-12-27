@@ -89,6 +89,10 @@ Not every report results in a fix. Common close-reasons:
 
 The [correction](https://github.com/marius-bughiu/ooligo/commit/678b90457b720e943cedfb5783168f9aee5dd2aa) preserves the profile and comparison in all six languages. We removed the rollout recommendation and checked the linked offers. [Regie.ai](https://regie.ai/pricing) lists RegieGO plans, and [Amplemarket](https://www.amplemarket.com/pricing) quotes Startup at $600 per month on an annual term including 2 users. The $300 figure was an allocation per user. We verified the cards, pricing links and structured data against the revised articles.
 
+### 2026-12-27 — Traction Complete module pricing
+
+[Internal review #126](https://github.com/marius-bughiu/ooligo/issues/126) found that the catalog and its structured offer applied a $15 monthly price for [Complete Hierarchies](https://appexchange.salesforce.com/appxListingDetail?listingId=a0N3000000B5SpKEAV&tab=p) to the entire suite. [Complete Leads](https://appexchange.salesforce.com/appxListingDetail?listingId=a0N30000000q4u7EAA&tab=p) has a separate listing for routing. [Traction Complete quotes by configuration](https://tractioncomplete.com/articles/traction-complete-vs-leandata/). We removed the suite amount, unsupported contract estimates and discount assumptions across all six languages, including the annual figure in the Kernel AI recommendations. We could not verify a minimum commitment for a specific configuration. The profiles explain what to check in a written quote.
+
 ### 2026-12-27 — Which Workable modules the quoted price includes
 
 In [the hiring guide](https://ooligo.com/en/stacks/high-volume-recruiting-stack/), we attributed the Recruiting price to the Recruiting and HR bundle. [Workable’s calculator](https://www.workable.com/pricing) promotes the bundle while the HR switch is off. With annual billing and 1–20 employees selected, Standard costs $3,588 a year for Recruiting alone and $4,308 with HR. We checked both switch positions and the next three employee bands.
