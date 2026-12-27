@@ -79,6 +79,14 @@ Not every report results in a fix. Common close-reasons:
 
 *New entries below this line. Most recent at the top.*
 
+### 2026-12-27 — TestGorilla assessment pricing
+
+The old TestGorilla entry priced jobs, and the Vervoe comparison used older plan rates. We updated both pages in all six languages. [TestGorilla](https://www.testgorilla.com/pricing/) prices assessment plans per account and sourcing separately per seat. We show the annual starting prices and [credit charges](https://support.testgorilla.com/hc/en-us/articles/42729664355739-Everything-you-need-to-know-about-credits) for two screening scenarios. We also removed the old estimates from the comparison because [Vervoe requests a quote](https://vervoe.com/pricing/).
+
+### 2026-12-27 — TestGorilla references in eight recruiting profiles
+
+The Codility, SHL, Glider AI, iMocha and Maki People profiles cited outdated TestGorilla assessment prices. The Wonderlic, Criteria and Hogan profiles assumed a fixed Core allowance or cost per person. We corrected these references in all six languages using [TestGorilla’s published plans](https://www.testgorilla.com/pricing/) and [credit rules](https://support.testgorilla.com/hc/en-us/articles/42729664355739-Everything-you-need-to-know-about-credits). The examples now account for assessment starts and extra services such as video questions. The eight vendors’ own pricing verification dates are unchanged.
+
 ### 2026-12-27 — HackerRank attempts and comparison prices
 
 The [homepage](https://www.hackerrank.com/) flagged in [#38](https://github.com/marius-bughiu/ooligo/issues/38) returned 500 to HEAD and 200 to GET. We kept the working link. [HackerRank’s online terms](https://www.hackerrank.com/about-us/pricing-terms) count a test start or interview join, so we removed the claim that unfinished tests are free from the profiles and comparisons in all six languages. We compared [HackerRank](https://www.hackerrank.com/work/pricing), [CodeSignal](https://codesignal.com/pricing/) and [TestGorilla](https://www.testgorilla.com/pricing/) by billable session and updated [Chakra invitation permissions](https://www.hackerrank.com/work/mcp/docs/).
