@@ -9,6 +9,7 @@
 import { getCollection } from "astro:content";
 import { allEntries } from "~/lib/collections";
 import { renderToolOg } from "~/lib/og";
+import { sunsetStatus } from "~/lib/toolStatus";
 
 export async function getStaticPaths() {
   const tools = await allEntries("tools");
@@ -32,12 +33,13 @@ export async function GET({
         ? `$${data.pricing_starts_at}/mo · ${data.pricing_model}`
         : data.pricing_model;
 
+  const status = sunsetStatus(data, data.locale);
   const svg = renderToolOg({
     name: data.name,
     category: data.category,
-    ooligo_score: data.ooligo_score ?? null,
-    ai_native: data.ai_native,
-    pricing_label: pricingLabel,
+    ooligo_score: status ? null : data.ooligo_score ?? null,
+    ai_native: !status && data.ai_native,
+    pricing_label: status ?? pricingLabel,
   });
 
   return new Response(svg, {

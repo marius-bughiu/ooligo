@@ -66,6 +66,7 @@ export const TOOL_LINKS: Record<string, {
 interface LinkData {
   slug: string;
   locale: string;
+  vendor_status?: string;
   verticals?: readonly string[];
   category?: string;
   subcategories?: readonly string[];
@@ -119,6 +120,16 @@ export function prioritizeLinks<T extends Entry>(entries: readonly T[], options:
     .slice(0, Math.max(0, options.limit));
 }
 
+/** Resolve the editorial order before limiting a homepage preview. Never
+ * invent a URL for a missing translation or infer a replacement from a sale. */
+export function selectStarterTools<T extends Entry>(
+  tools: readonly T[], locale: string, slugs: readonly string[],
+): T[] {
+  const available = new Map(tools.filter(({ data }) => data.locale === locale && data.vendor_status !== "sunset")
+    .map(entry => [entry.data.slug, entry]));
+  return [...new Set(slugs)].flatMap(slug => available.get(slug) ?? []);
+}
+
 export function selectVerticalLinks<T extends Entry, W extends Entry, C extends Entry, L extends Entry>(
   catalog: Catalog<T, W, C, L>, locale: string, vertical: string, starterTools: readonly string[],
 ) {
@@ -132,7 +143,8 @@ export function selectVerticalLinks<T extends Entry, W extends Entry, C extends 
   const workflowSlugs = workflows.map(entry => entry.data.slug);
   return {
     tools: prioritizeLinks<T>(catalog.tools, {
-      locale, preferred: [...contextTools, ...starterTools], eligible: belongs, limit: 6,
+      locale, preferred: [...contextTools, ...starterTools], limit: 6,
+      eligible: entry => belongs(entry) && entry.data.vendor_status !== "sunset",
       relevance: entry => workflows.filter(workflow => workflow.data.tools_used?.includes(entry.data.slug)).length,
     }),
     workflows,
@@ -168,7 +180,7 @@ export function selectToolLinks<T extends Entry, W extends Entry, C extends Entr
     .flatMap(entry => comparisonTools(entry.data)).filter(slug => slug !== tool.slug);
   const alternatives = prioritizeLinks<T>(catalog.tools, {
     locale: tool.locale, preferred: curated?.alternatives, limit: 3,
-    eligible: entry => entry.data.slug !== tool.slug && (entry.data.category === tool.category
+    eligible: entry => entry.data.vendor_status !== "sunset" && entry.data.slug !== tool.slug && (entry.data.category === tool.category
       || sharedVertical(entry) && (counterparts.includes(entry.data.slug) || Boolean(curated?.alternatives.includes(entry.data.slug)))),
     relevance: entry => (counterparts.includes(entry.data.slug) ? 100 : 0)
       + 2 * overlap(entry.data.subcategories, tool.subcategories) + overlap(entry.data.verticals, tool.verticals),
