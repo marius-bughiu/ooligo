@@ -6,8 +6,9 @@ interface PageMetadataInput {
 }
 
 /** Tool names remain product identities; an authored title describes the page. */
-export function toolPageTitle(data: { name: string; title?: string; locale: string }): string {
+export function toolPageTitle(data: { name: string; title?: string; locale: string }, status?: string): string {
   if (data.title?.trim()) return data.title.trim();
+  if (status) return `${data.name} — ${status}`;
   const titles: Record<string, string> = {
     en: `${data.name}: pricing and features`,
     es: `${data.name}: precios y funciones`,

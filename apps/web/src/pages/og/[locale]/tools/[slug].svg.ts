@@ -23,22 +23,7 @@ export async function GET({
 }: {
   props: { entry: Awaited<ReturnType<typeof getCollection<"tools">>>[number] };
 }): Promise<Response> {
-  const data = props.entry.data;
-
-  const pricingLabel =
-    data.pricing_model === "free"
-      ? "free"
-      : data.pricing_starts_at != null
-        ? `$${data.pricing_starts_at}/mo · ${data.pricing_model}`
-        : data.pricing_model;
-
-  const svg = renderToolOg({
-    name: data.name,
-    category: data.category,
-    ooligo_score: data.ooligo_score ?? null,
-    ai_native: data.ai_native,
-    pricing_label: pricingLabel,
-  });
+  const svg = renderToolOg(props.entry.data);
 
   return new Response(svg, {
     headers: {
