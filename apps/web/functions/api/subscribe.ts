@@ -58,6 +58,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return fail("bad_request", 400);
   }
 
+  if (!body || typeof body !== "object" || Array.isArray(body)) return fail("bad_request", 400);
+
   const email = typeof body.email === "string" ? body.email.trim() : "";
   if (!EMAIL_RE.test(email) || email.length > 254) {
     return fail("invalid_email", 400);
@@ -68,8 +70,6 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   const sourceRaw = typeof body.source === "string" ? body.source : "";
   const source = ALLOWED_SOURCES.has(sourceRaw) ? sourceRaw : "footer";
-
-  const referrer = request.headers.get("origin") ?? request.headers.get("referer") ?? "";
 
   const upstream = await fetch(
     `https://api.beehiiv.com/v2/publications/${env.BEEHIIV_PUBLICATION_ID}/subscriptions`,
@@ -86,12 +86,16 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         utm_source: "ooligo",
         utm_medium: source,
         utm_campaign: vertical,
-        referring_site: referrer,
+        referring_site: new URL(request.url).origin,
         custom_fields: [{ name: "vertical", value: vertical }],
       }),
     },
-  );
+  ).catch(() => null);
 
+  if (!upstream) {
+    console.error("subscribe: beehiiv unavailable");
+    return fail("server_error", 502);
+  }
   if (upstream.ok) {
     return json({ ok: true });
   }
@@ -103,7 +107,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return fail("rate_limited", 429);
   }
 
-  const upstreamBody = await upstream.text().catch(() => "<unreadable>");
-  console.error(`subscribe: beehiiv ${upstream.status} ${upstream.statusText}: ${upstreamBody}`);
+  // Provider response bodies and status text can echo the subscriber's details.
+  console.error(`subscribe: beehiiv status ${upstream.status}`);
   return fail("server_error", 502);
 };
