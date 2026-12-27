@@ -79,6 +79,10 @@ Not every report results in a fix. Common close-reasons:
 
 *New entries below this line. Most recent at the top.*
 
+### 2026-12-27 — Ringover call charges
+
+The links flagged by [#47](https://github.com/marius-bughiu/ooligo/issues/47) and [#48](https://github.com/marius-bughiu/ooligo/issues/48) work in a browser. We checked [US plan prices](https://www.ringover.com/pricing), [add-ons](https://www.ringover.com/add-ons-prices) and [AIRO billing](https://support.ringover.com/en-gb/knowledge-base/41860922431121-how-to-create-your-voice-agent). The six profiles now count conversations by duration, include outbound charges from the first ring and show how to budget for 20 people. We left CRM Autofill out of the subtotal because the plan cards and comparison table disagree.
+
 ### 2026-12-27 — Clari forecast and pipeline exports
 
 [Issue #34](https://github.com/marius-bughiu/ooligo/issues/34) flagged the sample gateway. The [Clari API reference](https://developer.clari.com/documentation/external_spec) sets the gateway default to `v4` while the document version is `5.0.0`. The six guides and sample now use that default. The sample reads [forecast entries](https://help.salesloft.com/s/article/How-to-Read-Claris-Export-API-Output) and audit `items`, flags partial results and stops at one audit page. Verification used simulated responses only.
