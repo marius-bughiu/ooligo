@@ -4,6 +4,10 @@ Thanks for your interest. ooligo is an open project and contributions — code f
 
 ## How to contribute
 
+Missing a tool? [Check existing issues](https://github.com/marius-bughiu/ooligo/issues) and [suggest a tool](https://github.com/marius-bughiu/ooligo/issues/new?template=suggest-tool.yml) for independent editorial review. Include the official product URL, a concrete workflow, your relationship to the vendor and public sources for pricing and free access. Advertising is separate and inclusion is not guaranteed.
+
+**Issues and replies are public.** Follow up in the issue. Leave out personal contact details, credentials, customer data, confidential documents and affiliate links.
+
 1. Open an issue first for anything non-trivial, so we can align on direction.
 2. Fork the repo, create a branch, and open a pull request against `main`.
 3. Keep PRs focused — one logical change per PR.

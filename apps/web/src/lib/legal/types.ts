@@ -29,7 +29,8 @@ export interface LegalPage {
 }
 
 export interface ContactPage extends LegalPage {
-  /** Label of the link pointing at GitHub Issues (the only contact channel). */
+  suggestToolLabel: string;
+  otherRequests: string;
   githubLinkLabel: string;
 }
 
