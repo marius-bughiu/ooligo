@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import matter from "gray-matter";
+import { locales } from "./config";
+import { renderToolOg } from "./og";
 import { openingParagraph, pageDescription, toolPageTitle } from "./pageMetadata";
 
 test("authored metadata takes precedence without changing product identity", () => {
@@ -17,6 +19,25 @@ test("tool title fallbacks use each locale", () => {
   for (const [locale, ending] of Object.entries(endings)) {
     assert.ok(toolPageTitle({ name: "Example", locale }).endsWith(ending));
   }
+});
+
+test("historical tool images stay shareable across locales and omit stale offers", () => {
+  const tool = {
+    name: "Example", category: "crm", pricing_model: "flat", pricing_starts_at: 149,
+    ai_native: true, ooligo_score: 9.5, vendor_status: "sunset",
+  } as const;
+  for (const [slug, status] of Object.entries({
+    casetext: "Product discontinued", drift: "Being phased out",
+    plum: "No longer sold separately", "oracle-taleo": "Closed to new customers",
+  })) {
+    const images = locales.map(({ code }) => renderToolOg({ ...tool, slug, locale: code }));
+    assert.equal(new Set(images).size, 1, slug);
+    assert.ok(images[0]!.includes(status));
+    assert.doesNotMatch(images[0]!, /149|flat|AI-native|9\.5 \/ 10/);
+  }
+  const live = renderToolOg({ ...tool, slug: "example", locale: "fr", vendor_status: "live" });
+  assert.match(live, /\$149\/mo · flat · AI-native/);
+  assert.match(live, /9\.5 \/ 10/);
 });
 
 test("descriptions select prose, skipping frontmatter, imports, notes, tables, lists and fences", () => {

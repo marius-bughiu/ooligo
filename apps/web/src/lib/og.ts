@@ -19,6 +19,10 @@
  *   - Mono numerics + monocased uppercase labels
  */
 
+import type { CollectionEntry } from "astro:content";
+import { defaultLocale } from "./config";
+import { sunsetStatus } from "./toolStatus";
+
 const W = 1200;
 const H = 630;
 
@@ -160,21 +164,28 @@ export function renderDefaultOg(): string {
 
 /* ============ Tool ============ */
 
-interface ToolOgInput {
-  name: string;
-  category: string;
-  ooligo_score?: number | null;
-  ai_native?: boolean;
-  pricing_label?: string; // e.g. "$149/mo · usage-based"
-}
+type ToolOgInput = Pick<CollectionEntry<"tools">["data"],
+  "name" | "category" | "locale" | "slug" | "vendor_status" |
+  "pricing_model" | "pricing_starts_at" | "ai_native" | "ooligo_score"
+>;
 
 export function renderToolOg(t: ToolOgInput): string {
   const { open, close } = chrome({ entityLabel: "Tool" });
 
+  // Pages shares tool images only when entire locale directories match.
+  // Use one language for every card label. The profile itself stays localized.
+  const status = sunsetStatus(t, defaultLocale);
+  const pricingLabel =
+    t.pricing_model === "free"
+      ? "free"
+      : t.pricing_starts_at != null
+        ? `$${t.pricing_starts_at}/mo · ${t.pricing_model}`
+        : t.pricing_model;
+
   const subtitle = [
     t.category,
-    t.pricing_label,
-    t.ai_native ? "AI-native" : undefined,
+    status ?? pricingLabel,
+    !status && t.ai_native ? "AI-native" : undefined,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -184,7 +195,7 @@ export function renderToolOg(t: ToolOgInput): string {
     subtitle,
     bottomLeft: "ooligo.com · tools",
     bottomRightPill:
-      t.ooligo_score != null
+      !status && t.ooligo_score != null
         ? `${t.ooligo_score.toFixed(1)} / 10`
         : undefined,
   })}${close}`;
