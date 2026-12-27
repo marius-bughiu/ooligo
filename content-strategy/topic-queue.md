@@ -27,7 +27,7 @@ Each line carries at most one lifecycle marker, appended in place:
 
 ## Refresh queue
 
-- refresh:C: [type:stack] [vertical:legal-ops] enterprise-clm-stack — cascade (material: spellbook 2026-12-21 > stack's last_updated 2026-08-23) → claimed: refresh 2026-12-27T01:13:54Z
+- refresh:C: [type:stack] [vertical:legal-ops] enterprise-clm-stack — cascade (material: spellbook 2026-12-21 > stack's last_updated 2026-08-23) → slug: enterprise-clm-stack
 - refresh:C: [type:stack] [vertical:legal-ops] legal-ops-team-of-one-stack — cascade (material: spellbook 2026-12-21 > stack's last_updated 2026-08-24)
 - refresh:C: [type:stack] [vertical:legal-ops] mid-market-legal-ops-stack — cascade (material: spellbook 2026-12-21 > stack's last_updated 2026-08-27)
 - refresh:C: [type:comparison] [vertical:cross] dust-vs-relevance-ai — body 186d stale (last_updated 2026-06-24, SLA 180d)
