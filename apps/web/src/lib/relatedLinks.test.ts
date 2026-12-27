@@ -5,13 +5,15 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import matter from "gray-matter";
-import { prioritizeLinks, selectToolBundle, selectToolLinks, selectVerticalLinks, TOOL_LINKS, VERTICAL_LINKS } from "./relatedLinks";
+import { prioritizeLinks, selectStarterTools, selectToolBundle, selectToolLinks, selectVerticalLinks, TOOL_LINKS, VERTICAL_LINKS } from "./relatedLinks";
+import { historicalProfile, sunsetStatus } from "./toolStatus";
+import { toolPageTitle } from "./pageMetadata";
 import { workflowZipUrl } from "./workflowBundle";
 
 type Data = Parameters<typeof selectToolLinks>[1] & { ooligo_score?: number | null };
 type Entry = { data: Data };
 const root = fileURLToPath(new URL("../../../..", import.meta.url));
-const locales = ["en", "es", "pt-BR", "de", "fr", "ja"];
+const locales = ["en", "es", "pt-BR", "de", "fr", "ja"] as const;
 const kinds = ["tools", "workflows", "comparisons", "learn"] as const;
 const catalog = Object.fromEntries(kinds.map(kind => [kind, locales.flatMap(locale => {
   return readdirSync(`${root}/content/${kind}/${locale}`).filter(file => file.endsWith(".mdx")).map(file => ({
@@ -22,10 +24,63 @@ const verticals: { slug: string; starter_tools: string[] }[] = JSON.parse(readFi
 const slugs = (entries: readonly Entry[]) => entries.map(entry => entry.data.slug);
 const reversed = Object.fromEntries(kinds.map(kind => [kind, [...catalog[kind]].reverse()])) as typeof catalog;
 
+test("starter stacks skip sunset, untranslated and duplicate entries before the homepage limit", () => {
+  const tool = (slug: string, vendor_status?: string, locale = "en") => ({ data: { slug, locale, vendor_status } });
+  const entries = [tool("archived", "sunset"), tool("acquired", "acquired"), tool("live"), tool("local", "active", "de")];
+  const picks = selectStarterTools(entries, "en", ["archived", "missing", "local", "acquired", "acquired", "live"]);
+  assert.deepEqual(slugs(picks.slice(0, 2)), ["acquired", "live"]);
+  for (const locale of locales) for (const vertical of verticals) {
+    const stack = selectStarterTools(catalog.tools, locale, vertical.starter_tools);
+    assert.deepEqual(slugs(stack), vertical.starter_tools, `${locale}/${vertical.slug}`);
+    assert.equal(stack.slice(0, 6).length, 6);
+    if (vertical.slug === "legal-ops") {
+      assert.ok(slugs(stack.slice(0, 6)).includes("thomson-reuters-cocounsel"));
+      assert.ok(!slugs(stack).includes("casetext"));
+    }
+  }
+});
+
+test("historical tools retain localized context and point only to translated catalog entries", () => {
+  type Tool = Data & { name: string; superseded_by?: string };
+  const tools = catalog.tools as { data: Tool }[];
+  const destinations: Record<string, string | undefined> = {
+    casetext: "thomson-reuters-cocounsel", delighted: "qualtrics", drift: "1mind", fetcher: "juicebox",
+    koala: "common-room", lawgeex: "legalon", "oracle-taleo": undefined, plum: "phenom",
+  };
+  const labels = new Set<string>();
+  for (const locale of locales) {
+    for (const [slug, target] of Object.entries(destinations)) {
+      const { data } = tools.find(t => t.data.slug === slug && t.data.locale === locale)!;
+      const profile = historicalProfile(data, locale, tools);
+      assert.ok(profile, `${locale}/${slug}`);
+      labels.add(profile.label);
+      assert.equal(profile.link?.href, target && `/${locale}/tools/${target}/`);
+      assert.ok(toolPageTitle({ name: data.name, locale }, profile.status).includes(profile.status));
+      if (locale === "en" && target) assert.equal(profile.link?.label,
+        ["casetext", "drift"].includes(slug) ? "Successor" : "Alternative to compare");
+      if (locale === "en" && !target) assert.equal(profile.status, "Closed to new customers");
+      assert.ok(selectToolLinks(catalog, data).alternatives.every(t => !sunsetStatus(t.data, locale)));
+    }
+  }
+  assert.equal(labels.size, locales.length);
+});
+
+test("never guess a successor or treat an acquisition as a shutdown", () => {
+  const tool = { locale: "en", slug: "casetext", name: "Old", vendor_status: "sunset", superseded_by: "next" };
+  const next = { slug: "next", locale: "en", name: "Different tool" };
+  assert.equal(historicalProfile({ ...tool, vendor_status: "acquired" }, "en", []), undefined);
+  assert.equal(historicalProfile(tool, "en", [{ data: next }])?.link?.label, "Alternative to compare");
+  assert.equal(historicalProfile(tool, "en", [
+    { data: { ...next, locale: "es" } }, { data: { ...next, vendor_status: "sunset" } },
+  ])?.link, undefined);
+  assert.equal(historicalProfile({ ...tool, superseded_by: tool.slug }, "en", [{ data: { ...next, slug: tool.slug } }])?.link, undefined);
+});
+
 test("all four verticals have intentional, existing selections in each destination locale", () => {
   assert.deepEqual(Object.keys(VERTICAL_LINKS).sort(), verticals.map(vertical => vertical.slug).sort());
   for (const locale of locales) for (const vertical of verticals) {
     const selected = selectVerticalLinks(catalog, locale, vertical.slug, vertical.starter_tools);
+    assert.ok(selected.tools.every(t => !sunsetStatus(t.data, locale)));
     const expectedCounts = { tools: 6, workflows: 6, comparisons: 4, learn: 4 };
     for (const kind of kinds) {
       assert.equal(selected[kind].length, expectedCounts[kind]);
