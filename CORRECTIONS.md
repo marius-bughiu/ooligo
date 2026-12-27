@@ -79,6 +79,12 @@ Not every report results in a fix. Common close-reasons:
 
 *New entries below this line. Most recent at the top.*
 
+### 2026-12-27 — Pinpoint pricing and recruiting comparisons
+
+[Internal review #100](https://github.com/marius-bughiu/ooligo/issues/100) found a $600 monthly starting price in the [Pinpoint profile](https://ooligo.com/en/tools/pinpoint/) and its structured offer. [Pinpoint requests a quote](https://www.pinpointhq.com/request-pricing). The six editions now explain how to compare brand coverage, implementation and renewal terms. We also corrected related Kula and Zoho Recruit comparisons and checked [Pinpoint’s MCP support](https://www.pinpointhq.com/features/mcp). The [correction](https://github.com/marius-bughiu/ooligo/commit/7a56cc8590979e7882a7025377ae72f2f3b5e5bf) preserves the editorial scores.
+
+The [pricing checklist](./CONTENT_PIPELINE.md#tools) now asks authors to verify the billing unit, distinguish standalone products from platform prices and check structured offers alongside the article. When a supplier quotes individually, explain which terms the buyer should request.
+
 ### 2026-11-02 — Privilege logs, legal intake and MSA negotiation
 
 The privilege-log guide previously presented example columns, treatment of email threads and review percentages as general requirements. The six editions now distinguish the U.S. federal disclosure rule from choices governed by the matter’s orders and protocol. The editable workbook contains two fictional entries, including a possible work-product claim held for factual review. [Privilege log guide](https://ooligo.com/en/learn/privilege-log-format/) · [Current federal rules](https://www.uscourts.gov/forms-rules/current-rules-practice-procedure/federal-rules-civil-procedure)
