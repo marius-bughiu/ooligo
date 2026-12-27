@@ -60,6 +60,7 @@ const tools = defineCollection({
     pricing_model: z.enum(["free", "freemium", "flat", "usage-based", "custom"]),
     pricing_starts_at: z.number().nullable().optional(),
     pricing_url: z.string().url().optional(),
+    pricing_action: z.enum(["view", "quote"]).optional(),
     website: z.string().url(),
     ai_native: z.boolean(),
     mcp_available: z.boolean().optional(),
