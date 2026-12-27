@@ -79,6 +79,10 @@ Not every report results in a fix. Common close-reasons:
 
 *New entries below this line. Most recent at the top.*
 
+### 2026-12-27 — Mutiny credit pricing
+
+[Internal review #101](https://github.com/marius-bughiu/ooligo/issues/101) found estimates tied to team size and a stale Enterprise minimum. [Mutiny’s plans](https://www.mutinyhq.com/pricing) now agree with its [FAQ](https://www.mutinyhq.com/faqs/how-much-does-mutiny-cost). Paid plans charge for credit use and include unlimited members. The [six revised profiles](https://github.com/marius-bughiu/ooligo/commit/a812872ba827b21ed17e7d649554747c1c3d72e4) show representative tasks and how to measure the cost of revisions.
+
 ### 2026-12-27 — Standalone products, usage charges and pricing comparisons
 
 [Sense #102](https://github.com/marius-bughiu/ooligo/issues/102) corrected a $500 offer that represented a standalone tool and a $2,000 starting price attributed to Enterprise Staffing. [Sense’s price list](https://www.sensehq.com/sense-pricing) distinguishes Staffing Teams from its quoted enterprise package. We also updated the Paradox comparison and related ConverzAI references.
