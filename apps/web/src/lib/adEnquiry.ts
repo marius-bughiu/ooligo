@@ -1,4 +1,5 @@
 import type { AdPlacementId } from "./ads";
+import type { AdvertisePage } from "./advertiseStrings";
 
 /** Where advertising enquiries go. Not an editorial channel — see contact.ts. */
 export const ADS_CONTACT_EMAIL = "contact@ooligo.com" as const;
@@ -26,11 +27,31 @@ export function toolExample(slugs: string[], choice?: AdEnquiry): string | undef
   return slugs.includes("attio") ? "attio" : slugs[0];
 }
 
-export function adEnquiryMailto(enquiry?: AdEnquiry): string {
+// Pass only the current language's labels to the browser. The full rate sheet
+// stays server-side, including copy for every other language.
+export function enquiryCopy(page: AdvertisePage) {
+  return {
+    labels: page.draftFields,
+    "tool-sidebar": page.placements["tool-sidebar"].name,
+    "vertical-banner": page.placements["vertical-banner"].name,
+  };
+}
+
+export function adEnquiryMailto(enquiry: AdEnquiry | undefined, copy: ReturnType<typeof enquiryCopy>): string {
   const subject = enquiry
-    ? `Ad placement — ${enquiry.placement} (${enquiry.target ?? "run-of-site"})`
+    ? `Ad placement — ${enquiry.placement}${enquiry.target ? ` (${enquiry.target})` : ""}`
     : "Ad placement enquiry";
-  return `mailto:${ADS_CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`;
+  // A format-only link implies neither site-wide coverage nor a preferred
+  // language. The sender fills in the blanks in their own mail app.
+  const [placement, pages, languages, firstDay, lastDay] = copy.labels;
+  const body = [
+    `${placement} ${enquiry ? copy[enquiry.placement] : "____"}`,
+    `${pages} ${enquiry?.target ?? "____"}`,
+    `${languages} ____`,
+    `${firstDay} ____`,
+    `${lastDay} ____`,
+  ].join("\r\n");
+  return `mailto:${ADS_CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 /** Rate-sheet only. Keep the site-wide controls independent of ad scripts. */

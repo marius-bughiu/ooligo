@@ -7,11 +7,12 @@ import vm from "node:vm";
 import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { createServer } from "vite";
-import { advertiseByLocale } from "./advertiseStrings";
+import { advertiseByLocale, advertisePage } from "./advertiseStrings";
 import { locales } from "./config";
-import { toolExample, ADS_CONTACT_EMAIL, adEnquiryFromHash, adEnquiryMailto, copyAdAddress } from "./ads";
+import { toolExample, ADS_CONTACT_EMAIL, adEnquiryFromHash, adEnquiryMailto, enquiryCopy, copyAdAddress } from "./ads";
 import { analyticsConfig, copySampleCommand, engagementPayload, initializeAnalytics, installEngagementControls, sendEngagement } from "./engagement";
 
+const enDraft = enquiryCopy(advertiseByLocale.en);
 const origin = "https://ooligo.com";
 const workflow = { workflow_slug: "lead-enrichment-clay-claude", locale: "ja", placement: "sample" };
 
@@ -29,7 +30,8 @@ test("rate-sheet previews keep the enquiry link without a self-link that clears 
     const html = await container.renderToString(AdSlot, { props: { placement, locale: "en" } });
     const links = html.match(/<a\b[^>]*>/g) ?? [];
     assert.equal(links.length, 1, placement);
-    assert.ok(links[0].includes(`href="${adEnquiryMailto({ placement })}"`));
+    const href = links[0].match(/href="([^"]+)"/)?.[1]?.replace(/&(?:amp|#38);/g, "&");
+    assert.equal(href, adEnquiryMailto({ placement }, enDraft));
   }
 });
 
@@ -38,11 +40,12 @@ test("the rate sheet accepts only its own published slots and targets", () => {
   for (const [hash, subject] of [
     ["#tool-sidebar/clay", "Ad placement — tool-sidebar (clay)"],
     ["#vertical-banner/revops", "Ad placement — vertical-banner (revops)"],
-    ["#vertical-banner", "Ad placement — vertical-banner (run-of-site)"],
+    ["#vertical-banner", "Ad placement — vertical-banner"],
   ]) {
-    const url = new URL(adEnquiryMailto(adEnquiryFromHash(hash, targets)));
+    const url = new URL(adEnquiryMailto(adEnquiryFromHash(hash, targets), enDraft));
     assert.equal(url.pathname, ADS_CONTACT_EMAIL);
-    assert.deepEqual([...url.searchParams], [["subject", subject]]);
+    assert.deepEqual([...url.searchParams.keys()], ["subject", "body"]);
+    assert.equal(url.searchParams.get("subject"), subject);
     assert.equal(analyticsConfig(`${origin}/ja/advertise/${hash}`)?.page_location, `${origin}/ja/advertise/`);
   }
   for (const hash of [
@@ -52,7 +55,32 @@ test("the rate sheet accepts only its own published slots and targets", () => {
   ]) {
     assert.equal(adEnquiryFromHash(hash, targets), undefined);
   }
-  assert.equal(new URL(adEnquiryMailto()).searchParams.get("subject"), "Ad placement enquiry");
+  assert.equal(new URL(adEnquiryMailto(undefined, enDraft)).searchParams.get("subject"), "Ad placement enquiry");
+});
+
+test("sponsor drafts ask for pages, languages and both UTC dates without implying a booking", () => {
+  const drafts = new Set<string>();
+  for (const { code } of locales) {
+    const page = advertisePage(code);
+    assert.match(page.ctaBody, /UTC/);
+    assert.ok(page.faqs.some(faq => faq.a.some(answer => answer.includes("UTC"))));
+    for (const choice of [undefined, { placement: "vertical-banner" }, { placement: "tool-sidebar", target: "clay" }] as const) {
+      const url = new URL(adEnquiryMailto(choice, enquiryCopy(page)));
+      assert.equal(url.protocol, "mailto:");
+      assert.equal(url.pathname, ADS_CONTACT_EMAIL);
+      assert.deepEqual([...url.searchParams.keys()], ["subject", "body"]);
+      assert.doesNotMatch(url.href, /run-of-site/);
+      const body = url.searchParams.get("body")!;
+      const fields = body.split("\r\n");
+      assert.equal(fields.length, 5);
+      assert.ok(fields[3].includes("UTC") && fields[4].includes("UTC"));
+      assert.equal(body.includes("clay"), choice?.placement === "tool-sidebar");
+      if (choice) assert.ok(fields[0].endsWith(page.placements[choice.placement].name));
+      else drafts.add(body);
+      assert.equal(fields.filter(line => line.endsWith("____")).length, !choice ? 5 : choice.placement === "tool-sidebar" ? 3 : 4);
+    }
+  }
+  assert.equal(drafts.size, locales.length);
 });
 
 test("ad intent allows only known locales, placements and actions, never targets or private fields", () => {

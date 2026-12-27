@@ -54,6 +54,8 @@ export interface AdvertisePage {
   faqHeading: string;
   faqs: AdvertiseFaq[];
 
+  timing: string;
+  draftFields: [string, string, string, string, string];
   ctaHeading: string;
   ctaBody: string;
   copyEmail: string;
@@ -73,7 +75,7 @@ const en: AdvertisePage = {
 
   inventoryHeading: "Inventory",
   inventoryIntro:
-    "Two placements, one per targeting axis. Both run a single advertiser: a booked slot carries your creative for the whole flight, with no rotation.",
+    "Two formats, one advertiser per slot. Ads do not rotate.",
   colPlacement: "Placement",
   colFormat: "Format",
   colWhere: "Where it runs",
@@ -158,16 +160,19 @@ const en: AdvertisePage = {
     },
     {
       q: "How do bookings end?",
-      a: ["A flight has an end date and stops on it. Nothing auto-renews."],
+      a: ["We remove the ad when we publish a version built after the last booked day in UTC. Open tabs and cached pages may still show it. Bookings do not renew automatically."],
     },
   ],
 
+  timing:
+    "Both dates count in UTC. Ads change when we publish the site, so we can’t guarantee an exact switch time.",
+  draftFields: ["Format", "Pages", "Languages", "First day (UTC)", "Last day (UTC)"],
   ctaHeading: "Enquire",
   copyEmail: "Copy email address",
   copySuccess: "Address copied.",
   copyError: "Select the email address and copy it manually.",
   ctaBody:
-    "Send the placement you want, the tools or verticals you want it on, and the dates. We'll come back with availability and a rate.",
+    "Send the format, pages, languages and first and last dates in UTC. We’ll confirm availability and quote a price.",
 };
 
 const es: AdvertisePage = {
@@ -180,7 +185,7 @@ const es: AdvertisePage = {
 
   inventoryHeading: "Inventario",
   inventoryIntro:
-    "Dos espacios, uno por eje de segmentación. Ambos son de un solo anunciante: un espacio reservado lleva tu creatividad durante toda la campaña, sin rotación.",
+    "Dos formatos, un anunciante por espacio. Los anuncios no rotan.",
   colPlacement: "Espacio",
   colFormat: "Formato",
   colWhere: "Dónde aparece",
@@ -266,17 +271,20 @@ const es: AdvertisePage = {
     {
       q: "¿Cómo terminan las reservas?",
       a: [
-        "Una campaña tiene fecha de fin y se detiene ahí. No hay renovación automática.",
+        "El anuncio se retira cuando publicamos una versión del sitio generada después del último día reservado en UTC. Puede seguir visible en pestañas abiertas o páginas en caché. No hay renovación automática.",
       ],
     },
   ],
 
+  timing:
+    "Ambas fechas se incluyen y se rigen por la hora UTC. Los anuncios cambian al publicar el sitio, sin garantía de una hora exacta.",
+  draftFields: ["Formato", "Páginas", "Idiomas", "Primer día (UTC)", "Último día (UTC)"],
   ctaHeading: "Consultar",
   copyEmail: "Copiar correo",
   copySuccess: "Dirección copiada.",
   copyError: "Selecciona la dirección de correo y cópiala manualmente.",
   ctaBody:
-    "Escríbenos con el espacio que quieres, las herramientas o verticales donde lo quieres y las fechas. Te respondemos con disponibilidad y tarifa.",
+    "Indica el formato, las páginas, los idiomas y las fechas de inicio y fin en UTC. Te confirmaremos disponibilidad y precio.",
 };
 
 const ptBR: AdvertisePage = {
@@ -289,7 +297,7 @@ const ptBR: AdvertisePage = {
 
   inventoryHeading: "Inventário",
   inventoryIntro:
-    "Dois espaços, um por eixo de segmentação. Ambos rodam um único anunciante: o espaço reservado carrega a sua peça durante toda a veiculação, sem rodízio.",
+    "Dois formatos e um anunciante por espaço, sem rodízio.",
   colPlacement: "Espaço",
   colFormat: "Formato",
   colWhere: "Onde aparece",
@@ -375,17 +383,20 @@ const ptBR: AdvertisePage = {
     {
       q: "Como as reservas terminam?",
       a: [
-        "A veiculação tem data de fim e para nela. Nada renova automaticamente.",
+        "O anúncio sai do ar quando publicamos uma versão do site gerada após o último dia reservado em UTC. Abas abertas e páginas em cache ainda podem exibi-lo. Não há renovação automática.",
       ],
     },
   ],
 
+  timing:
+    "As datas de início e fim estão incluídas e seguem o horário UTC. Os anúncios mudam quando publicamos o site. Não garantimos um horário exato.",
+  draftFields: ["Formato", "Páginas", "Idiomas", "Primeiro dia (UTC)", "Último dia (UTC)"],
   ctaHeading: "Falar com a gente",
   copyEmail: "Copiar e-mail",
   copySuccess: "Endereço copiado.",
   copyError: "Selecione o endereço de e-mail e copie manualmente.",
   ctaBody:
-    "Mande o espaço que você quer, as ferramentas ou verticais onde quer veicular e as datas. Respondemos com disponibilidade e valor.",
+    "Informe o formato, as páginas, os idiomas e as datas de início e fim em UTC. Confirmaremos a disponibilidade e o preço.",
 };
 
 const ja: AdvertisePage = {
@@ -398,7 +409,7 @@ const ja: AdvertisePage = {
 
   inventoryHeading: "広告枠",
   inventoryIntro:
-    "ターゲティング軸ごとに1つ、計2つの枠があります。どちらも1枠1広告主で、掲載期間中はローテーションなしで貴社のクリエイティブのみを表示します。",
+    "広告枠は2種類です。1枠につき広告主は1社で、ローテーションはありません。",
   colPlacement: "枠",
   colFormat: "サイズ",
   colWhere: "掲載場所",
@@ -484,17 +495,20 @@ const ja: AdvertisePage = {
     {
       q: "掲載はどう終了しますか。",
       a: [
-        "掲載には終了日があり、その日で停止します。自動更新はありません。",
+        "終了日（UTC）が過ぎてから作成したサイトを公開すると、広告が外れます。開いたままのタブやキャッシュには広告が残ることがあります。自動更新はありません。",
       ],
     },
   ],
 
+  timing:
+    "掲載期間には開始日と終了日の両方を含みます（UTC基準）。サイトの更新時に広告を切り替えるため、正確な時刻は指定できません。",
+  draftFields: ["広告枠", "ページ", "言語", "開始日（UTC）", "終了日（UTC）"],
   ctaHeading: "お問い合わせ",
   copyEmail: "メールアドレスをコピー",
   copySuccess: "コピーしました。",
   copyError: "メールアドレスを選択して手動でコピーしてください。",
   ctaBody:
-    "ご希望の枠、掲載したいツールまたはバーティカル、期間をお送りください。空き状況と料金をご返信します。",
+    "ご希望の広告枠、ページ、言語、開始日と終了日（UTC）をお知らせください。空き状況と料金をご案内します。",
 };
 
 const fr: AdvertisePage = {
@@ -507,7 +521,7 @@ const fr: AdvertisePage = {
 
   inventoryHeading: "Inventaire",
   inventoryIntro:
-    "Deux emplacements, un par axe de ciblage. Les deux sont mono-annonceur : un emplacement réservé porte votre création pendant toute la campagne, sans rotation.",
+    "Deux formats, un seul annonceur par emplacement, sans rotation.",
   colPlacement: "Emplacement",
   colFormat: "Format",
   colWhere: "Où il s'affiche",
@@ -593,17 +607,20 @@ const fr: AdvertisePage = {
     {
       q: "Comment se terminent les réservations ?",
       a: [
-        "Une campagne a une date de fin et s'arrête à cette date. Rien ne se renouvelle automatiquement.",
+        "L’annonce disparaît lorsque nous publions une version du site générée après le dernier jour réservé en UTC. Les onglets ouverts et les pages en cache peuvent encore l’afficher. La réservation ne se renouvelle pas automatiquement.",
       ],
     },
   ],
 
+  timing:
+    "Les dates de début et de fin sont incluses et suivent l’heure UTC. Les annonces changent à la publication du site. Nous ne garantissons pas d’heure précise.",
+  draftFields: ["Format", "Pages", "Langues", "Premier jour (UTC)", "Dernier jour (UTC)"],
   ctaHeading: "Nous contacter",
   copyEmail: "Copier l’adresse e-mail",
   copySuccess: "Adresse copiée.",
   copyError: "Sélectionnez l’adresse e-mail et copiez-la manuellement.",
   ctaBody:
-    "Envoyez l'emplacement souhaité, les outils ou verticales visés et les dates. Nous répondons avec les disponibilités et un tarif.",
+    "Indiquez le format, les pages, les langues et les dates de début et de fin en UTC. Nous vous confirmerons les disponibilités et le tarif.",
 };
 
 const de: AdvertisePage = {
@@ -616,7 +633,7 @@ const de: AdvertisePage = {
 
   inventoryHeading: "Inventar",
   inventoryIntro:
-    "Zwei Platzierungen, eine je Targeting-Achse. Beide laufen mit genau einem Werbekunden: Ein gebuchter Platz trägt Ihr Motiv über die gesamte Laufzeit, ohne Rotation.",
+    "Zwei Formate, ein Werbekunde pro Platz. Die Anzeigen wechseln sich nicht ab.",
   colPlacement: "Platzierung",
   colFormat: "Format",
   colWhere: "Wo sie läuft",
@@ -702,17 +719,20 @@ const de: AdvertisePage = {
     {
       q: "Wie enden Buchungen?",
       a: [
-        "Eine Laufzeit hat ein Enddatum und stoppt dann. Nichts verlängert sich automatisch.",
+        "Die Anzeige entfällt, sobald wir eine nach dem letzten gebuchten Tag in UTC erstellte Version der Website veröffentlichen. In offenen Tabs und im Cache kann sie weiterhin sichtbar sein. Die Buchung verlängert sich nicht automatisch.",
       ],
     },
   ],
 
+  timing:
+    "Der erste und der letzte Tag zählen jeweils mit. Maßgeblich ist UTC. Die Anzeigen wechseln bei der Veröffentlichung der Website. Eine genaue Uhrzeit können wir nicht garantieren.",
+  draftFields: ["Format", "Seiten", "Sprachen", "Erster Tag (UTC)", "Letzter Tag (UTC)"],
   ctaHeading: "Anfragen",
   copyEmail: "E-Mail-Adresse kopieren",
   copySuccess: "Adresse kopiert.",
   copyError: "Bitte wählen Sie die E-Mail-Adresse aus und kopieren Sie sie manuell.",
   ctaBody:
-    "Schicken Sie die gewünschte Platzierung, die Tools oder Verticals und die Zeiträume. Wir melden uns mit Verfügbarkeit und Preis.",
+    "Nennen Sie uns Format, Seiten, Sprachen und den ersten und letzten Tag in UTC. Wir bestätigen die Verfügbarkeit und nennen Ihnen den Preis.",
 };
 
 export const advertiseByLocale: Partial<Record<LocaleCode, AdvertisePage>> & {
