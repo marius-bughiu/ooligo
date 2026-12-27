@@ -55,6 +55,9 @@ export interface AdvertisePage {
 
   ctaHeading: string;
   ctaBody: string;
+  copyEmail: string;
+  copySuccess: string;
+  copyError: string;
 }
 
 const LAST_UPDATED = "2026-07-25";
@@ -158,6 +161,9 @@ const en: AdvertisePage = {
   ],
 
   ctaHeading: "Enquire",
+  copyEmail: "Copy email address",
+  copySuccess: "Address copied.",
+  copyError: "Select the email address and copy it manually.",
   ctaBody:
     "Send the placement you want, the tools or verticals you want it on, and the dates. We'll come back with availability and a rate.",
 };
@@ -263,6 +269,9 @@ const es: AdvertisePage = {
   ],
 
   ctaHeading: "Consultar",
+  copyEmail: "Copiar correo",
+  copySuccess: "Dirección copiada.",
+  copyError: "Selecciona la dirección de correo y cópiala manualmente.",
   ctaBody:
     "Escríbenos con el espacio que quieres, las herramientas o verticales donde lo quieres y las fechas. Te respondemos con disponibilidad y tarifa.",
 };
@@ -368,6 +377,9 @@ const ptBR: AdvertisePage = {
   ],
 
   ctaHeading: "Falar com a gente",
+  copyEmail: "Copiar e-mail",
+  copySuccess: "Endereço copiado.",
+  copyError: "Selecione o endereço de e-mail e copie manualmente.",
   ctaBody:
     "Mande o espaço que você quer, as ferramentas ou verticais onde quer veicular e as datas. Respondemos com disponibilidade e valor.",
 };
@@ -473,6 +485,9 @@ const ja: AdvertisePage = {
   ],
 
   ctaHeading: "お問い合わせ",
+  copyEmail: "メールアドレスをコピー",
+  copySuccess: "コピーしました。",
+  copyError: "メールアドレスを選択して手動でコピーしてください。",
   ctaBody:
     "ご希望の枠、掲載したいツールまたはバーティカル、期間をお送りください。空き状況と料金をご返信します。",
 };
@@ -578,6 +593,9 @@ const fr: AdvertisePage = {
   ],
 
   ctaHeading: "Nous contacter",
+  copyEmail: "Copier l’adresse e-mail",
+  copySuccess: "Adresse copiée.",
+  copyError: "Sélectionnez l’adresse e-mail et copiez-la manuellement.",
   ctaBody:
     "Envoyez l'emplacement souhaité, les outils ou verticales visés et les dates. Nous répondons avec les disponibilités et un tarif.",
 };
@@ -683,6 +701,9 @@ const de: AdvertisePage = {
   ],
 
   ctaHeading: "Anfragen",
+  copyEmail: "E-Mail-Adresse kopieren",
+  copySuccess: "Adresse kopiert.",
+  copyError: "Bitte wählen Sie die E-Mail-Adresse aus und kopieren Sie sie manuell.",
   ctaBody:
     "Schicken Sie die gewünschte Platzierung, die Tools oder Verticals und die Zeiträume. Wir melden uns mit Verfügbarkeit und Preis.",
 };

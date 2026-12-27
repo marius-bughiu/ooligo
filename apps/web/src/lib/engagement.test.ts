@@ -2,10 +2,99 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
-import { analyticsConfig, copySampleCommand, engagementPayload, initializeAnalytics, sendEngagement } from "./engagement";
+import { ADS_CONTACT_EMAIL, adEnquiryFromHash, adEnquiryMailto, copyAdAddress } from "./ads";
+import { analyticsConfig, copySampleCommand, engagementPayload, initializeAnalytics, installEngagementControls, sendEngagement } from "./engagement";
 
 const origin = "https://ooligo.com";
 const workflow = { workflow_slug: "lead-enrichment-clay-claude", locale: "ja", placement: "sample" };
+
+test("the rate sheet accepts only its own published slots and targets", () => {
+  const targets = { "tool-sidebar": ["clay"], "vertical-banner": ["revops"] };
+  for (const [hash, subject] of [
+    ["#tool-sidebar/clay", "Ad placement — tool-sidebar (clay)"],
+    ["#vertical-banner/revops", "Ad placement — vertical-banner (revops)"],
+    ["#vertical-banner", "Ad placement — vertical-banner (run-of-site)"],
+  ]) {
+    const url = new URL(adEnquiryMailto(adEnquiryFromHash(hash, targets)));
+    assert.equal(url.pathname, ADS_CONTACT_EMAIL);
+    assert.deepEqual([...url.searchParams], [["subject", subject]]);
+    assert.equal(analyticsConfig(`${origin}/ja/advertise/${hash}`)?.page_location, `${origin}/ja/advertise/`);
+  }
+  for (const hash of [
+    "", "#unknown", "#__proto__/clay", "#tool-sidebar/", "#tool-sidebar/revops", "#vertical-banner/clay",
+    "#tool-sidebar/unpublished", "#tool-sidebar/clay/extra", "#tool-sidebar/clay?bcc=test@example.com",
+    "#tool-sidebar/clay%0D%0ABcc%3Aother@example.com", "#vertical-banner/https://example.com/",
+  ]) {
+    assert.equal(adEnquiryFromHash(hash, targets), undefined);
+  }
+  assert.equal(new URL(adEnquiryMailto()).searchParams.get("subject"), "Ad placement enquiry");
+});
+
+test("ad intent allows only known locales, placements and actions, never targets or private fields", () => {
+  for (const locale of ["en", "es", "pt-BR", "de", "fr", "ja"]) {
+    for (const placement of ["general", "tool-sidebar", "vertical-banner"]) {
+      for (const action of ["email", "copy"]) {
+        const fields = { locale, placement, action };
+        assert.deepEqual(engagementPayload("ad_enquiry", {
+          ...fields, email: "private@example.com", href: "https://example.com/?token=secret",
+          workflow_slug: "private", target: "clay", text: "private message",
+        }), fields);
+      }
+    }
+  }
+  for (const field of ["locale", "placement", "action"]) {
+    for (const value of [undefined, "private@example.com", "https://example.com/", "message", ["email"]]) {
+      assert.equal(engagementPayload("ad_enquiry", {
+        locale: "fr", placement: "general", action: "email", [field]: value,
+      }), undefined);
+    }
+  }
+});
+
+test("one ad intent per email click or successful copy, even with repeated setup or pending clicks", async (t) => {
+  class Control {
+    dataset: Record<string, string> = { placement: "tool-sidebar" };
+    closest() { return this; }
+  }
+  class Link extends Control { protocol = "mailto:"; }
+  const dom = { Element: Control, HTMLAnchorElement: Link };
+  for (const [key, value] of Object.entries(dom)) {
+    const prior = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { value, configurable: true });
+    t.after(() => { if (prior) Object.defineProperty(globalThis, key, prior); else Reflect.deleteProperty(globalThis, key); });
+  }
+  const events: unknown[][] = [];
+  const listeners: ((event: { target: Control }) => Promise<void>)[] = [];
+  const doc = {
+    documentElement: { dataset: {}, lang: "ja" },
+    addEventListener(_name: string, handler: typeof listeners[number]) { listeners.push(handler); },
+  } as unknown as Document;
+  const clipboard: Pick<Clipboard, "writeText"> = { writeText: async () => { throw new Error("blocked"); } };
+  const win = {
+    navigator: { clipboard },
+    document: doc,
+    ooligoTrack: (...args: unknown[]) => events.push(args),
+  } as unknown as Window;
+  installEngagementControls(doc, win);
+  installEngagementControls(doc, win);
+  assert.equal(listeners.length, 1);
+  const click = (target: Control) => listeners[0]!({ target });
+  const link = new Link();
+  await click(link);
+  link.dataset.ooligoEvent = "ad_enquiry";
+  await click(link);
+  const button = { dataset: { placement: "tool-sidebar" }, disabled: false } as unknown as HTMLButtonElement;
+  await copyAdAddress(button, win);
+  assert.equal(button.disabled, false);
+  assert.deepEqual(events, [["ad_enquiry", { locale: "ja", placement: "tool-sidebar", action: "email" }]]);
+  let written = "";
+  clipboard.writeText = async (text: string) => { written = text; };
+  const pending = copyAdAddress(button, win);
+  assert.equal(events.length, 1);
+  await Promise.all([pending, copyAdAddress(button, win)]);
+  assert.equal(written, ADS_CONTACT_EMAIL);
+  assert.deepEqual(events.slice(1), [["ad_enquiry", { locale: "ja", placement: "tool-sidebar", action: "copy" }]]);
+});
 
 test("analytics never initializes on local builds, preview domains or another origin", () => {
   for (const href of ["http://localhost:4321/en/", "https://ooligo.pages.dev/en/", "https://www.ooligo.com/en/", "http://ooligo.com/en/"]) {
