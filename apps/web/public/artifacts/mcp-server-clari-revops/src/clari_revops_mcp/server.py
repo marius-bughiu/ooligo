@@ -4,14 +4,14 @@ clari-revops-mcp — MCP server for Clari revenue-operations workflows.
 Exposes three read-only tools:
   - get_forecast: submits a Forecast export job, polls until DONE, returns rows
   - get_pipeline_changes: fetches audit events for stage/amount/close-date changes
-  - get_deal_risk: fetches Clari AI risk scores and trend history for opportunities
+  - get_deal_risk: fetches opportunities with crmScore and fields[].trendHistory when available
 
 All tools are read-only. No ingestion, no mutation.
 
 Clari API reference: https://developer.clari.com/documentation/external_spec
-Authentication: apikey header (org-scoped token from Account Settings → API Token)
+Authentication: apikey header (Account Settings → API Token)
 
-STATUS: scaffold — not runtime-tested. Adapt forecast IDs, field names, and
+STATUS: scaffold — offline fixtures only. Adapt forecast IDs, field names, and
 polling parameters to your org before use. See README.md for setup instructions.
 
 Run as: python -m clari_revops_mcp.server
@@ -31,20 +31,18 @@ from mcp.types import TextContent, Tool
 # ----- Configuration (read from env at startup) -----
 
 CLARI_API_TOKEN = os.environ.get("CLARI_API_TOKEN")
-CLARI_BASE_URL = os.environ.get("CLARI_BASE_URL", "https://api.clari.com/v5").rstrip("/")
+CLARI_BASE_URL = os.environ.get("CLARI_BASE_URL", "https://api.clari.com/v4").rstrip("/")
 CLARI_FORECAST_ID = os.environ.get("CLARI_FORECAST_ID", "")
 
 # Async job polling: how many attempts and how long to wait between them.
-# Defaults give a 60-second ceiling (12 × 5 s). Raise CLARI_POLL_MAX_ATTEMPTS
-# for large orgs where export jobs take longer than 60 seconds.
+# The first poll is immediate. Request durations add to the pauses between polls.
 CLARI_POLL_MAX_ATTEMPTS = int(os.environ.get("CLARI_POLL_MAX_ATTEMPTS", "12"))
 CLARI_POLL_INTERVAL_SECONDS = float(os.environ.get("CLARI_POLL_INTERVAL_SECONDS", "5"))
 
 # Hard cap on records returned per tool call to keep response payloads tractable.
 MAX_RECORDS = 200
 
-# Audit event types relevant to pipeline review. Clari's audit log is broad;
-# we filter to the events that indicate deal movement, not UI navigation.
+# Illustrative filters only. Check these event names against a known change in your org.
 PIPELINE_AUDIT_EVENTS = [
     "OPPORTUNITY_STAGE_CHANGED",
     "OPPORTUNITY_AMOUNT_CHANGED",
@@ -129,31 +127,19 @@ async def submit_forecast_export(
     poll GET /export/jobs/{jobId} until status=DONE, then download
     GET /export/jobs/{jobId}/results.
     """
-    params: dict[str, Any] = {"exportFormat": "JSON"}
+    body: dict[str, Any] = {"exportFormat": "JSON"}
     if time_period:
-        params["timePeriod"] = time_period
+        body["timePeriod"] = time_period
     if scope_id:
-        params["scopeId"] = scope_id
+        body["scopeId"] = scope_id
     if currency:
-        params["currency"] = currency
+        body["currency"] = currency
 
-    # Clari's forecast export uses POST with query params (not request body)
-    # per the API spec at developer.clari.com/documentation/external_spec
-    async with httpx.AsyncClient(timeout=30.0) as client:
-        r = await client.post(
-            f"{CLARI_BASE_URL}/export/forecast/{forecast_id}",
-            headers=auth_headers(),
-            params=params,
-        )
-        r.raise_for_status()
-        data = r.json()
-
-    job_id = data.get("jobId")
-    if not job_id:
-        raise ValueError(
-            f"Clari did not return a jobId. Response: {data}. "
-            "Check that the forecast_id is valid (from the Forecast Tab URL)."
-        )
+    # Clari documents the optional export settings as a JSON request body.
+    data = await clari_post(f"/export/forecast/{forecast_id}", body)
+    job_id = data.get("jobId") if isinstance(data, dict) else None
+    if not isinstance(job_id, str) or not job_id.strip():
+        raise ValueError("Clari forecast export did not return a jobId.")
     return job_id
 
 
@@ -167,21 +153,18 @@ async def poll_export_job(job_id: str) -> dict[str, Any]:
     """
     for attempt in range(CLARI_POLL_MAX_ATTEMPTS):
         job = await clari_get(f"/export/jobs/{job_id}")
-        status = job.get("status", "UNKNOWN")
+        status = job.get("status") if isinstance(job, dict) else None
         if status == "DONE":
             return job
         if status in ("FAILED", "CANCELLED", "ABORTED"):
-            raise RuntimeError(
-                f"Clari export job {job_id} ended with status={status}. "
-                f"Full response: {job}"
-            )
-        # SCHEDULED or STARTED — wait and retry
+            raise RuntimeError(f"Clari export job {job_id} ended with status={status}.")
+        if status not in ("SCHEDULED", "STARTED"):
+            raise ValueError("Unrecognized Clari export job status.")
         if attempt < CLARI_POLL_MAX_ATTEMPTS - 1:
             await asyncio.sleep(CLARI_POLL_INTERVAL_SECONDS)
 
     raise TimeoutError(
-        f"Clari export job {job_id} did not complete within "
-        f"{CLARI_POLL_MAX_ATTEMPTS * CLARI_POLL_INTERVAL_SECONDS:.0f} seconds. "
+        f"Clari export job {job_id} did not complete in {CLARI_POLL_MAX_ATTEMPTS} polls. "
         f"Raise CLARI_POLL_MAX_ATTEMPTS (currently {CLARI_POLL_MAX_ATTEMPTS}) "
         "in your environment to extend the polling window."
     )
@@ -207,8 +190,7 @@ async def list_tools() -> list[Tool]:
             name="get_forecast",
             description=(
                 "Submit a Clari Forecast export job, poll until DONE, and return "
-                "forecast rows (quota, commit, best_case, crm_total, adjustments). "
-                "Read-only. Takes 5-30 seconds due to Clari's async export model. "
+                "up to 200 entries. Check truncated before interpreting totals. Read-only. "
                 "Uses CLARI_FORECAST_ID from env if forecast_id is not supplied."
             ),
             inputSchema={
@@ -217,14 +199,14 @@ async def list_tools() -> list[Tool]:
                     "forecast_id": {
                         "type": "string",
                         "description": (
-                            "Clari forecast config UUID (from the Forecast Tab URL). "
+                            "Clari forecast tab ID (from the Forecast tab URL). "
                             "Defaults to CLARI_FORECAST_ID env var."
                         ),
                     },
                     "time_period": {
                         "type": "string",
                         "description": (
-                            "Time period for the forecast, e.g. 'Q2-2026'. "
+                            "Fiscal quarter for the forecast, e.g. '2026_Q2'. "
                             "Omit to use Clari's current period default."
                         ),
                     },
@@ -232,7 +214,7 @@ async def list_tools() -> list[Tool]:
                         "type": "string",
                         "description": (
                             "Scope ID to filter by team or segment. "
-                            "Omit for org-wide."
+                            "Omit to use the default scope."
                         ),
                     },
                     "currency": {
@@ -245,9 +227,8 @@ async def list_tools() -> list[Tool]:
         Tool(
             name="get_pipeline_changes",
             description=(
-                "Fetch Clari audit events for pipeline-relevant changes — stage moves, "
-                "amount edits, close-date pushes, owner changes — within a date window. "
-                "Returns up to 200 events, newest first. Read-only."
+                "Filter the first page of Clari audit events using the sample event names. "
+                "Returns up to 200 matches. Check truncated before interpreting an empty result."
             ),
             inputSchema={
                 "type": "object",
@@ -263,6 +244,8 @@ async def list_tools() -> list[Tool]:
                     "limit": {
                         "type": "integer",
                         "default": 100,
+                        "minimum": 1,
+                        "maximum": MAX_RECORDS,
                         "description": "Max events to return (1–200).",
                     },
                 },
@@ -272,9 +255,9 @@ async def list_tools() -> list[Tool]:
         Tool(
             name="get_deal_risk",
             description=(
-                "Fetch Clari AI risk scores (crmScore), trend history, and key field "
-                "values for a list of CRM opportunity IDs. Accepts up to 100 IDs. "
-                "Read-only."
+                "Fetch up to 100 CRM opportunities by ID. Each can include a crmScore "
+                "object and a fields array. Look for each field's history in "
+                "fields[].trendHistory when available. Read-only."
             ),
             inputSchema={
                 "type": "object",
@@ -328,12 +311,13 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
         # Step 3: download results
         results = await download_export_results(job_id)
 
-        # Clari returns forecast rows in a top-level array or nested key.
-        # The exact shape depends on exportFormat=JSON. We return up to
-        # MAX_RECORDS rows to keep the context window tractable.
-        rows = results if isinstance(results, list) else results.get("rows", results)
-        if isinstance(rows, list):
-            rows = rows[:MAX_RECORDS]
+        # Clari's JSON export separates entries from lookup tables (users, fields, etc.).
+        # Keep the sample's list and rows formats for callers using adapted exports.
+        rows = results
+        if isinstance(results, dict):
+            rows = results.get("entries", results.get("rows"))
+        if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+            raise ValueError("Expected a Clari forecast export with an entries array.")
 
         return [
             TextContent(
@@ -343,8 +327,9 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
                         "job_id": job_id,
                         "forecast_id": forecast_id,
                         "time_period": time_period,
-                        "rows_returned": len(rows) if isinstance(rows, list) else "n/a",
-                        "data": rows,
+                        "rows_returned": min(len(rows), MAX_RECORDS),
+                        "truncated": len(rows) > MAX_RECORDS,
+                        "data": rows[:MAX_RECORDS],
                     }
                 ),
             )
@@ -356,35 +341,31 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
     if name == "get_pipeline_changes":
         start_date = arguments["start_date"]
         end_date = arguments["end_date"]
-        limit = min(int(arguments.get("limit", 100)), MAX_RECORDS)
+        limit = arguments.get("limit", 100)
+        if type(limit) is not int or not 1 <= limit <= MAX_RECORDS:
+            raise ValueError(f"limit must be an integer from 1 to {MAX_RECORDS}.")
 
-        # Clari's Audit API: GET /audit/events with date filters.
-        # The API accepts dateFrom and dateTo as query parameters.
-        # We filter to pipeline-relevant event types client-side because
-        # Clari's `event` query param accepts a single event type, not an array.
-        # We fetch up to limit * 2 raw events and filter down to the types
-        # we care about, capping at limit.
-        all_events: list[dict[str, Any]] = []
-        fetch_limit = min(limit * 2, 1000)  # Clari API max per page is 1000
-
+        # Read one bounded page. Never forward the API key to a response-supplied URL.
         raw = await clari_get(
             "/audit/events",
             params={
                 "dateFrom": start_date,
                 "dateTo": end_date,
-                "limit": fetch_limit,
+                "limit": limit * 2,
             },
         )
 
-        # Clari returns { activities: [...], nextLink: "..." }
-        activities = raw if isinstance(raw, list) else raw.get("activities", [])
-
-        for event in activities:
-            event_type = event.get("event", "")
-            if event_type in PIPELINE_AUDIT_EVENTS:
-                all_events.append(event)
-            if len(all_events) >= limit:
-                break
+        items = raw.get("items") if isinstance(raw, dict) else raw
+        next_link = raw.get("nextLink") if isinstance(raw, dict) else None
+        if not isinstance(items, list) or (next_link is not None and not isinstance(next_link, str)):
+            raise ValueError("Expected a Clari audit page with an items array.")
+        matches = []
+        for item in items:
+            event = item.get("event") if isinstance(item, dict) else None
+            if not isinstance(event, str) or not event.strip():
+                raise ValueError("Expected an event name on every Clari audit item.")
+            if event in PIPELINE_AUDIT_EVENTS:
+                matches.append(item)
 
         return [
             TextContent(
@@ -393,9 +374,10 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
                     {
                         "start_date": start_date,
                         "end_date": end_date,
-                        "events_returned": len(all_events),
+                        "events_returned": min(len(matches), limit),
+                        "truncated": bool(next_link) or len(matches) > limit,
                         "event_types_filtered": PIPELINE_AUDIT_EVENTS,
-                        "events": all_events,
+                        "events": matches[:limit],
                     }
                 ),
             )
@@ -422,8 +404,8 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
 
         raw = await clari_get("/opportunity", params=params)  # type: ignore[arg-type]
 
-        # Clari returns an array of opportunity objects, each with:
-        # { id, crmScore, trendHistory: [...], fields: {...} }
+        # Clari returns an array of opportunities. A field can have its own history.
+        # { id, crmScore: {...}, fields: [{ id, value, trendHistory: [...] }] }
         opps = raw if isinstance(raw, list) else raw.get("opportunities", raw)
 
         return [
