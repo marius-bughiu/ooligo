@@ -174,6 +174,21 @@ test("a missing curated translation is replaced within the same locale and verti
   assert.ok(!selected.workflows.some(entry => entry.data.slug === "lead-enrichment-clay-claude"));
 });
 
+test("unlabeled alternatives exclude pre-launch and sunset tools before filling the three slots", () => {
+  const tool = (slug: string, vendor_status?: string) => ({ data: { slug, locale: "en", category: "crm", vendor_status } });
+  const target = tool("a-live", "live");
+  const preview = tool("a-preview", "pre-launch");
+  const input = {
+    tools: [
+      target, preview, tool("b-closed", "sunset"),
+      tool("c-live", "live"), tool("d-acquired", "acquired"), tool("e-default"),
+    ],
+    comparisons: [], workflows: [], learn: [],
+  };
+  assert.deepEqual(slugs(selectToolLinks(input, target.data).alternatives), ["c-live", "d-acquired", "e-default"]);
+  assert.deepEqual(slugs(selectToolLinks(input, preview.data).alternatives), ["a-live", "c-live", "d-acquired"]);
+});
+
 test("fallbacks prefer real relationships over alphabetical order and ignore quality scores", () => {
   const entry = (slug: string, extra: Partial<Data> = {}): Entry => ({ data: { slug, locale: "en", verticals: ["revops"], ...extra } });
   const tool = entry("target", { category: "crm" });

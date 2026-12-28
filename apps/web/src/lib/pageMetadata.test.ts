@@ -6,7 +6,7 @@ import matter from "gray-matter";
 import { locales } from "./config";
 import { renderToolOg } from "./og";
 import { preLaunchInfo } from "./toolStatus";
-import { openingParagraph, pageDescription, toolPageTitle } from "./pageMetadata";
+import { openingParagraph, pageDescription, toolOffer, toolPageTitle } from "./pageMetadata";
 
 test("authored metadata takes precedence without changing product identity", () => {
   const tool = { name: "Clay", title: " Clay: enrichment costs and workflow fit ", locale: "en" };
@@ -39,6 +39,21 @@ test("historical tool images stay shareable across locales and omit stale offers
   const live = renderToolOg({ ...tool, slug: "example", locale: "fr", vendor_status: "live" });
   assert.match(live, /\$149\/mo · flat · AI-native/);
   assert.match(live, /9\.5 \/ 10/);
+});
+
+test("free and paid pre-launch offers carry the localized access restriction", () => {
+  const description = "Accès limité aux équipes invitées.";
+  const limited = { availability: "https://schema.org/LimitedAvailability", description };
+  for (const [data, price] of [
+    [{ pricing_model: "free" }, "0"],
+    [{ pricing_model: "flat", pricing_starts_at: 23 }, "23"],
+  ] as const) {
+    const offer = { "@type": "Offer", price, priceCurrency: "USD" };
+    assert.deepEqual(toolOffer({ ...data, vendor_status: "pre-launch" }, description), { ...offer, ...limited });
+    assert.deepEqual(toolOffer({ ...data, vendor_status: "live" }, description), offer);
+    assert.equal(toolOffer({ ...data, vendor_status: "sunset" }, description), undefined);
+  }
+  assert.equal(toolOffer({ pricing_model: "custom", vendor_status: "pre-launch" }, description), undefined);
 });
 
 test("founding access stays visible without a score or an unrestricted social offer", () => {
