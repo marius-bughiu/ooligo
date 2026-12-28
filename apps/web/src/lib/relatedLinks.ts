@@ -180,8 +180,13 @@ export function selectToolLinks<T extends Entry, W extends Entry, C extends Entr
     .flatMap(entry => comparisonTools(entry.data)).filter(slug => slug !== tool.slug);
   const alternatives = prioritizeLinks<T>(catalog.tools, {
     locale: tool.locale, preferred: curated?.alternatives, limit: 3,
-    eligible: entry => entry.data.vendor_status !== "sunset" && entry.data.slug !== tool.slug && (entry.data.category === tool.category
-      || sharedVertical(entry) && (counterparts.includes(entry.data.slug) || Boolean(curated?.alternatives.includes(entry.data.slug)))),
+    eligible: entry => {
+      const { slug, vendor_status, category } = entry.data;
+      // The compact alternatives rail has no access label.
+      if (vendor_status === "sunset" || vendor_status === "pre-launch" || slug === tool.slug) return false;
+      return category === tool.category
+        || sharedVertical(entry) && (counterparts.includes(slug) || Boolean(curated?.alternatives.includes(slug)));
+    },
     relevance: entry => (counterparts.includes(entry.data.slug) ? 100 : 0)
       + 2 * overlap(entry.data.subcategories, tool.subcategories) + overlap(entry.data.verticals, tool.verticals),
   });

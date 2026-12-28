@@ -1,8 +1,27 @@
+import type { CollectionEntry } from "astro:content";
+
 interface PageMetadataInput {
   description?: string;
   body?: string;
   title: string;
   locale: string;
+}
+
+export function toolOffer(
+  data: Pick<CollectionEntry<"tools">["data"], "vendor_status" | "pricing_model" | "pricing_starts_at">,
+  description: string,
+) {
+  const free = data.pricing_model === "free";
+  if (data.vendor_status === "sunset" || (!free && !data.pricing_starts_at)) return;
+  return {
+    "@type": "Offer",
+    price: free ? "0" : String(data.pricing_starts_at),
+    priceCurrency: "USD",
+    ...(data.vendor_status === "pre-launch" && {
+      availability: "https://schema.org/LimitedAvailability",
+      description,
+    }),
+  };
 }
 
 /** Tool names remain product identities; an authored title describes the page. */

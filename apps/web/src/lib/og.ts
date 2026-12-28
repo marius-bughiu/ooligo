@@ -21,7 +21,7 @@
 
 import type { CollectionEntry } from "astro:content";
 import { defaultLocale } from "./config";
-import { sunsetStatus } from "./toolStatus";
+import { preLaunchInfo, sunsetStatus } from "./toolStatus";
 
 const W = 1200;
 const H = 630;
@@ -175,17 +175,18 @@ export function renderToolOg(t: ToolOgInput): string {
   // Pages shares tool images only when entire locale directories match.
   // Use one language for every card label. The profile itself stays localized.
   const status = sunsetStatus(t, defaultLocale);
+  const access = preLaunchInfo(t, defaultLocale);
   const pricingLabel =
     t.pricing_model === "free"
       ? "free"
       : t.pricing_starts_at != null
-        ? `$${t.pricing_starts_at}/mo · ${t.pricing_model}`
+        ? `$${t.pricing_starts_at}/mo · ${access?.unit ?? t.pricing_model}`
         : t.pricing_model;
 
   const subtitle = [
-    t.category,
+    access?.status ?? t.category,
     status ?? pricingLabel,
-    !status && t.ai_native ? "AI-native" : undefined,
+    !status && !access && t.ai_native ? "AI-native" : undefined,
   ]
     .filter(Boolean)
     .join(" · ");
