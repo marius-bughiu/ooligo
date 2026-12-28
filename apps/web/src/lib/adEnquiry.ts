@@ -1,23 +1,42 @@
 import type { AdPlacementId } from "./ads";
 import type { AdvertisePage } from "./advertiseStrings";
+import type { LocaleCode } from "./config";
 
 /** Where advertising enquiries go. Not an editorial channel — see contact.ts. */
 export const ADS_CONTACT_EMAIL = "contact@ooligo.com" as const;
 
-type AdEnquiry = { placement: AdPlacementId; target?: string };
+type Targets = Record<AdPlacementId, string[]>;
+type Scope = { language?: LocaleCode; month?: ReturnType<typeof nextUtcMonth> };
+type AdEnquiry = { placement: AdPlacementId; target?: string } & Scope;
+
+/** Use the visitor's clock, not the static build date. Set the day in the
+ * same operation as the month so the 31st cannot overflow February. */
+export function nextUtcMonth(now: Date) {
+  const first = new Date(now);
+  first.setUTCMonth(now.getUTCMonth() + 1, 1);
+  const last = new Date(first);
+  last.setUTCMonth(first.getUTCMonth() + 1, 0);
+  // Invalid clocks and dates outside YYYY-MM-DD leave the date fields open.
+  if (!(first.getUTCFullYear() >= 1 && last.getUTCFullYear() <= 9999)) return;
+  return { first: first.toISOString().slice(0, 10), last: last.toISOString().slice(0, 10) };
+}
+
+export function adEnquirySelection(
+  placement: string, target: string | undefined, targets: Targets, scope?: Scope,
+): AdEnquiry | undefined {
+  if (placement !== "tool-sidebar" && placement !== "vertical-banner") return;
+  if (target === undefined) return { placement, target };
+  if (!target || !targets[placement].includes(target)) return;
+  return { ...scope, placement, target };
+}
 
 /** Bare placement fragments link to the preview's inventory row. Only
  * published targets of that placement in this locale may enter an email. */
-export function adEnquiryFromHash(
-  hash: string,
-  targets: Record<AdPlacementId, string[]>,
-): AdEnquiry | undefined {
-  const [slot, target, extra] = hash.split("/", 3);
-  if (slot !== "#tool-sidebar" && slot !== "#vertical-banner") return;
-  const placement = slot === "#tool-sidebar" ? "tool-sidebar" : "vertical-banner";
-  if (extra !== undefined || target === "") return;
-  if (target !== undefined && !targets[placement].includes(target)) return;
-  return { placement, target };
+export function adEnquiryFromHash(hash: string, targets: Targets): AdEnquiry | undefined {
+  if (!hash.startsWith("#")) return;
+  const [slot, target, extra] = hash.slice(1).split("/", 3);
+  if (extra !== undefined) return;
+  return adEnquirySelection(slot, target, targets);
 }
 
 // Use a real local page even without JavaScript. Prefer the selected tool
@@ -48,9 +67,9 @@ export function adEnquiryDraft(enquiry: AdEnquiry | undefined, copy: ReturnType<
   const body = [
     `${placement} ${enquiry ? copy[enquiry.placement] : "____"}`,
     `${pages} ${enquiry?.target ?? "____"}`,
-    `${languages} ____`,
-    `${firstDay} ____`,
-    `${lastDay} ____`,
+    `${languages} ${enquiry?.language ?? "____"}`,
+    `${firstDay} ${enquiry?.month?.first ?? "____"}`,
+    `${lastDay} ${enquiry?.month?.last ?? "____"}`,
   ].join("\r\n");
   const mailto = `mailto:${ADS_CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   return { subject, body, mailto };
