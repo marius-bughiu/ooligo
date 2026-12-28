@@ -14,7 +14,7 @@ Custom event parameters are allowlisted in `apps/web/src/lib/engagement.ts`. The
 | `newsletter_signup` | Subscription endpoint returns both an HTTP success and `ok: true` | `locale`, `signup_source` (`footer` or `vertical_page`), allowlisted `vertical` or `global` |
 | `ad_enquiry` | Advertiser clicks a contact email link or successfully copies the address | `locale`, `placement` (`general`, `tool-sidebar` or `vertical-banner`), `action` (`email` or `copy`) |
 
-`ad_enquiry` measures contact intent only. Opening the rate sheet and clicking booked creative are excluded. Email clicks and address copies are separate actions and may come from the same person. Confirm sent enquiries and bookings separately. The selected tool or vertical is carried in the URL fragment, which is removed from analytics page locations.
+`ad_enquiry` measures contact intent only. Opening the rate sheet, viewing or copying the webmail draft and clicking booked creative are excluded. Email clicks and address copies are separate actions and may come from the same person. Confirm sent enquiries and bookings separately. The selected tool or vertical is carried in the URL fragment, which is removed from analytics page locations.
 
 A download click is not a completed download. A command copy is not a run. The static sample preview does not execute anything and sends no completion event. `sample_feedback` is self-reported and allows one selection per page load; it is not proof of a live workflow run. Its UI only acknowledges the selected answer, not server receipt. Demo feedback requires no signup and no new backend endpoint.
 

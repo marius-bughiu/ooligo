@@ -21,7 +21,7 @@ import {
   AD_PLACEMENTS,
   AD_RATE_CARD,
   ADS_CONTACT_EMAIL,
-  adEnquiryMailto,
+  adEnquiryDraft,
   enquiryCopy,
   toolExample,
   type AdPlacementId,
@@ -58,7 +58,8 @@ const tools = (await allEntries("tools")).filter((entry) => entry.data.locale ==
 const toolSlugs = tools.map((entry) => entry.data.slug);
 const example = toolExample(toolSlugs);
 const draft = enquiryCopy(page);
-const mailto = adEnquiryMailto(undefined, draft);
+const message = adEnquiryDraft(undefined, draft);
+const { mailto } = message;
 
 // FAQPage schema — same AEO treatment the learn entries get, so the
 // advertising terms are machine-readable alongside everything else.
@@ -126,6 +127,22 @@ const jsonLd = {
             </button>
             <span data-copy-status role="status"></span>
           </div>
+          <details class="adv-webmail" data-copied={page.webmail.copied} data-manual={page.webmail.manual}>
+            <summary>{page.webmail.summary}</summary>
+            <p>{page.webmail.instructions}</p>
+            {(["subject", "body"] as const).map((part) => (
+              <div id={`ad-${part}`}>
+                <div class="adv-actions">
+                  <label for={`ad-${part}-text`}>{page.webmail[part]}</label>
+                  <button type="button" class="adv-copy" hidden>
+                    {part === "subject" ? page.webmail.copySubject : page.webmail.copyBody}
+                  </button>
+                  <span role="status"></span>
+                </div>
+                <textarea id={`ad-${part}-text`} readonly rows={part === "subject" ? 2 : 6}>{message[part]}</textarea>
+              </div>
+            ))}
+          </details>
         </div>
       </Container>
     </Section>
@@ -233,21 +250,33 @@ const jsonLd = {
 </BaseLayout>
 
 <script>
-  import { adEnquiryFromHash, adEnquiryMailto, copyAdAddress, toolExample } from "~/lib/adEnquiry";
+  import { adEnquiryDraft, adEnquiryFromHash, adEnquiryMailto, copyAdAddress, toolExample } from "~/lib/adEnquiry";
 
   const enquiry = document.querySelector<HTMLElement>("#ad-enquiry")!;
   const draft: Parameters<typeof adEnquiryMailto>[1] = JSON.parse(enquiry.dataset.draft!);
   const exampleLink = document.querySelector<HTMLAnchorElement>("#tool-example");
   const selection = document.querySelector<HTMLElement>("#ad-selection")!;
-  const copy = enquiry.querySelector<HTMLButtonElement>("button")!;
+  const copy = enquiry.querySelector<HTMLButtonElement>("button[data-placement]")!;
+  const webmail = enquiry.querySelector<HTMLDetailsElement>(".adv-webmail")!;
+  const fields = (["subject", "body"] as const).map((part) => {
+    const group = webmail.querySelector(`#ad-${part}`)!;
+    return {
+      part,
+      text: group.querySelector("textarea")!,
+      button: group.querySelector("button")!,
+      status: group.querySelector<HTMLElement>('[role="status"]')!,
+    };
+  });
   const links = document.querySelectorAll<HTMLAnchorElement>(".adv-cta-link");
   const previews = document.querySelectorAll<HTMLAnchorElement>('.adv-preview [data-ooligo-event="ad_enquiry"]');
   const targets = {
     "tool-sidebar": enquiry.dataset.tools!.split(" "),
     "vertical-banner": enquiry.dataset.verticals!.split(" "),
   };
+  let message: ReturnType<typeof adEnquiryDraft>;
   function updateEnquiry() {
     const choice = adEnquiryFromHash(window.location.hash, targets);
+    message = adEnquiryDraft(choice, draft);
     const placement = choice?.placement ?? "general";
     const slug = toolExample(targets["tool-sidebar"], choice);
     if (exampleLink && slug) {
@@ -260,7 +289,7 @@ const jsonLd = {
     const row = choice && document.getElementById(choice.placement);
     selection.textContent = row ? [row.dataset.name, choice?.target].filter(Boolean).join(" · ") : "";
     links.forEach((link) => {
-      link.href = adEnquiryMailto(choice, draft);
+      link.href = message.mailto;
       link.dataset.placement = placement;
     });
     previews.forEach((link) => {
@@ -270,10 +299,36 @@ const jsonLd = {
       }
     });
     copy.dataset.placement = placement;
+    for (const { part, text, status } of fields) {
+      text.value = message[part];
+      status.textContent = "";
+    }
   }
   updateEnquiry();
   copy.addEventListener("click", () => copyAdAddress(copy, window));
   copy.hidden = false;
+  // Draft copies stay local. Use the generated strings, never field values.
+  for (const { part, text, button, status } of fields) {
+    button.addEventListener("click", async () => {
+      if (button.ariaDisabled === "true") return;
+      button.ariaDisabled = "true";
+      for (const field of fields) field.status.textContent = "";
+      // The selection can change while a permission prompt is open.
+      const current = message;
+      try {
+        await navigator.clipboard.writeText(current[part]);
+        if (current === message) status.textContent = webmail.dataset.copied!;
+      } catch {
+        if (current !== message || !webmail.open) return;
+        status.textContent = webmail.dataset.manual!;
+        text.focus();
+        text.select();
+      } finally {
+        button.ariaDisabled = "false";
+      }
+    });
+    button.hidden = false;
+  }
   window.addEventListener("hashchange", updateEnquiry);
 </script>
 
@@ -346,6 +401,43 @@ const jsonLd = {
   }
   [data-copy-status]:empty {
     display: none;
+  }
+  .adv-webmail {
+    max-width: var(--container-prose);
+    margin-top: 0.5rem;
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+  }
+  .adv-webmail summary {
+    width: fit-content;
+    min-height: 2.75rem;
+    padding-block: 0.75rem;
+    color: var(--color-accent);
+    cursor: pointer;
+  }
+  .adv-webmail p, .adv-webmail [role="status"] {
+    color: var(--color-text-secondary);
+  }
+  .adv-webmail p, .adv-webmail textarea {
+    margin-top: 0.5rem;
+  }
+  .adv-webmail :is(summary, button, textarea) {
+    scroll-margin-top: 5rem;
+  }
+  .adv-webmail label {
+    font-weight: 600;
+  }
+  .adv-webmail textarea {
+    display: block;
+    width: 100%;
+    field-sizing: content;
+    resize: vertical;
+    padding: 0.75rem;
+    background: var(--color-bg-surface-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xs);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
   }
 
   /* ============ SECTION HEADS ============ */

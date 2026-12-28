@@ -9,7 +9,7 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { createServer } from "vite";
 import { advertiseByLocale, advertisePage } from "./advertiseStrings";
 import { locales } from "./config";
-import { toolExample, ADS_CONTACT_EMAIL, adEnquiryFromHash, adEnquiryMailto, enquiryCopy, copyAdAddress } from "./ads";
+import { toolExample, ADS_CONTACT_EMAIL, adEnquiryDraft, adEnquiryFromHash, adEnquiryMailto, enquiryCopy, copyAdAddress } from "./ads";
 import { analyticsConfig, copySampleCommand, engagementPayload, initializeAnalytics, installEngagementControls, sendEngagement } from "./engagement";
 
 const enDraft = enquiryCopy(advertiseByLocale.en);
@@ -81,6 +81,29 @@ test("sponsor drafts ask for pages, languages and both UTC dates without implyin
     }
   }
   assert.equal(drafts.size, locales.length);
+});
+
+test("webmail matches the decoded mail link for every locale and ignores unlisted selections", () => {
+  const targets = { "tool-sidebar": ["sample-tool"], "vertical-banner": ["sample-hub"] };
+  for (const { code } of locales) {
+    const page = advertisePage(code);
+    const copy = enquiryCopy(page);
+    const general = adEnquiryDraft(undefined, copy);
+    for (const label of Object.values(page.webmail)) assert.ok(label.trim(), code);
+    for (const hash of ["#tool-sidebar/sample-hub", "#vertical-banner/unknown", "#tool-sidebar/sample-tool%0D%0ABcc%3Ahidden"]) {
+      assert.deepEqual(adEnquiryDraft(adEnquiryFromHash(hash, targets), copy), general);
+    }
+    for (const hash of ["", "#tool-sidebar", "#vertical-banner", "#tool-sidebar/sample-tool", "#vertical-banner/sample-hub"]) {
+      const choice = adEnquiryFromHash(hash, targets);
+      if (hash) assert.ok(choice, hash);
+      const draft = adEnquiryDraft(choice, copy);
+      const link = new URL(adEnquiryMailto(choice, copy));
+      assert.equal(draft.subject, link.searchParams.get("subject"));
+      assert.equal(draft.body, link.searchParams.get("body"));
+      const values = [choice ? copy[choice.placement] : "____", choice?.target ?? "____", "____", "____", "____"];
+      assert.deepEqual(draft.body.split("\r\n"), page.draftFields.map((label, i) => `${label} ${values[i]}`));
+    }
+  }
 });
 
 test("ad intent allows only known locales, placements and actions, never targets or private fields", () => {
