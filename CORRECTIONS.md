@@ -79,6 +79,12 @@ Not every report results in a fix. Common close-reasons:
 
 *New entries below this line. Most recent at the top.*
 
+### 2026-12-28 — Microsoft 365 Copilot Business and related plans
+
+[#166](https://github.com/marius-bughiu/ooligo/issues/166) covered Teams, Word, Copilot Studio, Microsoft 365 Copilot and Copilot for Legal in all six languages. [Microsoft’s US page](https://www.microsoft.com/en-us/copilot/pricing/business) showed $18 per user per month for the first year of an annual subscription purchased July 1–December 31, 2026. We removed that offer from the profiles and used the $21 list price with annual payment. The [Business limit](https://www.microsoft.com/en-us/licensing/product-licensing/microsoft-365) includes user 300.
+
+We also corrected the [Teams Enterprise](https://www.microsoft.com/en-us/microsoft-teams/compare-microsoft-teams-enterprise-options) example, separated [January credit pack pricing](https://learn.microsoft.com/en-us/partner-center/announcements/2026-december#upcoming-changes-to-microsoft-ai-purchasing-options) from existing commitments and removed the standalone price for [Legal plugins](https://support.microsoft.com/en-us/word/get-started-with-copilot-for-legal).
+
 ### 2026-12-27 — Superblocks hosted apps and Enterprise commitments
 
 Issues [#64](https://github.com/marius-bughiu/ooligo/issues/64) and [#65](https://github.com/marius-bughiu/ooligo/issues/65) flagged intermittent access to the pricing page and homepage. We kept both vendor links. The six profiles now show how [Teams pricing](https://www.superblocks.com/pricing) adds hosting charges for extra apps. The [Enterprise billing guide](https://docs.superblocks.com/admin/billing-overview) explains how Clark usage and published apps draw on the same dollar commitment. We removed the estimated dashboard quota, unsupported top-up rates and suggested contract prices.
