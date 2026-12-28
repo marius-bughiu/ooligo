@@ -79,6 +79,12 @@ test("localized phrases resolve to published tags without shadowing names or oth
       return { name: data.name as string, tasks: (data.subcategories ?? []) as string[] };
     });
     const task = catalogTaskMatcher(rows, catalogTasks[code]);
+    assert.deepEqual(rows.find(row => row.name === "SAGARIS")?.tasks, ["parallel-dialer", "crm"], code);
+    assert.equal(task("crm")?.label, "CRM", code);
+    const guide = new URL(`../../../../content/learn/${code}/parallel-dialing.mdx`, import.meta.url);
+    const parallel = matter(readFileSync(guide, "utf8")).data.title;
+    assert.equal(task(parallel)?.tag, "parallel-dialer", code);
+    assert.deepEqual(task(parallel), task("parallel dialer"));
     const names = new Set(rows.map(row => catalogText(row.name)));
     for (const tag of new Set(rows.flatMap(row => row.tasks))) {
       const phrase = catalogText(tag);

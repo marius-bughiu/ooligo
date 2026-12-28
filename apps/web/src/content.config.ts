@@ -79,7 +79,7 @@ const tools = defineCollection({
     // A pricing verification moves `pricing_checked` instead.
     last_updated: z.string(),
     pricing_checked: z.string().optional(),
-    vendor_status: z.enum(["live", "acquired", "sunset"]).optional(),
+    vendor_status: z.enum(["pre-launch", "live", "acquired", "sunset"]).optional(),
     ...freshnessFrontmatter,
     affiliate_link: z.string().url().optional(),
   }),

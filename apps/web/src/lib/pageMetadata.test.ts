@@ -5,6 +5,7 @@ import test from "node:test";
 import matter from "gray-matter";
 import { locales } from "./config";
 import { renderToolOg } from "./og";
+import { preLaunchInfo } from "./toolStatus";
 import { openingParagraph, pageDescription, toolPageTitle } from "./pageMetadata";
 
 test("authored metadata takes precedence without changing product identity", () => {
@@ -38,6 +39,27 @@ test("historical tool images stay shareable across locales and omit stale offers
   const live = renderToolOg({ ...tool, slug: "example", locale: "fr", vendor_status: "live" });
   assert.match(live, /\$149\/mo · flat · AI-native/);
   assert.match(live, /9\.5 \/ 10/);
+});
+
+test("founding access stays visible without a score or an unrestricted social offer", () => {
+  const labels = new Set<string>();
+  const images = locales.map(({ code }) => {
+    const file = new URL(`../../../../content/tools/${code}/sagaris.mdx`, import.meta.url);
+    const tool = matter(readFileSync(file, "utf8")).data as Parameters<typeof renderToolOg>[0];
+    assert.equal(tool.locale, code);
+    assert.equal(tool.vendor_status, "pre-launch");
+    assert.equal(tool.ooligo_score, undefined);
+    const access = preLaunchInfo(tool, code);
+    assert.ok(access?.unit);
+    labels.add(access.status);
+    assert.equal(preLaunchInfo({ ...tool, slug: "other" }, code)?.unit, undefined);
+    assert.equal(preLaunchInfo({ ...tool, vendor_status: "live" }, code), undefined);
+    return renderToolOg(tool);
+  });
+  assert.equal(labels.size, locales.length);
+  assert.equal(new Set(images).size, 1);
+  assert.match(images[0]!, /Pre-launch · limited access · \$499\/mo · per founding seat/);
+  assert.doesNotMatch(images[0]!, /\/ 10/);
 });
 
 test("descriptions select prose, skipping frontmatter, imports, notes, tables, lists and fences", () => {
