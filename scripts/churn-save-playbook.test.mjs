@@ -52,6 +52,53 @@ test("plan and local draft carry the same fictional case through the decision", 
   assert.match(read(files[2]), /do not post/i);
 });
 
+test("the plan supplies the inputs to reproduce the weekly diagnosis rate", () => {
+  const [blank, example] = read(files[1]).split("## Fictional plan");
+  for (const field of ["Case", "Diagnosis due", "Diagnosis completed", "ARR band", "Action", "Approval"]) {
+    assert.ok(blank.includes(`- ${field} · [`), field);
+    assert.ok(example.includes(`- ${field} · `), field);
+  }
+  assert.match(blank, /Action · .*selection date/);
+  assert.match(blank, /Approval · .*request date.*due date.*decision date/);
+  assert.match(example, /Action · .*2026-03-05.*2026-03-09/);
+  assert.match(example, /Timing · .*2026-03-02.*2026-03-09.*2026-04-01/);
+  for (const name of files.slice(1)) {
+    assert.match(read(name), /Approval · Requested 2026-04-01.*2026-04-02/);
+  }
+  const due = example.match(/^- Diagnosis due · (\d{4}-\d\d-\d\d)$/m)?.[1];
+  const completed = example.match(/^- Diagnosis completed · (\d{4}-\d\d-\d\d)$/m)?.[1];
+  assert.equal(due, "2026-03-04");
+  assert.equal(completed, due);
+  const report = read(files[0]);
+  assert.match(report, /2026-03-02.*2026-03-08.*1\/1.*2026-03-05.*0\/1/);
+  // Count each plan once by due week. Missing completions never earn credit.
+  const week = plans => {
+    const cases = new Map(plans.map(p => [p.id, p]));
+    const dueThisWeek = [...cases.values()].filter(p => p.due >= "2026-03-02" && p.due <= "2026-03-08");
+    const onTime = dueThisWeek.filter(p => /^\d{4}-\d\d-\d\d$/.test(p.completed) && p.completed <= p.due);
+    return dueThisWeek.length ? `${onTime.length}/${dueThisWeek.length}` : null;
+  };
+  const plan = { id: "F-17", due, completed };
+  assert.equal(week([plan, plan]), "1/1");
+  for (const late of ["2026-03-05", "pending", "unknown", ""]) {
+    assert.equal(week([{ ...plan, completed: late }]), "0/1");
+  }
+  assert.equal(week([plan, { id: "F-18", due }, { id: "F-19", due: "2026-03-09", completed }]), "1/2");
+  assert.equal(week([]), null);
+});
+
+test("the operational steps use the approved settings, including recovery and review dates", () => {
+  const [steps, example] = read(files[0]).split("## Triage once")[1].split("## Fictional rehearsal");
+  assert.doesNotMatch(steps.replace(/^\d+\. /gm, ""), /\d/);
+  assert.match(steps, /at or above the approved red cutoff.*below it/);
+  assert.match(steps, /at least the approved drop/);
+  assert.match(steps, /recovery.*approved red cutoff/i);
+  assert.match(steps, /approved duration/);
+  assert.match(steps, /approved review date/);
+  assert.match(example, /64 → 59.*50.*monitor.*60.*open.*60/);
+  assert.doesNotMatch(read(files[1]).split("## Fictional plan")[0], /day 30/);
+});
+
 const locales = {
   en: [/English/, /fictional/i, "Monitor", "Plan", "Escalate", "Verify"],
   es: [/inglés/, /fictici/, "Observar", "Plan", "Escalar", "Verificar"],
@@ -101,14 +148,16 @@ for (const [locale, [language, fiction, monitor, plan, escalate, verify]] of Obj
       "64/50/100/0", "65/50/100/0", "50/49/100/0", "64/49/100/0", "64/49/101/0",
       "—/49/100/0", "64/49/—/0", "64/49/100/29", "64/49/100/30",
     ]);
-    function decide([, before, now, arr, day], { cutoff = 100, switched = false, latest = Number(now) } = {}) {
+    function decide([, before, now, arr, day], {
+      red = 50, drop = 15, cutoff = 100, duration = 30, switched = false, latest = Number(now),
+    } = {}) {
       if (before === "—") return verify;
-      const crossing = Number(before) >= 50 && Number(now) < 50;
-      if (!crossing && Number(before) - Number(now) < 15) return monitor;
-      const target = Number(now) < 50 ? 50 : Number(before);
-      if (switched || (latest < 50 && Number(arr) > cutoff)) return escalate;
-      if (Number(day) >= 30 && latest < target) return escalate;
-      return latest < 50 && arr === "—" ? verify : plan;
+      const crossing = Number(before) >= red && Number(now) < red;
+      if (!crossing && Number(before) - Number(now) < drop) return monitor;
+      const target = Number(now) < red ? red : Number(before);
+      if (switched || (latest < red && Number(arr) > cutoff)) return escalate;
+      if (Number(day) >= duration && latest < target) return escalate;
+      return latest < red && arr === "—" ? verify : plan;
     }
     for (const row of rows) {
       assert.equal(row[5], decide(row), row[0]);
@@ -120,7 +169,18 @@ for (const [locale, [language, fiction, monitor, plan, escalate, verify]] of Obj
     const variation = content.slice(rows.at(-1).index + rows.at(-1)[0].length);
     assert.match(variation, /101[.,\u00a0]000.*5.*30.*50/);
     const answers = [...variation.matchAll(/\*\*([^*]+)\*\*/g)].map(m => m[1]);
-    assert.deepEqual(answers, [decide(rows[4], { cutoff: 101 }), decide(rows[6], { switched: true })]);
+    assert.match(variation, /64 → 59.*50.*60.*60/);
+    const changed = [null, 64, 59, 100, 0];
+    assert.deepEqual(answers, [
+      decide(rows[4], { cutoff: 101 }), decide(rows[6], { switched: true }),
+      decide(changed), decide(changed, { red: 60 }),
+    ]);
+    assert.equal(decide(changed, { drop: 5 }), plan);
+    assert.equal(decide([null, 64, 60, 100, 0], { red: 60 }), monitor);
     assert.equal(decide(rows[8], { latest: 50 }), plan);
+    assert.equal(decide(rows[8], { red: 60, latest: 59 }), escalate);
+    assert.equal(decide(rows[8], { red: 60, latest: 60 }), plan);
+    assert.equal(decide(rows[7], { duration: 29 }), escalate);
+    assert.match(content, /2026-03-02.*2026-03-08.*F-17.*2026-03-04.*1\/1.*2026-03-05.*0\/1/);
   });
 }
