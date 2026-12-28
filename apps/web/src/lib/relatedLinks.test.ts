@@ -24,6 +24,17 @@ const verticals: { slug: string; starter_tools: string[] }[] = JSON.parse(readFi
 const slugs = (entries: readonly Entry[]) => entries.map(entry => entry.data.slug);
 const reversed = Object.fromEntries(kinds.map(kind => [kind, [...catalog[kind]].reverse()])) as typeof catalog;
 
+test("every workflow tool resolves in the workflow's locale", () => {
+  const tools = new Set(catalog.tools.map(({ data }) => `${data.locale}/${data.slug}`));
+  const missing: string[] = [];
+  for (const { data } of catalog.workflows) {
+    for (const slug of data.tools_used ?? []) {
+      if (!tools.has(`${data.locale}/${slug}`)) missing.push(`${data.locale}/${data.slug} -> ${slug}`);
+    }
+  }
+  assert.deepEqual(missing, []);
+});
+
 test("starter stacks skip sunset, untranslated and duplicate entries before the homepage limit", () => {
   const tool = (slug: string, vendor_status?: string, locale = "en") => ({ data: { slug, locale, vendor_status } });
   const entries = [tool("archived", "sunset"), tool("acquired", "acquired"), tool("live"), tool("local", "active", "de")];
