@@ -56,6 +56,14 @@ export interface AdvertisePage {
 
   timing: string;
   draftFields: [string, string, string, string, string];
+  picker: {
+    legend: string;
+    page: string;
+    blank: string;
+    nextMonth: string;
+    preview: string;
+    note: string;
+  };
   ctaHeading: string;
   ctaBody: string;
   copyEmail: string;
@@ -73,7 +81,7 @@ export interface AdvertisePage {
   };
 }
 
-const LAST_UPDATED = "2026-12-27";
+const LAST_UPDATED = "2026-12-28";
 
 const en: AdvertisePage = {
   title: "Advertise — ooligo",
@@ -177,6 +185,14 @@ const en: AdvertisePage = {
   timing:
     "Both dates count in UTC. Ads change when we publish the site, so we can’t guarantee an exact switch time.",
   draftFields: ["Format", "Pages", "Languages", "First day (UTC)", "Last day (UTC)"],
+  picker: {
+    legend: "Page, language and dates (optional)",
+    page: "Page",
+    blank: "Leave blank",
+    nextMonth: "Next month (UTC)",
+    preview: "View page in a new tab",
+    note: "These choices only change the draft. They don’t send an email or reserve space.",
+  },
   ctaHeading: "Enquire",
   copyEmail: "Copy email address",
   copySuccess: "Address copied.",
@@ -299,6 +315,14 @@ const es: AdvertisePage = {
   timing:
     "Ambas fechas se incluyen y se rigen por la hora UTC. Los anuncios cambian al publicar el sitio, sin garantía de una hora exacta.",
   draftFields: ["Formato", "Páginas", "Idiomas", "Primer día (UTC)", "Último día (UTC)"],
+  picker: {
+    legend: "Página, idioma y fechas (opcional)",
+    page: "Página",
+    blank: "Dejar en blanco",
+    nextMonth: "Próximo mes (UTC)",
+    preview: "Ver la página en otra pestaña",
+    note: "Estas opciones solo modifican el borrador. No se envía ningún correo ni se reserva espacio.",
+  },
   ctaHeading: "Consultar",
   copyEmail: "Copiar correo",
   copySuccess: "Dirección copiada.",
@@ -421,6 +445,14 @@ const ptBR: AdvertisePage = {
   timing:
     "As datas de início e fim estão incluídas e seguem o horário UTC. Os anúncios mudam quando publicamos o site. Não garantimos um horário exato.",
   draftFields: ["Formato", "Páginas", "Idiomas", "Primeiro dia (UTC)", "Último dia (UTC)"],
+  picker: {
+    legend: "Página, idioma e datas (opcional)",
+    page: "Página",
+    blank: "Deixar em branco",
+    nextMonth: "Próximo mês (UTC)",
+    preview: "Ver a página em uma nova aba",
+    note: "As escolhas só alteram o rascunho. Nenhum e-mail é enviado e nenhum espaço é reservado.",
+  },
   ctaHeading: "Falar com a gente",
   copyEmail: "Copiar e-mail",
   copySuccess: "Endereço copiado.",
@@ -543,6 +575,14 @@ const ja: AdvertisePage = {
   timing:
     "掲載期間には開始日と終了日の両方を含みます（UTC基準）。サイトの更新時に広告を切り替えるため、正確な時刻は指定できません。",
   draftFields: ["広告枠", "ページ", "言語", "開始日（UTC）", "終了日（UTC）"],
+  picker: {
+    legend: "ページ・言語・掲載期間（任意）",
+    page: "ページ",
+    blank: "空欄のままにする",
+    nextMonth: "翌月（UTC）",
+    preview: "新しいタブでページを表示",
+    note: "選択内容は下書きにのみ反映されます。メールの送信や広告枠の予約は行われません。",
+  },
   ctaHeading: "お問い合わせ",
   copyEmail: "メールアドレスをコピー",
   copySuccess: "コピーしました。",
@@ -665,6 +705,14 @@ const fr: AdvertisePage = {
   timing:
     "Les dates de début et de fin sont incluses et suivent l’heure UTC. Les annonces changent à la publication du site. Nous ne garantissons pas d’heure précise.",
   draftFields: ["Format", "Pages", "Langues", "Premier jour (UTC)", "Dernier jour (UTC)"],
+  picker: {
+    legend: "Page, langue et dates (facultatif)",
+    page: "Page",
+    blank: "Laisser vide",
+    nextMonth: "Mois prochain (UTC)",
+    preview: "Voir la page dans un nouvel onglet",
+    note: "Ces choix modifient uniquement le brouillon. Aucun e-mail n’est envoyé et aucun emplacement n’est réservé.",
+  },
   ctaHeading: "Nous contacter",
   copyEmail: "Copier l’adresse e-mail",
   copySuccess: "Adresse copiée.",
@@ -787,6 +835,14 @@ const de: AdvertisePage = {
   timing:
     "Der erste und der letzte Tag zählen jeweils mit. Maßgeblich ist UTC. Die Anzeigen wechseln bei der Veröffentlichung der Website. Eine genaue Uhrzeit können wir nicht garantieren.",
   draftFields: ["Format", "Seiten", "Sprachen", "Erster Tag (UTC)", "Letzter Tag (UTC)"],
+  picker: {
+    legend: "Seite, Sprache und Zeitraum (optional)",
+    page: "Seite",
+    blank: "Leer lassen",
+    nextMonth: "Nächster Monat (UTC)",
+    preview: "Seite in einem neuen Tab öffnen",
+    note: "Die Auswahl ändert nur den Entwurf. Es wird keine E-Mail versendet und kein Platz reserviert.",
+  },
   ctaHeading: "Anfragen",
   copyEmail: "E-Mail-Adresse kopieren",
   copySuccess: "Adresse kopiert.",

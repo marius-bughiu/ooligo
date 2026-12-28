@@ -9,7 +9,10 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { createServer } from "vite";
 import { advertiseByLocale, advertisePage } from "./advertiseStrings";
 import { locales } from "./config";
-import { toolExample, ADS_CONTACT_EMAIL, adEnquiryDraft, adEnquiryFromHash, adEnquiryMailto, enquiryCopy, copyAdAddress } from "./ads";
+import {
+  toolExample, ADS_CONTACT_EMAIL, adEnquiryDraft, adEnquiryFromHash, adEnquiryMailto,
+  adEnquirySelection, nextUtcMonth, enquiryCopy, copyAdAddress,
+} from "./ads";
 import { analyticsConfig, copySampleCommand, engagementPayload, initializeAnalytics, installEngagementControls, sendEngagement } from "./engagement";
 
 const enDraft = enquiryCopy(advertiseByLocale.en);
@@ -56,6 +59,53 @@ test("the rate sheet accepts only its own published slots and targets", () => {
     assert.equal(adEnquiryFromHash(hash, targets), undefined);
   }
   assert.equal(new URL(adEnquiryMailto(undefined, enDraft)).searchParams.get("subject"), "Ad placement enquiry");
+});
+
+test("the optional month includes both UTC boundaries or leaves both blank", () => {
+  for (const [at, first, last] of [
+    ["2026-12-31T23:59:59.999Z", "2027-01-01", "2027-01-31"],
+    ["2027-01-31T23:59:59Z", "2027-02-01", "2027-02-28"],
+    ["2027-12-31T18:00:00-08:00", "2028-02-01", "2028-02-29"],
+    ["2028-02-29T00:00:00Z", "2028-03-01", "2028-03-31"],
+    ["2028-04-01T00:00:00+02:00", "2028-04-01", "2028-04-30"],
+    ["2100-01-31T00:00:00Z", "2100-02-01", "2100-02-28"],
+  ]) {
+    assert.deepEqual(nextUtcMonth(new Date(at)), { first, last });
+  }
+  for (const at of [new Date(NaN), new Date("9999-12-01"), new Date(8.64e15)]) {
+    assert.equal(nextUtcMonth(at), undefined);
+  }
+});
+
+test("only a matching published page can add the current language and month to both paths", () => {
+  const targets = { "tool-sidebar": ["sample-tool"], "vertical-banner": ["sample-hub"] };
+  const month = nextUtcMonth(new Date("2028-01-31T12:00Z"));
+  for (const { code } of locales) {
+    const page = advertisePage(code);
+    const copy = enquiryCopy(page);
+    const scope = { language: code, month };
+    for (const label of Object.values(page.picker)) assert.ok(label.trim(), code);
+    for (const [slot, slug] of [
+      ["tool-sidebar", "sample-hub"], ["vertical-banner", "sample-tool"], ["tool-sidebar", "missing"],
+      ["vertical-banner", ""], ["tool-sidebar/sample-tool", "sample-tool"], ["toString", "sample-hub"],
+    ]) {
+      assert.equal(adEnquirySelection(slot, slug, targets, scope), undefined);
+    }
+    for (const placement of ["tool-sidebar", "vertical-banner"] as const) {
+      const target = targets[placement][0];
+      assert.equal(adEnquirySelection(placement, target, { ...targets, [placement]: [] }, scope), undefined);
+      assert.equal(adEnquiryDraft(adEnquirySelection(placement, undefined, targets, scope), copy).mailto,
+        adEnquiryMailto({ placement }, copy));
+      const choice = adEnquirySelection(placement, target, targets, scope);
+      const draft = adEnquiryDraft(choice, copy);
+      const mail = new URL(draft.mailto);
+      const values = [copy[placement], target, code, "2028-02-01", "2028-02-29"];
+      assert.deepEqual(draft.body.split("\r\n"), page.draftFields.map((label, i) => `${label} ${values[i]}`));
+      assert.equal(mail.searchParams.get("body"), draft.body);
+      assert.equal(mail.searchParams.get("subject"), draft.subject);
+      assert.equal(draft.subject, adEnquiryDraft({ placement, target }, copy).subject);
+    }
+  }
 });
 
 test("sponsor drafts ask for pages, languages and both UTC dates without implying a booking", () => {

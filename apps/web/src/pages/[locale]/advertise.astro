@@ -27,7 +27,7 @@ import {
   type AdPlacementId,
 } from "~/lib/ads";
 import { allEntries } from "~/lib/collections";
-import { locales, verticals, SITE_NAME, type LocaleCode } from "~/lib/config";
+import { getLocale, locales, localizedName, verticals, SITE_NAME, type LocaleCode } from "~/lib/config";
 import { chromeStrings } from "~/lib/strings";
 import { advertisePage } from "~/lib/advertiseStrings";
 import { lastUpdatedLabel } from "~/lib/legalStrings";
@@ -55,8 +55,13 @@ const rows = placementIds.map((id) => {
 });
 
 const tools = (await allEntries("tools")).filter((entry) => entry.data.locale === locale);
-const toolSlugs = tools.map((entry) => entry.data.slug);
-const example = toolExample(toolSlugs);
+// Same routes as tools/[slug] and r/[vertical]. Send only this locale's
+// slugs and display names, once for both the picker and fragment validation.
+const pages = {
+  "tool-sidebar": tools.map(({ data }) => [data.slug, data.name]),
+  "vertical-banner": verticals.map((v) => [v.slug, localizedName(v, locale)]),
+};
+const example = toolExample(pages["tool-sidebar"].map(([slug]) => slug));
 const draft = enquiryCopy(page);
 const message = adEnquiryDraft(undefined, draft);
 const { mailto } = message;
@@ -108,15 +113,44 @@ const jsonLd = {
         </header>
 
         <p class="adv-lead">{page.lead}</p>
-        <div
-          id="ad-enquiry"
-          data-draft={JSON.stringify(draft)}
-          data-tools={toolSlugs.join(" ")}
-          data-verticals={verticals.map((v) => v.slug).join(" ")}
-        >
+        <div id="ad-enquiry" data-draft={JSON.stringify(draft)}>
           <strong>{page.ctaHeading}</strong>
-          <span id="ad-selection"></span>
+          <span id="ad-selection" role="status"></span>
           <p class="adv-timing">{page.timing}</p>
+          <fieldset id="ad-picker" hidden>
+            <legend>{page.picker.legend}</legend>
+            <script is:inline type="application/json" id="ad-pages"
+              set:html={JSON.stringify(pages).replaceAll("<", "\\u003c")} />
+            <div class="adv-selects">
+              <label>
+                {page.draftFields[0]}
+                <select id="ad-format">
+                  <option value="">{page.picker.blank}</option>
+                  {rows.map(({ id, name }) => (
+                    <option value={id} disabled={!pages[id].length}>{name}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                {page.picker.page}
+                <select id="ad-page" disabled>
+                  <option value="">{page.picker.blank}</option>
+                </select>
+              </label>
+            </div>
+            <div id="ad-scope" hidden>
+              <label>
+                <input type="checkbox" id="ad-language" />
+                <span>{getLocale(locale)!.native_name} ({locale})</span>
+              </label>
+              <label>
+                <input type="checkbox" id="ad-month" />
+                <span>{page.picker.nextMonth} <span id="ad-dates"></span></span>
+              </label>
+              <a id="ad-preview" target="_blank" rel="noopener noreferrer">{page.picker.preview}</a>
+            </div>
+            <p>{page.picker.note}</p>
+          </fieldset>
           <div class="adv-actions">
             <a class="adv-cta-link" href={mailto} data-ooligo-event="ad_enquiry" data-placement="general">
               {ADS_CONTACT_EMAIL}
@@ -166,7 +200,7 @@ const jsonLd = {
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr id={row.id} data-name={row.name}>
+                <tr id={row.id}>
                   <th scope="row" class="adv-cell-name">{row.name}</th>
                   <td class="adv-cell-mono" data-label={page.colFormat}>{row.format}</td>
                   <td data-label={page.colWhere}>
@@ -250,7 +284,12 @@ const jsonLd = {
 </BaseLayout>
 
 <script>
-  import { adEnquiryDraft, adEnquiryFromHash, adEnquiryMailto, copyAdAddress, toolExample } from "~/lib/adEnquiry";
+  import {
+    adEnquiryDraft, adEnquiryFromHash, adEnquiryMailto, adEnquirySelection,
+    copyAdAddress, nextUtcMonth, toolExample,
+  } from "~/lib/adEnquiry";
+  import type { AdPlacementId } from "~/lib/ads";
+  import type { LocaleCode } from "~/lib/config";
 
   const enquiry = document.querySelector<HTMLElement>("#ad-enquiry")!;
   const draft: Parameters<typeof adEnquiryMailto>[1] = JSON.parse(enquiry.dataset.draft!);
@@ -269,25 +308,61 @@ const jsonLd = {
   });
   const links = document.querySelectorAll<HTMLAnchorElement>(".adv-cta-link");
   const previews = document.querySelectorAll<HTMLAnchorElement>('.adv-preview [data-ooligo-event="ad_enquiry"]');
+  const locale = document.documentElement.lang as LocaleCode;
+  const toolUrl = (slug: string) => `/${locale}/tools/${slug}/#tool-ad-placement`;
+  const picker = enquiry.querySelector<HTMLFieldSetElement>("#ad-picker")!;
+  const [format, target] = picker.querySelectorAll("select");
+  const scope = picker.querySelector<HTMLElement>("#ad-scope")!;
+  const language = picker.querySelector<HTMLInputElement>("#ad-language")!;
+  const month = picker.querySelector<HTMLInputElement>("#ad-month")!;
+  const dates = picker.querySelector<HTMLElement>("#ad-dates")!;
+  const preview = picker.querySelector<HTMLAnchorElement>("#ad-preview")!;
+  const pages: Record<AdPlacementId, [string, string][]> =
+    JSON.parse(document.getElementById("ad-pages")!.textContent!);
   const targets = {
-    "tool-sidebar": enquiry.dataset.tools!.split(" "),
-    "vertical-banner": enquiry.dataset.verticals!.split(" "),
+    "tool-sidebar": pages["tool-sidebar"].map(([slug]) => slug),
+    "vertical-banner": pages["vertical-banner"].map(([slug]) => slug),
   };
   let message: ReturnType<typeof adEnquiryDraft>;
-  function updateEnquiry() {
-    const choice = adEnquiryFromHash(window.location.hash, targets);
+  let shownMonth: string | undefined;
+  let monthTimer: number | undefined;
+  const refreshMonth = () => updateEnquiry(true);
+  function updateEnquiry(clockOnly = false) {
+    const now = Date.now();
+    const range = nextUtcMonth(new Date(now));
+    // Wake at the UTC boundary. Also notice clock adjustments while the page
+    // stays focused, without running a timer for an unselected draft.
+    window.clearTimeout(monthTimer);
+    if (target.value) {
+      const remaining = range ? Date.parse(range.first) - now : Infinity;
+      monthTimer = window.setTimeout(refreshMonth, Math.min(remaining, 60_000));
+    }
+    if (clockOnly && shownMonth === range?.first) return;
+    if (!range) month.checked = false;
+    shownMonth = range?.first;
+    dates.textContent = range ? `${range.first} – ${range.last}` : "";
+    month.disabled = !range;
+    const choice = adEnquirySelection(format.value, target.value || undefined, targets, {
+      language: language.checked ? locale : undefined,
+      month: month.checked ? range : undefined,
+    });
+    scope.hidden = !choice?.target;
+    if (choice?.target) {
+      preview.href = choice.placement === "tool-sidebar"
+        ? toolUrl(choice.target)
+        : `/${locale}/r/${choice.target}/`;
+    } else {
+      language.checked = month.checked = false;
+      preview.removeAttribute("href");
+    }
     message = adEnquiryDraft(choice, draft);
     const placement = choice?.placement ?? "general";
     const slug = toolExample(targets["tool-sidebar"], choice);
     if (exampleLink && slug) {
-      // Keep the locale from the server-rendered URL, including pt-BR.
-      const url = new URL(exampleLink.href);
-      url.pathname = url.pathname.replace(/[^/]+\/$/, slug + "/");
-      exampleLink.href = url.href;
+      exampleLink.href = toolUrl(slug);
       exampleLink.querySelector("span")!.textContent = slug;
     }
-    const row = choice && document.getElementById(choice.placement);
-    selection.textContent = row ? [row.dataset.name, choice?.target].filter(Boolean).join(" · ") : "";
+    selection.textContent = choice ? [draft[choice.placement], choice.target].filter(Boolean).join(" · ") : "";
     links.forEach((link) => {
       link.href = message.mailto;
       link.dataset.placement = placement;
@@ -295,22 +370,64 @@ const jsonLd = {
     previews.forEach((link) => {
       const slot = link.dataset.placement;
       if (slot === "tool-sidebar" || slot === "vertical-banner") {
-        link.href = adEnquiryMailto(slot === placement ? choice : { placement: slot }, draft);
+        link.href = slot === placement ? message.mailto : adEnquiryMailto({ placement: slot }, draft);
       }
     });
     copy.dataset.placement = placement;
     for (const { part, text, status } of fields) {
+      // Updating a textarea resets the manual selection after clipboard denial.
+      const preserve = clockOnly && document.activeElement === text;
+      const { selectionStart, selectionEnd } = text;
       text.value = message[part];
+      if (preserve) text.setSelectionRange(selectionStart, selectionEnd);
       status.textContent = "";
     }
   }
-  updateEnquiry();
+  function setFormat(choice: ReturnType<typeof adEnquiryFromHash>) {
+    format.value = choice?.placement ?? "";
+    target.options.length = 1;
+    if (choice) {
+      const collator = new Intl.Collator(locale);
+      const options = pages[choice.placement].sort((a, b) => collator.compare(a[1], b[1]));
+      for (const [slug, name] of options) target.add(new Option(`${name} (${slug})`, slug));
+    }
+    target.disabled = target.options.length === 1;
+    target.value = choice?.target ?? "";
+    language.checked = month.checked = false;
+    updateEnquiry();
+  }
+  // The skip link and Back to the same fragment are navigation within
+  // this draft. A different placement, invalid target or clear starts over.
+  let draftHash = window.location.hash;
+  setFormat(adEnquiryFromHash(draftHash, targets));
+  window.addEventListener("hashchange", () => {
+    const hash = window.location.hash;
+    if (hash === "#main" || hash === draftHash) return;
+    draftHash = hash;
+    setFormat(adEnquiryFromHash(hash, targets));
+  });
+  picker.hidden = false;
+  picker.addEventListener("change", (event) => {
+    if (event.target === format) setFormat(adEnquirySelection(format.value, undefined, targets));
+    else updateEnquiry();
+  });
+  window.addEventListener("focus", refreshMonth);
+  window.addEventListener("pageshow", refreshMonth);
+  // Clock changes or a suspended tab can put activation ahead of the timer.
+  webmail.addEventListener("toggle", refreshMonth);
+  webmail.addEventListener("copy", refreshMonth);
+  for (const link of [...links, ...previews]) {
+    link.addEventListener("click", refreshMonth);
+    link.addEventListener("auxclick", refreshMonth);
+    link.addEventListener("contextmenu", refreshMonth);
+  }
   copy.addEventListener("click", () => copyAdAddress(copy, window));
   copy.hidden = false;
   // Draft copies stay local. Use the generated strings, never field values.
   for (const { part, text, button, status } of fields) {
     button.addEventListener("click", async () => {
       if (button.ariaDisabled === "true") return;
+      refreshMonth();
       button.ariaDisabled = "true";
       for (const field of fields) field.status.textContent = "";
       // The selection can change while a permission prompt is open.
@@ -329,7 +446,6 @@ const jsonLd = {
     });
     button.hidden = false;
   }
-  window.addEventListener("hashchange", updateEnquiry);
 </script>
 
 <style>
@@ -382,6 +498,59 @@ const jsonLd = {
     font-size: var(--text-sm);
     line-height: 1.5;
     color: var(--color-text-secondary);
+  }
+  #ad-picker {
+    min-width: 0;
+    max-width: var(--container-prose);
+    margin-block: 1rem;
+    font-size: var(--text-sm);
+  }
+  #ad-picker legend {
+    font-weight: 600;
+  }
+  #ad-picker p, .adv-selects label {
+    margin-top: 0.5rem;
+    color: var(--color-text-secondary);
+  }
+  .adv-selects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    column-gap: 1rem;
+  }
+  .adv-selects select {
+    display: block;
+    width: 100%;
+    min-height: 2.75rem;
+    margin-top: 0.25rem;
+    padding-inline: 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xs);
+    background: var(--color-bg-surface-1);
+    color: var(--color-text-primary);
+    font-size: 1rem;
+  }
+  .adv-selects select:disabled {
+    opacity: 0.6;
+  }
+  #ad-picker :is(select, input, a) {
+    scroll-margin-top: 5rem;
+    accent-color: var(--color-accent);
+  }
+  #ad-scope label, #ad-preview {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    margin-inline-end: 1rem;
+    cursor: pointer;
+  }
+  #ad-dates {
+    display: inline-block;
+  }
+  #ad-preview {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
   .adv-actions {
     display: flex;
