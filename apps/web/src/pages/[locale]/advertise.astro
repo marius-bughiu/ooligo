@@ -325,10 +325,20 @@ const jsonLd = {
   };
   let message: ReturnType<typeof adEnquiryDraft>;
   let shownMonth: string | undefined;
-  function updateEnquiry() {
-    const range = nextUtcMonth(new Date());
-    // Returning to an old tab must never silently move a checked month forward.
-    if (shownMonth !== range?.first) month.checked = false;
+  let monthTimer: number | undefined;
+  const refreshMonth = () => updateEnquiry(true);
+  function updateEnquiry(clockOnly = false) {
+    const now = Date.now();
+    const range = nextUtcMonth(new Date(now));
+    // Wake at the UTC boundary. Also notice clock adjustments while the page
+    // stays focused, without running a timer for an unselected draft.
+    window.clearTimeout(monthTimer);
+    if (target.value) {
+      const remaining = range ? Date.parse(range.first) - now : Infinity;
+      monthTimer = window.setTimeout(refreshMonth, Math.min(remaining, 60_000));
+    }
+    if (clockOnly && shownMonth === range?.first) return;
+    if (!range) month.checked = false;
     shownMonth = range?.first;
     dates.textContent = range ? `${range.first} – ${range.last}` : "";
     month.disabled = !range;
@@ -365,7 +375,11 @@ const jsonLd = {
     });
     copy.dataset.placement = placement;
     for (const { part, text, status } of fields) {
+      // Updating a textarea resets the manual selection after clipboard denial.
+      const preserve = clockOnly && document.activeElement === text;
+      const { selectionStart, selectionEnd } = text;
       text.value = message[part];
+      if (preserve) text.setSelectionRange(selectionStart, selectionEnd);
       status.textContent = "";
     }
   }
@@ -382,23 +396,38 @@ const jsonLd = {
     language.checked = month.checked = false;
     updateEnquiry();
   }
-  const readHash = () => setFormat(adEnquiryFromHash(window.location.hash, targets));
-  readHash();
+  // The skip link and Back to the same fragment are navigation within
+  // this draft. A different placement, invalid target or clear starts over.
+  let draftHash = window.location.hash;
+  setFormat(adEnquiryFromHash(draftHash, targets));
+  window.addEventListener("hashchange", () => {
+    const hash = window.location.hash;
+    if (hash === "#main" || hash === draftHash) return;
+    draftHash = hash;
+    setFormat(adEnquiryFromHash(hash, targets));
+  });
   picker.hidden = false;
   picker.addEventListener("change", (event) => {
     if (event.target === format) setFormat(adEnquirySelection(format.value, undefined, targets));
     else updateEnquiry();
   });
-  window.addEventListener("hashchange", readHash);
-  window.addEventListener("focus", () => {
-    if (shownMonth !== nextUtcMonth(new Date())?.first) updateEnquiry();
-  });
+  window.addEventListener("focus", refreshMonth);
+  window.addEventListener("pageshow", refreshMonth);
+  // Clock changes or a suspended tab can put activation ahead of the timer.
+  webmail.addEventListener("toggle", refreshMonth);
+  webmail.addEventListener("copy", refreshMonth);
+  for (const link of [...links, ...previews]) {
+    link.addEventListener("click", refreshMonth);
+    link.addEventListener("auxclick", refreshMonth);
+    link.addEventListener("contextmenu", refreshMonth);
+  }
   copy.addEventListener("click", () => copyAdAddress(copy, window));
   copy.hidden = false;
   // Draft copies stay local. Use the generated strings, never field values.
   for (const { part, text, button, status } of fields) {
     button.addEventListener("click", async () => {
       if (button.ariaDisabled === "true") return;
+      refreshMonth();
       button.ariaDisabled = "true";
       for (const field of fields) field.status.textContent = "";
       // The selection can change while a permission prompt is open.

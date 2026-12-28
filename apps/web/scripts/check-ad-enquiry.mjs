@@ -41,6 +41,12 @@ async function rateSheet(javaScriptEnabled) {
     document.addEventListener("click", event => {
       if (event.target.closest('a[href^="mailto:"]')) event.preventDefault();
     }, true);
+    // Inspect the destination after the link's activation handlers have run.
+    document.addEventListener("click", event => {
+      const link = event.target.closest('a[href^="mailto:"]');
+      if (link) window.enquiryTest.mail = link.href;
+    });
+    window.addEventListener("hashchange", () => { window.enquiryTest.hash = location.hash; });
   });
   return page;
 }
@@ -59,6 +65,21 @@ async function check(page, locale, javaScriptEnabled) {
   const language = card.locator("#ad-language");
   const month = card.locator("#ad-month");
   const preview = card.locator("#ad-preview");
+  // Wait for hashchange, since the address bar can update before the draft.
+  async function skip() {
+    await page.locator('a.skip-link[href="#main"]').press("Enter");
+    await page.waitForFunction(() => window.enquiryTest.hash === "#main", null, { polling: 20 });
+  }
+  async function skipAndBack(clear = false) {
+    const hash = new URL(page.url()).hash;
+    await skip();
+    await verify("tool-sidebar", "clay", true, true);
+    if (clear) await format.selectOption("");
+    await page.goBack();
+    await page.waitForFunction(value => window.enquiryTest.hash === value, hash, { polling: 20 });
+    if (clear) await verify("general");
+    else await verify("tool-sidebar", "clay", true, true);
+  }
   assert.ok(await toggle.isVisible(), "missing webmail disclosure");
   assert.equal(await format.isVisible(), javaScriptEnabled, "optional draft controls");
   await toggle.press("Enter");
@@ -141,6 +162,7 @@ async function check(page, locale, javaScriptEnabled) {
     await page.keyboard.press("Space");
     draft = await verify("tool-sidebar", "clay", true, true);
     assert.equal(page.url(), url);
+    await skipAndBack();
     await toggle.focus();
   }
   // Tab through the controls. Without clipboard access the actual text must
@@ -192,6 +214,7 @@ async function check(page, locale, javaScriptEnabled) {
   await verify("tool-sidebar", "clay");
   await language.press("Space");
   await month.press("Space");
+  await skipAndBack();
   await page.goto(url + "#vertical-banner/revops");
   const updated = await verify("vertical-banner", "revops");
   assert.deepEqual(await card.locator('details [role="status"]').allTextContents(), ["", ""]);
@@ -221,6 +244,74 @@ async function check(page, locale, javaScriptEnabled) {
   await page.goto(url + "?ignored=hidden#tool-sidebar/clay");
   await toggle.press("Enter");
   await verify("tool-sidebar", "clay");
+  await language.press("Space");
+  await month.press("Space");
+  await skipAndBack(true);
+  await skip();
+  await page.goto(url + "?ignored=hidden#vertical-banner/revops");
+  await verify("vertical-banner", "revops");
+  await skip();
+  await verify("vertical-banner", "revops");
+  await page.goto(url + "?ignored=hidden#tool-sidebar/revops");
+  await verify("general");
+  await page.goto(url + "?ignored=hidden#tool-sidebar/clay");
+  await verify("tool-sidebar", "clay");
+  await page.evaluate(() => { location.hash = ""; });
+  await verify("general");
+}
+
+async function checkClock(page) {
+  await page.clock.setFixedTime(new Date("2028-01-31T23:59:59.900Z"));
+  await page.goto(origin + "/en/advertise/#tool-sidebar/clay");
+  await page.locator("#ad-month").press("Space");
+  await page.locator(".adv-webmail summary").press("Enter");
+  await page.evaluate(() => {
+    window.enquiryTest.allowCopy = true;
+    window.enquiryTest.focusChanges = 0;
+    for (const name of ["focus", "blur"]) window.addEventListener(name, () => window.enquiryTest.focusChanges++);
+  });
+  const dates = page.locator("#ad-dates");
+  const field = page.locator("#ad-body-text");
+  const mail = page.locator('.adv-cta-link, .adv-preview a[data-placement="tool-sidebar"]');
+  async function verifyDates(first, last) {
+    assert.equal(await dates.innerText(), first + " – " + last);
+    const body = await field.inputValue();
+    assert.ok(body.endsWith("First day (UTC) " + first + "\nLast day (UTC) " + last));
+    const links = await mail.evaluateAll(nodes => nodes.map(node => node.href));
+    assert.equal(links.length, 3);
+    assert.ok(links.every(link => link === links[0]));
+    assert.equal(new URL(links[0]).searchParams.get("body"), body.replaceAll("\n", "\r\n"));
+    return links[0];
+  }
+  const february = () => verifyDates("2028-02-01", "2028-02-29");
+  const march = () => verifyDates("2028-03-01", "2028-03-31");
+  await february();
+  // Change Date.now alone, without a new focus, hash or picker event.
+  const jump = at => page.evaluate(value => { Date.now = () => Date.parse(value); }, at);
+  await jump("2028-02-01T00:00:00Z");
+  await page.waitForFunction(() => document.getElementById("ad-dates").textContent.startsWith("2028-03-"),
+    null, { polling: 50 });
+  await march();
+  // Jump again and activate before the next timer tick.
+  await jump("2028-01-31T12:00:00Z");
+  await page.locator("#ad-body button").press("Enter");
+  const link = new URL(await february());
+  assert.equal(await page.evaluate(() => window.enquiryTest.writes.at(-1)), link.searchParams.get("body"));
+  for (const [index, anchor] of (await mail.all()).entries()) {
+    await jump(index === 1 ? "2028-01-31T12:00:00Z" : "2028-02-01T00:00:00Z");
+    await anchor.press("Enter");
+    const expected = index === 1 ? await february() : await march();
+    assert.equal(await page.evaluate(() => window.enquiryTest.mail), expected);
+  }
+  await page.evaluate(() => { window.enquiryTest.allowCopy = false; });
+  await page.locator("#ad-body button").press("Enter");
+  await jump("2028-01-31T12:00:00Z");
+  // A synthetic copy event exercises the manual path without using the OS clipboard.
+  await field.dispatchEvent("copy");
+  await february();
+  assert.ok(await field.evaluate(node => document.activeElement === node &&
+    node.selectionStart === 0 && node.selectionEnd === node.value.length));
+  assert.ok(await page.evaluate(() => document.hasFocus() && window.enquiryTest.focusChanges === 0));
 }
 
 try {
@@ -233,6 +324,7 @@ try {
         console.log(locale, width, javaScriptEnabled ? "JS" : "no JS", "passed");
       }
     }
+    if (javaScriptEnabled) await checkClock(page);
     await page.close();
   }
 } finally {
