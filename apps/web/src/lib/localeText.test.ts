@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { pricingLinkLabel, toolControls } from "./toolControls";
+import { pricingLinkLabel, toolControls, toolDetailsLabel } from "./toolControls";
 import { localeText, type LocaleCode } from "./config";
 
 test("partial literal tables preserve translated labels and fall back to English", () => {
@@ -42,10 +42,27 @@ test("quote requests opt in to a local action without relabeling published price
   }
 });
 
+test("the tool shortcut describes available details without promising public prices or access", () => {
+  const tool = { pricing_model: "freemium", pricing_url: "https://example.invalid/plans" } as const;
+  for (const labels of Object.values(toolControls)) {
+    assert.equal(toolDetailsLabel(labels, tool), labels.siteAndPricing);
+    assert.equal(toolDetailsLabel(labels, { ...tool, pricing_action: "view" }), labels.siteAndPricing);
+    assert.equal(toolDetailsLabel(labels, { ...tool, pricing_action: "quote" }), labels.siteAndDetails);
+    assert.equal(toolDetailsLabel(labels, { ...tool, pricing_model: "custom" }), labels.siteAndDetails);
+    assert.equal(toolDetailsLabel(labels, { pricing_model: "flat" }), labels.siteAndDetails);
+    const metered = { ...tool, pricing_model: "usage-based" } as const;
+    assert.equal(toolDetailsLabel(labels, metered), labels.siteAndDetails);
+    assert.equal(toolDetailsLabel(labels, { ...metered, pricing_starts_at: 20 }), labels.siteAndPricing);
+    assert.equal(toolDetailsLabel(labels, { ...tool, vendor_status: "sunset" }), undefined);
+    assert.equal(toolDetailsLabel(labels, { ...tool, vendor_status: "pre-launch" }), undefined);
+    assert.notEqual(labels.siteAndPricing, labels.siteAndDetails);
+  }
+});
+
 test("pricing, referral and capability labels do not fall back to English", () => {
   for (const [locale, controls] of Object.entries(toolControls)) {
     if (locale === "en") continue;
-    for (const field of ["pricing", "priceLink", "affiliate", "yes", "api", "breakdown", "month"] as const) {
+    for (const field of ["pricing", "priceLink", "siteAndPricing", "siteAndDetails", "affiliate", "yes", "api", "breakdown", "month"] as const) {
       assert.notEqual(controls[field], toolControls.en[field], locale + " " + field);
     }
     assert.notEqual(controls.models["usage-based"], toolControls.en.models["usage-based"]);

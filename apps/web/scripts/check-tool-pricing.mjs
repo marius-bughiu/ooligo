@@ -37,7 +37,11 @@ try {
           assert.equal(await body.getByRole("columnheader").count(), 3, path);
           assert.equal(await links.count(), 3, path);
         }
-        for (const [width, height] of [[320, 680], [375, 667], [320, 240], [1280, 960]]) {
+        assert(await page.evaluate(() => {
+          const ids = [...document.querySelectorAll("[id]")].map(el => el.id);
+          return new Set(ids).size === ids.length;
+        }), `Duplicate id on ${path}`);
+        for (const [width, height] of [[320, 680], [375, 667], [390, 844], [320, 240], [1280, 960]]) {
           await page.setViewportSize({ width, height });
           await page.evaluate(() => {
             document.activeElement.blur();
@@ -56,6 +60,23 @@ try {
           const viewport = { path, width, height, javaScriptEnabled };
           if (measured.overflow || measured.clipped) failures.push({ ...viewport, ...measured });
           checks++;
+
+          const jump = page.locator('.tool-header a[href="#tool-details"]');
+          assert.equal(await jump.isVisible(), width < 1024, path);
+          if (width < 1024) {
+            await jump.press("Enter");
+            assert.equal(new URL(page.url()).hash, "#tool-details", path);
+            const details = page.locator("#tool-details");
+            assert(await details.evaluate(el => el === document.activeElement &&
+              el.getBoundingClientRect().top > document.querySelector(".header").getBoundingClientRect().bottom), path);
+            for (const selector of [".cta-affiliate", ".aside-inline-link"]) {
+              await page.keyboard.press("Tab");
+              assert(await details.locator(selector).evaluate(el => el === document.activeElement), path);
+            }
+            await page.goBack();
+            assert.equal(new URL(page.url()).hash, "", path);
+          }
+
           if (tool === "workable") continue;
           // Check both directions. The sticky header can obscure a target
           // on Shift+Tab, especially at 400% zoom (320 × 240).

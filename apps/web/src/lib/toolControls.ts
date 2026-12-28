@@ -1,7 +1,10 @@
+import type { CollectionEntry } from "astro:content";
 import type { LocaleCode } from "./config";
 
 type Controls = {
   visit: (name: string) => string;
+  siteAndPricing: string;
+  siteAndDetails: string;
   priceLink: string;
   quoteLink: string;
   affiliate: string;
@@ -18,6 +21,20 @@ type Controls = {
   models: Record<"free" | "freemium" | "flat" | "usage-based" | "custom", string>;
 };
 
+export function toolDetailsLabel(
+  labels: Pick<Controls, "siteAndPricing" | "siteAndDetails">,
+  tool: Pick<CollectionEntry<"tools">["data"],
+    "vendor_status" | "pricing_url" | "pricing_action" | "pricing_model" | "pricing_starts_at">,
+) {
+  if (tool.vendor_status === "sunset" || tool.vendor_status === "pre-launch") return;
+  // Some pricing URLs lead to a contact form. Only name pricing when the
+  // profile itself also lists a starting amount or a free option.
+  const hasPrice = tool.pricing_starts_at != null || tool.pricing_model === "free" || tool.pricing_model === "freemium";
+  return hasPrice && tool.pricing_url && tool.pricing_action !== "quote" && tool.pricing_model !== "custom"
+    ? labels.siteAndPricing
+    : labels.siteAndDetails;
+}
+
 // The link destination determines the action. A custom plan can still have a public pricing table.
 export function pricingLinkLabel(labels: Pick<Controls, "priceLink" | "quoteLink">, action?: "view" | "quote") {
   return action === "quote" ? labels.quoteLink : labels.priceLink;
@@ -26,6 +43,7 @@ export function pricingLinkLabel(labels: Pick<Controls, "priceLink" | "quoteLink
 // Keep the whole action translatable, including the position of the tool name.
 export const toolControls = {
   en: {
+    siteAndPricing: "Official site and pricing", siteAndDetails: "Official site and details",
     quoteLink: "Request a quote",
     visit: (name) => `Visit ${name}`,
     priceLink: "View pricing", affiliate: "Affiliate link supports ooligo",
@@ -35,6 +53,7 @@ export const toolControls = {
     month: "mo", models: { free: "free", freemium: "freemium", flat: "flat rate", "usage-based": "usage-based", custom: "custom" },
   },
   es: {
+    siteAndPricing: "Sitio oficial y precios", siteAndDetails: "Sitio oficial y detalles",
     quoteLink: "Solicitar cotización",
     visit: (name) => `Visitar ${name}`,
     priceLink: "Ver precios", affiliate: "Este enlace de afiliado apoya a ooligo",
@@ -44,6 +63,7 @@ export const toolControls = {
     month: "mes", models: { free: "gratis", freemium: "freemium", flat: "tarifa fija", "usage-based": "por uso", custom: "a medida" },
   },
   "pt-BR": {
+    siteAndPricing: "Site oficial e preços", siteAndDetails: "Site oficial e detalhes",
     quoteLink: "Pedir cotação",
     visit: (name) => `Visitar ${name}`,
     priceLink: "Ver preços", affiliate: "Este link de afiliado apoia a ooligo",
@@ -53,6 +73,7 @@ export const toolControls = {
     month: "mês", models: { free: "grátis", freemium: "freemium", flat: "preço fixo", "usage-based": "por uso", custom: "sob consulta" },
   },
   fr: {
+    siteAndPricing: "Site officiel et tarifs", siteAndDetails: "Site officiel et détails",
     quoteLink: "Demander un devis",
     visit: (name) => `Accéder à ${name}`,
     priceLink: "Voir les tarifs", affiliate: "Ce lien d’affiliation soutient ooligo",
@@ -62,6 +83,7 @@ export const toolControls = {
     month: "mois", models: { free: "gratuit", freemium: "freemium", flat: "forfait", "usage-based": "à l’usage", custom: "sur devis" },
   },
   de: {
+    siteAndPricing: "Offizielle Website und Preise", siteAndDetails: "Offizielle Website und Details",
     quoteLink: "Angebot anfordern",
     visit: (name) => `Zu ${name}`,
     priceLink: "Preise ansehen", affiliate: "Dieser Affiliate-Link unterstützt ooligo",
@@ -71,6 +93,7 @@ export const toolControls = {
     month: "Monat", models: { free: "kostenlos", freemium: "Freemium", flat: "Festpreis", "usage-based": "nach Verbrauch", custom: "auf Anfrage" },
   },
   ja: {
+    siteAndPricing: "公式サイトと料金", siteAndDetails: "公式サイトと詳細",
     quoteLink: "見積もりを依頼",
     visit: (name) => `${name}のサイトを見る`,
     priceLink: "料金を見る", affiliate: "このアフィリエイトリンクはooligoの運営を支えています",
