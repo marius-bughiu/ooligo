@@ -61,6 +61,16 @@ export interface AdvertisePage {
   copyEmail: string;
   copySuccess: string;
   copyError: string;
+  webmail: {
+    summary: string;
+    instructions: string;
+    subject: string;
+    body: string;
+    copySubject: string;
+    copyBody: string;
+    copied: string;
+    manual: string;
+  };
 }
 
 const LAST_UPDATED = "2026-12-27";
@@ -171,6 +181,16 @@ const en: AdvertisePage = {
   copyEmail: "Copy email address",
   copySuccess: "Address copied.",
   copyError: "Select the email address and copy it manually.",
+  webmail: {
+    summary: "Using webmail? View the email draft",
+    instructions: "Copy the subject and message into a new email to the address above. Fill in the blanks there.",
+    subject: "Subject",
+    body: "Message",
+    copySubject: "Copy subject",
+    copyBody: "Copy message",
+    copied: "Copied.",
+    manual: "Copy the selected text manually.",
+  },
   ctaBody:
     "Send the format, pages, languages and first and last dates in UTC. We’ll confirm availability and quote a price.",
 };
@@ -283,6 +303,16 @@ const es: AdvertisePage = {
   copyEmail: "Copiar correo",
   copySuccess: "Dirección copiada.",
   copyError: "Selecciona la dirección de correo y cópiala manualmente.",
+  webmail: {
+    summary: "¿Usas correo web? Ver borrador",
+    instructions: "Crea un correo para la dirección de arriba. Pega el asunto y el mensaje y completa allí los espacios en blanco.",
+    subject: "Asunto",
+    body: "Mensaje",
+    copySubject: "Copiar asunto",
+    copyBody: "Copiar mensaje",
+    copied: "Copiado.",
+    manual: "Copia el texto seleccionado manualmente.",
+  },
   ctaBody:
     "Indica el formato, las páginas, los idiomas y las fechas de inicio y fin en UTC. Te confirmaremos disponibilidad y precio.",
 };
@@ -395,6 +425,16 @@ const ptBR: AdvertisePage = {
   copyEmail: "Copiar e-mail",
   copySuccess: "Endereço copiado.",
   copyError: "Selecione o endereço de e-mail e copie manualmente.",
+  webmail: {
+    summary: "Usa o webmail? Veja o rascunho",
+    instructions: "Copie o assunto e a mensagem para um novo e-mail destinado ao endereço acima. Preencha os espaços em branco no e-mail.",
+    subject: "Assunto",
+    body: "Mensagem",
+    copySubject: "Copiar assunto",
+    copyBody: "Copiar mensagem",
+    copied: "Copiado.",
+    manual: "Copie o texto selecionado manualmente.",
+  },
   ctaBody:
     "Informe o formato, as páginas, os idiomas e as datas de início e fim em UTC. Confirmaremos a disponibilidade e o preço.",
 };
@@ -507,6 +547,16 @@ const ja: AdvertisePage = {
   copyEmail: "メールアドレスをコピー",
   copySuccess: "コピーしました。",
   copyError: "メールアドレスを選択して手動でコピーしてください。",
+  webmail: {
+    summary: "ウェブメール用の下書きを表示",
+    instructions: "上記のアドレス宛てに新しいメールを作成し、件名と本文をコピーして貼り付けてください。空欄はメール内でご記入ください。",
+    subject: "件名",
+    body: "本文",
+    copySubject: "件名をコピー",
+    copyBody: "本文をコピー",
+    copied: "コピーしました。",
+    manual: "選択したテキストを手動でコピーしてください。",
+  },
   ctaBody:
     "ご希望の広告枠、ページ、言語、開始日と終了日（UTC）をお知らせください。空き状況と料金をご案内します。",
 };
@@ -619,6 +669,16 @@ const fr: AdvertisePage = {
   copyEmail: "Copier l’adresse e-mail",
   copySuccess: "Adresse copiée.",
   copyError: "Sélectionnez l’adresse e-mail et copiez-la manuellement.",
+  webmail: {
+    summary: "Vous utilisez un webmail ? Afficher le brouillon",
+    instructions: "Copiez l’objet et le message dans un nouvel e-mail à l’adresse ci-dessus. Complétez les champs vides dans votre e-mail.",
+    subject: "Objet",
+    body: "Message",
+    copySubject: "Copier l’objet",
+    copyBody: "Copier le message",
+    copied: "Copié.",
+    manual: "Copiez le texte sélectionné manuellement.",
+  },
   ctaBody:
     "Indiquez le format, les pages, les langues et les dates de début et de fin en UTC. Nous vous confirmerons les disponibilités et le tarif.",
 };
@@ -731,6 +791,16 @@ const de: AdvertisePage = {
   copyEmail: "E-Mail-Adresse kopieren",
   copySuccess: "Adresse kopiert.",
   copyError: "Bitte wählen Sie die E-Mail-Adresse aus und kopieren Sie sie manuell.",
+  webmail: {
+    summary: "Sie nutzen Webmail? E-Mail-Entwurf anzeigen",
+    instructions: "Kopieren Sie Betreff und Nachricht in eine neue E-Mail an die oben genannte Adresse. Füllen Sie dort die Lücken aus.",
+    subject: "Betreff",
+    body: "Nachricht",
+    copySubject: "Betreff kopieren",
+    copyBody: "Nachricht kopieren",
+    copied: "Kopiert.",
+    manual: "Kopieren Sie den ausgewählten Text manuell.",
+  },
   ctaBody:
     "Nennen Sie uns Format, Seiten, Sprachen und den ersten und letzten Tag in UTC. Wir bestätigen die Verfügbarkeit und nennen Ihnen den Preis.",
 };

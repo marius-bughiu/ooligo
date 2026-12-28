@@ -37,7 +37,8 @@ export function enquiryCopy(page: AdvertisePage) {
   };
 }
 
-export function adEnquiryMailto(enquiry: AdEnquiry | undefined, copy: ReturnType<typeof enquiryCopy>): string {
+/** Both ways to contact us use the same validated selection and localized text. */
+export function adEnquiryDraft(enquiry: AdEnquiry | undefined, copy: ReturnType<typeof enquiryCopy>) {
   const subject = enquiry
     ? `Ad placement — ${enquiry.placement}${enquiry.target ? ` (${enquiry.target})` : ""}`
     : "Ad placement enquiry";
@@ -51,7 +52,12 @@ export function adEnquiryMailto(enquiry: AdEnquiry | undefined, copy: ReturnType
     `${firstDay} ____`,
     `${lastDay} ____`,
   ].join("\r\n");
-  return `mailto:${ADS_CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const mailto = `mailto:${ADS_CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return { subject, body, mailto };
+}
+
+export function adEnquiryMailto(enquiry: AdEnquiry | undefined, copy: ReturnType<typeof enquiryCopy>): string {
+  return adEnquiryDraft(enquiry, copy).mailto;
 }
 
 /** Rate-sheet only. Keep the site-wide controls independent of ad scripts. */
