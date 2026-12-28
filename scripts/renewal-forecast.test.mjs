@@ -36,6 +36,9 @@ for (const [locale, [fictional, contactRule, bands]] of Object.entries(locales))
     assert.deepEqual(link.slice(1, 3), [href, file]);
     assert.ok(link[3].includes(language[locale]), link[3]);
     assert.doesNotMatch(content.replace(link[0], ""), /\/artifacts\//i);
+    // The adaptation notes use the same dated examples in every language.
+    assert.match(content, /^.*K-08.*2027-05-02.*121.*$/m);
+    assert.match(content, /^- .*2026-12-25.*7 .*2027-01-01.*$/m);
     assert.equal(data.last_updated, "2026-12-28");
     assert.equal(data.artifact_type, "prompt");
     assert.equal(data.download_url, undefined);
@@ -146,22 +149,97 @@ test("dated evidence independently reproduces K-42's row", () => {
   assert.match(evidence, /0 open critical tickets/);
 });
 
-test("audit rows distinguish a conflict, missing count, zero baseline, real zeros and stale tracking", () => {
+test("each block flags incidents before applying the same ordered scope and activity checks", () => {
+  const blocks = readPrompts();
+  for (const prompt of blocks.slice(0, 3)) {
+    assert.match(prompt, /contract checked 2027-01-01/i);
+    assert.match(prompt, /activity through 2027-01-01/i);
+  }
+  const rules = blocks.map(prompt => prompt.split("\nTask\n")[1]
+    .split("4. Ready once per ID.")[0].replace(/\s+/g, " "));
+  assert.equal(new Set(rules).size, 1, "each copy must apply the same checks");
+  const [rule] = rules;
+  assert.deepEqual(rule.match(/\d\. (?:Hold|Exclude)/g), ["1. Hold", "2. Exclude", "3. Hold"]);
+  assert.match(rule, /^Flag any reported critical incident for immediate human review, even on Hold or Exclude/);
+  assert.match(rule, /positive ticket count from any source.*all sources by ID.*first match only/);
+  assert.match(rule, /1\. Hold.*distinct source IDs.*contract check.*missing, invalid, in the future or more than 7 days old/);
+  assert.match(rule, /missing, invalid or conflicting renewal dates or opt-out status/);
+  assert.match(rule, /2\. Exclude.*closed.*outside 90 to 120 days inclusive.*missing or conflicting scoring data/);
+  assert.match(rule, /3\. Hold.*activity cutoff.*missing, invalid, earlier or later than the review date/);
+  assert.match(rule, /usage, sponsor gap and open tickets through the close of that day from every applicable source/);
+  for (const block of blocks) assert.match(block, /4\. Ready once per ID\./);
+});
+
+function auditRows() {
   const audit = readPrompts()[3];
-  const rows = audit.match(/^K-.*$/gm).map(line => {
-    const [id, , , previous, latest, gap, critical, source, checked, comparable] = line.split(",");
-    return { id, previous, latest, gap, critical, source, checked, comparable };
+  assert.match(audit, /contract checked .*activity through \(usage,\s+sponsor gap and open tickets\)/);
+  assert.match(audit, /Compare every copy[\s\S]*Count matching\s+copies once/);
+  return audit.match(/^K-.*$/gm).map(line => {
+    const fields = line.split(",");
+    assert.equal(fields.length, 12, "separate contract and activity dates");
+    const [id, renewal, arr, previous, latest, gap, critical, source, optOut, checked, through, comparable] = fields;
+    return { id, renewal, arr, previous, latest, gap, critical, source, optOut, checked, through, comparable };
   });
+}
+
+test("all audit activity is current, including the zero gap and the incident on the stale contract", () => {
+  const rows = auditRows();
   const forId = id => rows.filter(row => row.id === id);
   assert.equal(rows.length, 6);
+  assert.equal(new Set(rows.map(r => r.id)).size, 5);
+  for (const row of rows) {
+    assert.equal(row.through, "2027-01-01");
+    assert.equal(row.optOut, "open");
+    const due = daysBetween(row.through, row.renewal);
+    assert.ok(due >= 90 && due <= 120);
+    if (row.id !== "K-30") assert.equal(row.comparable, "Y");
+    if (!["K-23", "K-30"].includes(row.id)) assert.equal(row.checked, row.through);
+  }
   assert.deepEqual(forId("K-42").map(r => [r.source, r.gap]), [["A", "45"], ["B", "44"]]);
-  assert.equal(forId("K-08")[0].critical, "?");
+  const [unknown] = forId("K-08");
+  assert.deepEqual([unknown.source, unknown.critical], ["A", "?"]);
   assert.equal(forId("K-17")[0].previous, "0");
   const [ready] = forId("K-23");
   assert.deepEqual([ready.previous, ready.latest, ready.gap, ready.critical], ["10", "0", "0", "0"]);
-  assert.equal(daysBetween(ready.checked, "2027-01-01"), 7);
-  assert.equal(ready.comparable, "Y");
+  assert.equal(daysBetween(ready.checked, ready.through), 7);
+  assert.equal(100 * (ready.previous - ready.latest) / ready.previous, 100);
   const [stale] = forId("K-30");
-  assert.equal(daysBetween(stale.checked, "2027-01-01"), 8);
+  assert.equal(daysBetween(stale.checked, stale.through), 8);
   assert.deepEqual([stale.critical, stale.comparable], ["1", "N"]);
+  const pack = readFileSync(new URL(file, bundle), "utf8");
+  assert.match(pack, /Flag K-30’s incident immediately/);
+  assert.match(pack, /Only K-23 is Ready.*100%.*1 Ready, 4 Hold and 0 Exclude/);
+});
+
+test("K-23 date variations isolate the contract limit from activity coverage", () => {
+  const pack = readFileSync(new URL(file, bundle), "utf8");
+  const cases = [...pack.matchAll(/^\| (\S+) \| (\S+) \| (Ready|Hold) \|$/gm)];
+  const review = "2027-01-01";
+  const offsets = cases.map(([, checked, through, status]) => {
+    const age = checked === "?" ? null : daysBetween(checked, review);
+    const lag = through === "?" ? null : daysBetween(through, review);
+    const fresh = age !== null && age >= 0 && age <= 7 && lag === 0;
+    assert.equal(status, fresh ? "Ready" : "Hold", [checked, through].join(" / "));
+    return [age, lag];
+  });
+  assert.deepEqual(offsets, [[0, 0], [7, 0], [8, 0], [null, 0], [-1, 0], [7, null], [7, 1], [7, -1]]);
+});
+
+test("K-08 scope takes precedence over missing tickets across sources, without losing urgent flags", () => {
+  const pack = readFileSync(new URL(file, bundle), "utf8");
+  const cases = [...pack.matchAll(/^\| (\S+) \| (\S+) \| (\S+) \| (Hold|Exclude) \| (Yes|No) \|$/gm)];
+  assert.match(pack, /verified closed opt-out gives Exclude.*second source with an open opt-out.*Hold/);
+  // A always lacks a count. Only an agreed, verified out-of-window date can exclude it here.
+  const variations = cases.map(([, a, b, tickets, status, flag]) => {
+    const due = daysBetween("2027-01-01", a);
+    const agreed = b === "—" || a === b;
+    const outside = Number.isFinite(due) && (due < 90 || due > 120);
+    assert.equal(status, agreed && outside ? "Exclude" : "Hold", [a, b].join(" / "));
+    assert.equal(flag, Number(tickets) > 0 ? "Yes" : "No");
+    return [due, b, tickets];
+  });
+  assert.deepEqual(variations, [
+    [89, "—", "—"], [90, "—", "—"], [120, "—", "—"], [121, "—", "—"],
+    [121, "?", "1"], [121, "2027-04-12", "1"], [121, "2027-05-02", "1"],
+  ]);
 });
