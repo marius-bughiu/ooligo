@@ -79,6 +79,10 @@ Not every report results in a fix. Common close-reasons:
 
 *New entries below this line. Most recent at the top.*
 
+### 2026-12-28 — Arrows CRM support and sales agents
+
+A reader flagged our advice to rule out Arrows unless you use HubSpot or Salesforce. The [CRM directory](https://arrows.to/integrations/?category=crm) also lists Pipedrive, Attio and Close. Arrows documents [Zoho CRM](https://arrows.to/resources/new-connectors-page/) separately. All six versions of the [Arrows profile](https://ooligo.com/en/tools/arrows/) now cover the sales agents and [current pricing](https://arrows.to/pricing/). The [FAQ](https://arrows.to/faq/) confirms that Arrows still supports existing onboarding customers but has stopped selling that product. We removed its score and free trial from the profile.
+
 ### 2026-12-28 — Microsoft 365 Copilot Business and related plans
 
 [#166](https://github.com/marius-bughiu/ooligo/issues/166) covered Teams, Word, Copilot Studio, Microsoft 365 Copilot and Copilot for Legal in all six languages. [Microsoft’s US page](https://www.microsoft.com/en-us/copilot/pricing/business) showed $18 per user per month for the first year of an annual subscription purchased July 1–December 31, 2026. We removed that offer from the profiles and used the $21 list price with annual payment. The [Business limit](https://www.microsoft.com/en-us/licensing/product-licensing/microsoft-365) includes user 300.
