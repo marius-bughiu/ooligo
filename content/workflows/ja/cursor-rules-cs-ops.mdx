@@ -3,88 +3,101 @@ slug: cursor-rules-cs-ops
 canonical_slug: cursor-rules-cs-ops
 locale: ja
 verticals: [customer-success]
-title: CS Ops エンジニア向けの Cursor rules
-artifact_type: cursor-rule
-tools_used: [cursor, claude]
+title: "Cursor を使う CS Ops チームのための手作業による設計レビュー"
+description: "架空の契約更新日と週ごとの利用減少を紙の上で検証します。重複と集計期間の境界を確認し、3 つの版の判定を解答と照らし合わせます。"
+artifact_type: sop
+tools_used: [cursor]
 roles: [cs-ops]
-difficulty: advanced
-time_to_setup: "20-30 min"
+difficulty: intermediate
 human_tested: false
-last_updated: "2026-06-06"
+last_updated: "2026-12-28"
 ---
 
-CS の motion を支えるコードを書く CS Ops エンジニア向けに調整した Cursor の `.cursorrules` ファイルです。health-score ジョブ、churn-risk のスコアリング、renewal 日付の sync、[Gainsight](/ja/tools/gainsight/) と [Vitally](/ja/tools/vitally/) への write-back、使用状況の rollup ETL、そして warehouse を CSP に繋ぐ [n8n](/ja/tools/n8n/) の flow を対象にしています。artifact は単一ファイル —`apps/web/public/artifacts/cursor-rules-cs-ops/.cursorrules`— で、プロジェクトの `.cursor/rules/` ディレクトリに置くことで、[Cursor](/ja/tools/cursor/) が冪等でない夜間 write-back、上限のない warehouse クエリ、信頼度フロアのない感情スコアを提案しなくなり、それらの default を毎回の code review で蒸し返さずに済みます。
+8 行のエクスポート完了件数を合計すると、前週と同じ 70 件になります。利用状況は横ばいだと CSM に説明できるでしょうか。7 個の枠を描いて、どの枠が空くか確かめてください。
 
-CS Ops のコードを定義する性質は、**CSM が誰が churn するかを判断するために信頼する数字を書く**という点です。使用イベントの名前が変わったときに health score が静かに反転する、churn-risk ジョブが retry で二重書き込みする、renewal 日付が CRM から古いまま sync される —どれも単にスクリプトを壊すだけでなく、CSM を誤ったアカウントへ誘導し、本来救えたはずの save を取りこぼします。この bundle のルールは、冪等な write-back、baseline 対 現在のスコアリング規律、あらゆる LLM シグナルへの信頼度フロア、保守的な CSP 書き込みをコード化しており、Cursor の出力が CS Ops のミスの影響範囲 —失敗した unit test ではなく失われた renewal— を反映するようにします。
+## このレビューが役立つ場面
 
-## 使うべきとき
+CS Ops の業務で [Cursor](/ja/tools/cursor/) を使う方は、週ごとの利用状況を比較する仕組みを設計する前に試してみてください。合計の確認だけなら電卓で足ります。どの日を数えるか、どの記録を更新日の根拠にするか、訂正で何が変わるかまで説明するには、このチェックリストが役立ちます。
 
-あなたは CS の tooling を所有し、CSP（[Gainsight](/ja/tools/gainsight/)、[Vitally](/ja/tools/vitally/)、[Catalyst](/ja/tools/catalyst/)、[ChurnZero](/ja/tools/churnzero/)、[Totango](/ja/tools/totango/)、[Planhat](/ja/tools/planhat/)、[Custify](/ja/tools/custify/)）、CRM（[HubSpot](/ja/tools/hubspot/) または [Salesforce](/ja/tools/salesforce/)）、product-analytics ソース（[Pendo](/ja/tools/pendo/)、[Amplitude](/ja/tools/amplitude/)、[Mixpanel](/ja/tools/mixpanel/)、[Heap](/ja/tools/heap/)）、会話ソース（[Gong](/ja/tools/gong/)）に対して統合コード（Python、TypeScript、SQL、dbt モデル、n8n flow）を書く CS Ops エンジニア、CS Ops マネージャー、または RevOps の担当者です。あなたのチームは、health score、renewal データ、CSM のタスクキューを動かす変更を月に少なくとも数件出荷しています。Cursor があなたの IDE です。
+このページと紙だけで進められます。初回の目安は 15 分、答え合わせは 5 分です。Cursor の表記は対象読者を示します。[ルールのドキュメント](https://cursor.com/docs/context/rules) は参考資料です。この演習ではルールのインストール、実行、強制適用を行いません。
 
-## 使うべきでないとき
+## 判定は紙にとどめます
 
-- あなたの CS の「自動化」が repo のコードではなく Gainsight や Vitally の UI で admin が構築したルールである場合。このルールはバージョン管理、code review、deploy パイプラインを前提とします。config のみの CS Ops の運用には役立たず、CSP の no-code ルールビルダーが既に冪等性の懸念の大半を強制してくれています。
-- あなたが自分の book を引くために時々 SQL クエリを書く CSM である場合。このルールはチーム全体が依存するスコアリングジョブを所有する人向けに書かれており、ad-hoc な分析向けではありません。「コードを書く前に問え」の前置きは、他の誰も実行しない一回限りのクエリを遅くします。
-- あなたが社内で CSP を運用するのではなく、CS 製品（CSP、フィードバックツール）を構築している場合。このルールは renewal サイクル全体にわたって誤った health score と付き合う社内のオペレーター向けに調整されており、スコアリングを顧客向けの feature として出荷するエンジニアリングチーム向けではありません。
+架空のアカウント LIME と以下の数値だけを使います。実データや認証情報は使わず、API の呼び出しや外部接続も行いません。Cursor は閉じたままにします。記録の変更、アラートの発報、関係者への連絡は行いません。この演習から解約を予測したり、実装を承認したりすることはできません。
 
-## Setup
+更新日を決める権限の所在が不明な場合、矛盾が残る場合、想定外の入力がある場合、根拠に疑問がある場合は、その試行に `STOP` とだけ記します。過去のメモは残し、現在の結論は保留します。後述の報告遅延は理由が判明しているため、別の判定を使います。
 
-1. **artifact をコピーする。** `apps/web/public/artifacts/cursor-rules-cs-ops/.cursorrules` から `.cursorrules` を取得し、プロジェクトの `.cursor/rules/` ディレクトリに置きます。Cursor の Project Rules インジケーターが読み込み済みを確認します。
-2. **ツールのセクションを削る。** ファイルには CSP write-back（Gainsight / Vitally）、CRM sync（HubSpot / Salesforce）、product-analytics の rollup、Gong 感情、n8n オーケストレーション、dbt のセクションが付属します。使わないツールのセクションは全て削除してください —モデルが無関係な文脈と比較せざるを得ないガイダンスを残すと、シグナルが薄まり hedging した提案を生みます。
-3. **secrets ポリシーを設定する。** ルールはハードコードされた認証情報を禁じ、モデルをあなたの secret manager へ誘導します。提案される呼び出しがあなたの tooling（1Password CLI、Doppler、AWS Secrets Manager、Vault —いずれか 1 つを選ぶ）に合うように「Secrets and access」セクションを編集します。Gainsight と Vitally の API キーはフィールド単位の scoping のないフルアクセスの bearer token なので、このセクションは要となります。
-4. **監査と冪等性のターゲットを修正する。** ルールは `(account_id, scored_date)` に一意キーを持つ `health_score_history` テーブルと、CSP への各書き込みに対する監査オブジェクトを前提とします。テーブル名とオブジェクト名をあなたの実際の schema に編集してください。さもないと提案が存在しない名前を参照します。
-5. **正規ソースを指定する。** 「source of truth」ブロックを編集します。どのシステムが renewal 日付を所有するか（通常は CSP ではなく CRM）、どれが使用 baseline を所有するか（製品のライブ API ではなく warehouse）、どれが scope 内のアカウントリストを所有するか。モデルはこれらを使って、CSP が CRM の renewal 日付を上書きする書き込みを拒否します。
-6. **代表的なタスクでテストする。** Cursor にこう頼みます。「28 日の使用 baseline からアカウント health をスコアリングし、結果を Gainsight に書き込む夜間ジョブを書け。」出力は、保存された baseline に対して計算し（ライブの再計算ではなく）、distinct なアクティブユーザーが 3 を下回ったらスコアに上限を設け、`(account_id, scored_date)` をキーとする冪等な upsert で書き戻し、監査テーブルにログを残すべきです。そうでなければルールが読み込まれていません —Project Rules インジケーターを確認してください。
+## 先に情報源を決めます
 
-## ルールが実際に行うこと
+設計案では CRM の更新日を採用し、7 行以上あれば週全体を集計できたとみなし、最後に届いた報告を残します。どの前提を退けるか、代わりに何を確認するかを書き出します。
 
-bundle は 5 つのレイヤーとして構成され、全ての Cursor prompt に適用されます。
+1. **契約更新日。** LIME の更新日を決める契約台帳には `2026-06-30`、CRM には `2026-06-29` とあります。契約台帳には CRM の転記内容が古いと明記されています。両方の日付と選択の根拠を書きます。日付が後であることだけでは根拠になりません。
+2. **利用の基準値。** 対象週を見る前に `B1` を固定します。2026 年 4 月 1 日から 7 日まで、LIME のエクスポート完了件数は UTC で毎日 10 件、合計 70 件です。別の候補である移動合計の 60 件には対象週のデータが含まれます。これを使うと、観測値が増えるたびに基準が動きます。
+3. **比較の条件。** 両方の週が終了し、アカウント、対象集団、イベントの定義、タイムゾーンは変わっていません。B1 は全日分がそろっています。基準値が古い場合や欠落がある場合、対象集団が縮小した場合、数え方が変わった場合は中止します。
 
-1. **「コードを書く前に問え」の前置き。** モデルが生成前に表面化させる 6 つの質問です。このフィールドの source of truth はどのシステムか、アカウント数とプロバイダーの rate cap はどれくらいか、誤った値は CSM の 1 日にとって何を意味するか、これは一回限りか夜間ジョブか、書き込みは retry で冪等か、誰が audit trail を読むか。CS 固有のものは最初の質問です —CS Ops のコードは CRM と CSP のどちらが renewal 日付を所有するかで絶えず揉めるので、モデルは sync を書く前にその判断を強制すべきです。
-2. **ツール固有のガイダンス。** 各サーフェスごとに 1 サブセクションで、それぞれ実際の上限と癖を引用します。Gainsight（Rules Engine 対 Connectors API、毎秒 3 コール級の読み取り上限、書き込み前の custom-field プロビジョニング）、Vitally（REST API、`traits` の upsert セマンティクス、ネイティブな bulk エンドポイントがないのでコードで batch する）、HubSpot（SDK v4、消費 80% での日次 quota の circuit breaker、20 秒の timeout）、Salesforce（SOQL の governor 制限、bulkification、`WITH SECURITY_ENFORCED`）、product analytics（Pendo/Amplitude/Mixpanel の export-API のページネーションとイベント名のドリフトの罠）、Gong（過去 90 日の call ウィンドウ、トランスクリプト有効化のチェック、あらゆる感情シグナルへの信頼度フロア）、n8n（`executionOrder`、明示的な Cron の timezone、プロバイダー上限以下の batch サイズ）、dbt（各 grain への unique test、`ref()`、incremental 戦略、warehouse rollup の source freshness）。
-3. **強制する default** を、必須の 4 次元全てにわたって、それぞれ具体的な値とともに示します。
-   - **Rate-limiting** —CSP への書き込みは 1 グループあたり 25 アカウントで batch する。HubSpot は日次 quota の 80% で停止する。Gong の workspace あたり毎秒 3 コール上限を、batch ごとの明示的な wait で尊重する。
-   - **冪等性** —各履歴書き込みは `(account_id, scored_date)` をキーとする `ON CONFLICT DO UPDATE` の upsert とする。各 CSP write-back は前の値をチェックし、02:00 の失敗後に 09:00 で再実行しても安全である。
-   - **可観測性** —各スコアリングジョブは sub-score の入力（使用、活動、感情）を composite と並べてログに残し、誤ったスコアが再実行なしでデバッグ可能なようにする。バンドの変化は構造化イベントを emit する。
-   - **Secrets** —CSP や CRM の token を決して inline しない。指定された secret manager 経由でルーティングする。フルアクセスの token には利用可能な最も狭い deploy scope を与える。
-4. **拒否すべきアンチパターンを、それぞれ理由とともに。** 使用 baseline を凍結せず毎晩ライブで再計算する（tagging の変更が振る舞いの変更として読まれ、スコアがノイズで動く）。信頼度フロアのない LLM の感情または churn-reason フィールド（50 語のボイスメールに対する自信ありげな当て推量は `null` より悪い）。前値チェックのない CSP write-back（retry で二重書き込みし、audit trail を汚染する）。CSP が CRM の renewal 日付を上書きするのを許す（CSP は CRM の downstream であり、ソースではない）。`scored_at` も履歴行もない `health_score` の書き込み（トラジェクトリが見えず、それこそがスコアの全要点である）。
-5. **「ユーザーが間違っているとき」のセクション。** renewal-crunch のプレッシャー下で CS Ops エンジニアが手を伸ばすショートカットを、モデルは実行せず押し返します。最も価値の高い拒否は、重みの背後にラベル付き churn の backtest がない churn-risk スコアの出荷を断ることです。backtest のないスコアは当て推量の上で CSM をルーティングしながら数字の権威をまといます —スコアがないより悪く、モデルはそれを生成する代わりにそう述べます。
+## 対象週の枠を埋めます
 
-## コストの実態
+2026 年 4 月 8 日 00:00 UTC から数え、4 月 15 日 00:00 UTC 以降は除外します。7 個の枠に 08 から 14 までの番号を振ります。各行の左は 4 月の日付、右はその日全体の件数です。対象最終日の報告が遅れました。
 
-- **トークンコスト: ゼロ。** Cursor のルールは各 prompt で送られるローカル文脈であり、コンテキストウィンドウで占める ~6 KB を超えるリクエストごとの API 課金はありません。
-- **Setup 時間: 20-30 分** —ファイルを置き、secret manager を設定し、正規ソースを指定し、履歴テーブルと監査オブジェクトを実際の名前に向けるまで。「source of truth」ブロックが最も時間がかかります。チームが避けてきたかもしれない判断を強制するからです。
-- **タスクごとのオーバーヘッド:** 前置きは生成前に対話を 1-2 ターン追加します。使い捨てのクエリには重いので、そこではスキップします。CS チーム全体が信頼する夜間スコアリングジョブには、さもなければ 3 か月後に forecast の日に火消し騒ぎとして現れる冪等性と source-of-truth の判断を表面化させます。
-- **メンテナンス: 四半期あたり ~30 分。** SDK と API のバージョンはドリフトします（HubSpot は既に v3 → v4。Gainsight と Vitally は大きな告知なく API を改訂します）。バージョンに言及する各ルールにバージョンタグを付け、次のレビュアーが再確認の時期を分かるようにします。
+- `08 10`
+- `09 8`
+- `10 10`
+- `11 6`
+- `12 8`
+- `13 6`
+- `10 10`
+- `15 12`
 
-## 成功の姿
+対象週から外れた行を消します。各版で、アカウント、指標、UTC の日付の組み合わせごとに 1 件の集計値を残します。同じ値の重複は 1 回だけ数えます。値が食い違う場合や、空欄、負の数、整数以外の値があれば中止します。
 
-- **冪等でない書き込みに紐づく health-score のインシデントがゼロに落ちる。** `(account_id, scored_date)` の upsert default が、履歴テーブルを重複行で埋めてトラジェクトリのチャートを壊す二重書き込みのバグ群を終わらせます。
-- **「スコアは緑だがアカウントは明らかに churn している」が再実行ではなくログからデバッグされる。** 各ジョブが sub-score の入力をログに残すため、CSM の苦情はログ 1 行を読めば解決し、ジョブを再実行して再現を祈る必要はありません。
-- **どの CSM も、3 週間古い renewal 日付でアカウントを開くことが二度とない。** source-of-truth ルールが CRM を renewal の所有者として保ち、それを覆い隠す CSP の書き込みを拒否します。
-- **code review が「信頼度フロアを追加したか」を追うのをやめる。** ルールはあらゆる LLM シグナルにフロアを inline で提案し、レビュアーは代わりに重み付けのロジックに集中します。
+7 日のうち何日分がそろったかと小計を記します。明示的な 0 は枠を埋めます。報告がなければ空けておきます。完全な日が 7 日未満なら `HOLD` と記し、その比較を終了します。欠落を 0 で埋めたり、手元の標本から週全体を推計したりすると、観測していない数字が混ざります。
 
-## 代替案との比較
+全日分がそろったら 70 から合計を引きます。減少幅が 70 の 20% 以上なら `DROP`、それ以外なら `CLEAR` と記します。丸める前に比較してください。このしきい値は演習専用です。
 
-- **ルールなし（status quo）。** Cursor は baseline をライブで再計算し retry で二重書き込みする、もっともらしいスコアリングジョブを生成します。使用イベントの rename が一晩で全アカウントのスコアを反転させ、CS チームが renewal の 1 週間をその数字を信頼せずに過ごす最初のとき、ルールの不在がボトルネックになります。
-- **CSP 自身の no-code ルールビルダー（Gainsight Rules Engine、Vitally の自動化）。** コードを書かないチームにはこれが正解です —冪等性とスケジューリングを代わりに処理してくれます。このルールはそれを卒業したチーム向けです。custom なスコアリング計算、ルールビルダーでは表現できない LLM の感情シグナル、CSP が到達できない warehouse の baseline。標準の motion にはルールビルダーを、それができない部分には（このルールで形作った）コードを使ってください。
-- **Notion の CS Ops 規約ドキュメント。** 機能的にはルールなしと同じ —ドキュメントはモデルの文脈に入りません。`.cursorrules` ファイルこそが、各 prompt で読み込まれるその規約ドキュメントです。
-- **linter または dbt の test。** コードが書かれた後に問題を捕まえます。ルールと共存します。ルールは冪等でない書き込みが書かれるのを防ぎ、dbt の test はすり抜ける rollup の grain を捕まえます。両方を維持してください。
+## 訂正を試します
 
-## 注意点
+LIME、エクスポート完了件数、4 月 14 日に終了する UTC 基準の週、B1 をまとめて 1 件の比較とします。版ごとに空の枠から始めます。ID、日数、合計、判定、理由を 1 行に書きます。過去の行は比較のために残します。
 
-- **ルールのドリフト。** チームはルールを追加して決して削除せず、ファイルはモデルが今も適用するガイダンスの博物館になります。ガード: `git blame` での四半期レビュー —18 か月より古いものは再正当化するか削除し、ファイルは ~300 行以下に保ちます。
-- **CSP API の churn。** 「Vitally の `traits` upsert を使え」や「Gainsight Connectors API v2」は、vendor が大きな告知なく API を改訂すると古くなります。ガード: API バージョンに言及する各ルールにバージョンタグ（例: `# Gainsight Connectors API (verified 2026-Q2)`）を付け、次のレビュアーが再確認日を分かるようにします。
-- **実際のアーキテクチャと衝突する source-of-truth ルール。** 付属の default は CRM を renewal 日付の所有者にしますが、一部の org は本当に CSP を renewal のソースとして運用します。ガード: 「source of truth」ブロックは setup で最初に編集するものです。ここの誤った記載はモデルに正しい書き込みを拒否させ誤った書き込みを承認させます。
-- **repo ごとのオーバーライド。** スコアリング repo では正しい書き込み許可の default が、読み取り専用の reporting repo では誤りです。ガード: Cursor のディレクトリ単位のルールサポートを使い、各 repo の README に差異を記録します。フォークするより、文書化された例外を持つ単一の共有ファイルを好みます。
-- **ルールは backtest を置き換えない。** ルールは Cursor に backtest のない churn モデルの出荷を拒否させますが、backtest を代わりに実行することはできません。ガード: ラベル付き churn の backtest、dbt の test、code review を別個の enforcement レイヤーとして維持します —ルールは提案を形作るのであって、control ではありません。
+- R1 では掲載した観測値を使います。
+- `R2 +14=8` では R1 のリストに、遅れて届いた 14 日の 8 件を加えます。
+- `R3 14=9` では R1 のリストに、訂正後の 14 日の 9 件を加えます。最初の報告では完了したエクスポートが 1 件漏れていたため、8 件という報告を訂正します。
 
-## Stack
+最新の有効な版だけを現在の判定に使います。行の順番が違っても同じ内容の再読で行を増やしません。古い版を読み直しても過去の判定には戻しません。同じ ID で内容が変わった場合、途中の版が抜けた場合、訂正理由が不明な場合は中止します。
 
-- **[Cursor](/ja/tools/cursor/)** —IDE とルールエンジン
-- **[Claude](/ja/tools/claude/)** —Cursor の生成の背後にあるモデル。また、ルールがスコアリングジョブに感情と why-changed の文のために呼び出させる LLM でもあり、常に信頼度フロアを伴います
-- **`.cursor/rules/cs-ops.md`** —repo にバージョン管理され、code review される
-- **CSP（Gainsight / Vitally / Catalyst / ChurnZero）** —health-score と renewal の write-back ターゲット。renewal 日付の source of truth には決してしない
-- **CRM（HubSpot / Salesforce）** —renewal 日付とアカウントリストの正規ソース
-- **選んだ secret manager** —ルールから参照され、決して inline されない。CSP の token はフルアクセスなので、scope を狭く絞る
-- **`health_score_history` テーブル** —冪等性キー `(account_id, scored_date)` とトラジェクトリの audit trail
+R3 の後に R2 を読み直します。現在の判定はどの行で、履歴には何行残りますか。
+
+## 設計メモを確認します
+
+<details>
+<summary>情報源の選択、計算、再読の結果を表示する</summary>
+
+更新日を決める契約台帳が CRM の転記を無効としたため、`2026-06-30` を選びます。B1 は 70 件に固定します。60 件を基準にすると、2 版目の減少はわずか 4 件に見えます。
+
+- `R1 6/7 48 HOLD` · 元の 70 件から 15 日の 12 件と 10 日の重複分 10 件を引きます。14 日が欠けています。標本が小さくなっただけでは週単位の利用減少を確認できません。
+- `R2 7/7 56 DROP` · 8 件を加えると 56 件です。70 件のうち 14 件の減少はちょうど 20% です。境界値も対象です。
+- `R3 7/7 57 CLEAR` · 8 件を 9 件に置き換えると 57 件です。70 件のうち 13 件の減少は 20% 未満です。利用件数は依然として基準を下回ります。
+
+現在の判定は R3 のままです。R2 を再読しても、比較は 1 件、履歴は 3 行です。
+
+</details>
+
+情報源の選択が正しければそれぞれ 1 点、正確に書けた行ごとに 1 点、再読の結果に 1 点を付け、合計 6 点とします。間違えた箇所ごとに最初の思い違いを探し、確認方法を提案します。例えば週の合計を比べる前に、日付ごとに枠があるか確かめます。次のテストは採点に含めません。
+
+## 条件を 1 つずつ変えます
+
+毎回、元の用紙に戻してから試します。
+
+- R1 の 14 日に明示的な 0 を追加します。7 日分で 48 件となり、`DROP` です。
+- 10 日の値 10 に加えて 9 も記載します。判定は `STOP` です。
+- 更新日を決める権限の所在を伏せます。判定は `STOP` です。
+- B1 から 1 日分を除きます。判定は `STOP` です。
+- R2 の ID を変えずに件数を変えます。判定は `STOP` です。
+
+## 任意の英語資料
+
+- <a href="/artifacts/cursor-rules-cs-ops/checklist.md" download="checklist.md" hreflang="en">チェックリストと記入用紙（英語）</a> · `checklist.md`
+- <a href="/artifacts/cursor-rules-cs-ops/answer-key.md" download="answer-key.md" hreflang="en">解説付きの解答（英語）</a> · `answer-key.md`
+
+ZIP の直下にこの 2 個の Markdown ファイルがあります。テキストとして読んでください。直接リンクと ZIP は JavaScript なしで使えます。プレビューとコピーボタンには JavaScript が必要です。
+
+次は[顧客のヘルススコアを手計算で確認します](/ja/workflows/cs-health-score-builder-skill/)。[ヘルススコア](/ja/learn/customer-health-score/)が測るものと[契約更新予測](/ja/workflows/renewal-forecast-skill/)の根拠を比較してください。
