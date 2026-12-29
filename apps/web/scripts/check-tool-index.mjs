@@ -31,10 +31,15 @@ try {
   };
   const query = page.locator("#catalog-query");
   const count = page.locator("#result-count");
+  const visible = page.locator("#results .result-item:not([hidden]) a");
+  const paths = () => visible.evaluateAll(links => links.map(link => link.pathname));
+  const pageState = () => page.evaluate(() => [location.href, history.length, history.state]);
   for (const locale of locales.length ? locales : ["en", "es", "de", "fr", "ja", "pt-BR"]) {
     await page.goto(origin + "/" + locale + "/tools/");
     await query.waitFor();
     await page.evaluate(() => document.fonts.ready);
+    const start = await pageState();
+    const total = await count.textContent();
     // 1000 and 1280 have the same results width but different column counts.
     for (const [width, next] of [[390, 320], [1000, 1280], [1440, 390]]) {
       const label = locale + " " + width + "px";
@@ -66,6 +71,27 @@ try {
       }), label + " Tab should reveal the next card");
       assert.deepEqual(await rows(), before, label + " rows shifted on scroll");
 
+      for (const [term, slug] of [
+        ["Salesforce", "salesforce"], ["Recruit CRM", "recruit-crm"], ["Ｇｅｍ", "gem"],
+        ["Kernel"], ["recruit"], ["crm"], [await query.getAttribute("placeholder")],
+      ]) {
+        await query.fill(term);
+        const matches = await paths();
+        assert(matches.length, label + " " + term);
+        const target = slug ? `/${locale}/tools/${slug}/` : matches[0];
+        if (slug) assert(matches.indexOf(target) > 0, label + " needs an earlier match for " + term);
+        await page.keyboard.press("Enter");
+        await settle();
+        assert.equal(await page.evaluate(() => document.activeElement.pathname), target, label + " " + term);
+        assert(await page.evaluate(() => {
+          const link = document.activeElement;
+          const rect = link.getBoundingClientRect();
+          return link.matches(":focus-visible") && rect.top < innerHeight &&
+            rect.bottom > document.querySelector(".header").getBoundingClientRect().bottom;
+        }), label + " Enter should reveal the focused card");
+        assert.deepEqual(await paths(), matches, label + " Enter changed results");
+        assert.equal(await count.textContent(), String(matches.length), label);
+      }
       await query.fill("SAGARIS");
       await settle();
       await resize(next);
@@ -74,6 +100,32 @@ try {
       assert.deepEqual(await rows(), resized, label + " stale rows after resizing while filtered");
       console.log(label + " passed");
     }
+
+    await query.fill("Salesforce");
+    for (const ime of [{ isComposing: true }, { keyCode: 229 }]) {
+      assert(await query.evaluate((input, init) => {
+        const key = new KeyboardEvent("keydown", { key: "Enter", cancelable: true, bubbles: true, ...init });
+        return input.dispatchEvent(key) && input === document.activeElement;
+      }, ime), locale + " Enter should stay with the IME");
+    }
+
+    // Narrow the results to Claudeforce's category, hiding Salesforce.
+    const category = page.locator('select[name="category"]');
+    if (!await category.isVisible()) await page.locator(".filter-details summary").click();
+    await category.selectOption("ai-agent-platform");
+    const filtered = await paths();
+    assert(filtered.length && !filtered.includes(`/${locale}/tools/salesforce/`), locale);
+    await query.press("Enter");
+    assert.equal(await page.evaluate(() => document.activeElement.pathname), filtered[0], locale);
+    await query.fill("no-such-tool-213");
+    await page.keyboard.press("Enter");
+    assert(await query.evaluate(input => input === document.activeElement), locale);
+    await page.locator(".catalog-search button").press("Enter");
+    await settle();
+    assert.equal(await query.inputValue(), "", locale);
+    assert.equal(await count.textContent(), total, locale);
+    assert(await query.evaluate(input => input === document.activeElement), locale);
+    assert.deepEqual(await pageState(), start, locale + " search navigated");
   }
 } finally {
   await browser.close();
