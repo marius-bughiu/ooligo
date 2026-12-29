@@ -11,6 +11,13 @@ export function catalogMatcher(query: string) {
   return (key: string) => words.every((word) => key.includes(word));
 }
 
+export function catalogFocusTarget<T extends { name: string }>(visible: readonly T[], query: string): T | undefined {
+  const name = catalogText(query);
+  if (!name || visible.length < 2) return visible[0];
+  const exact = visible.filter(row => catalogText(row.name) === name);
+  return exact.length === 1 ? exact[0] : visible[0];
+}
+
 // Task phrases have to describe one actual tag. Joining tags to the category
 // would turn "customer-success" + "health-scoring" into "customer health scoring".
 // Order matters too (speech-to-text and text-to-speech are different tasks).

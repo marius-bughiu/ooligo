@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import matter from "gray-matter";
-import { catalogMatcher, catalogTaskMatcher, catalogText } from "./catalogSearch";
+import { catalogFocusTarget, catalogMatcher, catalogTaskMatcher, catalogText } from "./catalogSearch";
 import { catalogTasks } from "./catalogTasks";
 import { locales } from "./config";
 
@@ -20,6 +20,20 @@ test("folds Latin accents, combining marks, full-width and half-width forms", ()
   assert.equal(catalogMatcher("ｆｒｏｎｔ")(catalogText("Front")), true);
   assert.equal(catalogMatcher("ﾃﾞｰﾀ")(catalogText("データ")), true);
   assert.equal(catalogMatcher("テータ")(catalogText("データ")), false);
+});
+
+test("Enter prefers a unique normalized name among visible matches only", () => {
+  const first = { name: "Acme", category: "cafe-crm" };
+  const exact = { name: "Café CRM" };
+  const duplicate = { name: "Cafe-CRM" };
+  const query = "  ＣＡＦＥ_ＣＲＭ  ";
+  assert.equal(catalogFocusTarget([first, exact], query), exact);
+  assert.equal(catalogFocusTarget([first, exact, duplicate], query), first);
+  assert.equal(catalogFocusTarget([first, duplicate], query), duplicate);
+  assert.equal(catalogFocusTarget([first, exact], "cafe"), first);
+  assert.equal(catalogFocusTarget([first, exact], "crm cafe"), first);
+  assert.equal(catalogFocusTarget([first, exact], ""), first);
+  assert.equal(catalogFocusTarget([], query), undefined);
 });
 
 test("only complete, individual tasks match, including uncurated subcategories", () => {
