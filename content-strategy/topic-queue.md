@@ -27,7 +27,7 @@ Each line carries at most one lifecycle marker, appended in place:
 
 ## Refresh queue
 
-- refresh:C: [type:comparison] [vertical:customer-success] rocketlane-vs-arrows — material change (Arrows stopped selling customer onboarding software on 2026-08-25. Revisit the recommendation for new buyers, CRM coverage, pricing and free trial using https://arrows.to/faq/)
+- refresh:C: [type:comparison] [vertical:customer-success] rocketlane-vs-arrows — material change (Arrows stopped selling customer onboarding software on 2026-08-25. Revisit the recommendation for new buyers, CRM coverage, pricing and free trial using https://arrows.to/faq/) → claimed: refresh 2026-12-30T23:13:18+02:00
 - refresh:C: [type:stack] [vertical:legal-ops] enterprise-clm-stack — cascade (material: spellbook 2026-12-21 > stack's last_updated 2026-08-23) → slug: enterprise-clm-stack
 - refresh:C: [type:stack] [vertical:legal-ops] legal-ops-team-of-one-stack — cascade (material: spellbook 2026-12-21 > stack's last_updated 2026-08-24) → slug: legal-ops-team-of-one-stack
 - refresh:C: [type:stack] [vertical:legal-ops] mid-market-legal-ops-stack — cascade (material: spellbook 2026-12-21 > stack's last_updated 2026-08-27) → slug: mid-market-legal-ops-stack
