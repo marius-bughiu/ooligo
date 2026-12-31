@@ -460,31 +460,115 @@ test("the files link restores the overview from a file preview without counting 
   assert.deepEqual(events, []);
 });
 
-test("actual artifact handlers distinguish download clicks from successful clipboard writes", async () => {
-  for (const allowed of [true, false]) {
-    const events: unknown[][] = [];
-    let copy: () => Promise<void> = async () => {};
-    let download = () => {};
-    const button = { addEventListener: (_name: string, fn: () => Promise<void>) => { copy = fn; }, getAttribute: () => "0", hasAttribute: () => true, setAttribute() {} };
-    const link = { addEventListener: (_name: string, fn: () => void) => { download = fn; }, getAttribute: () => "/artifacts/demo.zip", hasAttribute: () => false };
-    const root = {
-      querySelectorAll: (selector: string) => selector === ".ab-copy" ? [button] : selector.startsWith("a[download]") ? [link] : [],
-      querySelector: () => ({ textContent: "private artifact contents" }),
-    };
-    vm.runInNewContext(artifactSource, {
-      id: "demo", artifactSlug: "demo", artifactType: "prompt", locale: "en",
-      document: { querySelector: (selector: string) => selector.startsWith(".ab-layout") ? root : null },
-      navigator: { clipboard: { writeText: async () => { if (!allowed) throw new Error("blocked"); } } },
-      window: { ooligoTrack: (...args: unknown[]) => events.push(args) }, setTimeout() {},
-    });
-    download();
-    await (copy as (event: { stopPropagation: () => void }) => Promise<void>)({ stopPropagation() {} });
-    assert.equal(events[0]?.[0], "artifact_download_click");
-    assert.equal(events.length, allowed ? 2 : 1);
-    if (allowed) assert.equal(events[1]?.[0], "artifact_copy");
-    assert.equal(JSON.stringify(events).includes("private artifact contents"), false);
-  }
-});
+const sampleText = "  Papier & eau\t🌻\n\nété  \n";
+const copyError = "Échec de la copie. Téléchargez le fichier.";
+
+function artifactControls(icon: boolean) {
+  const events: unknown[][] = [];
+  const navigator: { clipboard?: Pick<Clipboard, "writeText"> } = {};
+  const timers = new Set<() => void>();
+  const classes = new Set(["sr-only"]);
+  const status = {
+    textContent: "",
+    classList: { add: (name: string) => classes.add(name), remove: (name: string) => classes.delete(name) },
+  };
+  const attributes = new Map([["data-ab-copy", "0"], ["aria-describedby", "result"]]);
+  if (icon) attributes.set("data-icon", "");
+  let click!: (event: { stopPropagation(): void }) => Promise<void>;
+  let download!: () => void;
+  const button = {
+    textContent: icon ? "" : "Copier",
+    dataset: { labelDefault: "Copier", labelCopied: "Copié" },
+    getAttribute: (name: string) => attributes.get(name) ?? null,
+    hasAttribute: (name: string) => attributes.has(name),
+    setAttribute: (name: string, value: string) => attributes.set(name, value),
+    removeAttribute: (name: string) => attributes.delete(name),
+    addEventListener(_name: string, fn: typeof click) { click = fn; },
+  };
+  const link = {
+    addEventListener(_name: string, fn: () => void) { download = fn; },
+    getAttribute: () => "/artifacts/demo.zip",
+    hasAttribute: () => false,
+  };
+  const root = {
+    dataset: { copyError },
+    querySelectorAll: (selector: string) => selector === ".ab-copy" ? [button] : selector.startsWith("a[download]") ? [link] : [],
+    querySelector: (selector: string) => selector === 'pre[data-ab-content="0"]' ? { textContent: sampleText } : null,
+  };
+  vm.runInNewContext(artifactSource, {
+    id: "demo", artifactSlug: "demo", artifactType: "prompt", locale: "fr", navigator,
+    document: {
+      querySelector: (selector: string) => selector.startsWith(".ab-layout") ? root : null,
+      getElementById: (id: string) => id === "result" ? status : null,
+    },
+    window: { ooligoTrack: (...args: unknown[]) => events.push(args) },
+    setTimeout: (fn: () => void) => { timers.add(fn); return fn; },
+    clearTimeout: (fn: () => void) => timers.delete(fn),
+  });
+  return {
+    navigator, events, download, status, copy: () => click({ stopPropagation() {} }),
+    expire: () => timers.forEach(fn => fn()),
+    visible: () => !classes.has("sr-only"),
+    success: () => icon ? attributes.has("data-copied") : button.textContent === "Copié",
+  };
+}
+
+for (const icon of [true, false]) {
+  const control = icon ? "card" : "pane";
+  test(`artifact ${control} offers a fallback on failure and distinguishes download clicks from successful writes`, async () => {
+    const ui = artifactControls(icon);
+    ui.download();
+    await ui.copy();
+    assert.equal(ui.status.textContent, copyError);
+    assert.equal(ui.visible(), true);
+    const writes: string[] = [];
+    ui.navigator.clipboard = { async writeText(text) { writes.push(text); } };
+    await ui.copy();
+    assert.equal(ui.success(), true);
+    assert.equal(ui.status.textContent, "Copié");
+    ui.navigator.clipboard.writeText = async () => { throw new Error("denied"); };
+    await ui.copy();
+    assert.equal(ui.success(), false);
+    ui.expire();
+    assert.equal(ui.status.textContent, copyError);
+    assert.deepEqual(writes, [sampleText]);
+    const details = { workflow_slug: "demo", artifact_type: "prompt", locale: "fr" };
+    assert.deepEqual(structuredClone(ui.events), [
+      ["artifact_download_click", { ...details, download_kind: "bundle" }],
+      ["artifact_copy", details],
+    ]);
+  });
+
+  test(`artifact ${control} ignores late feedback from an earlier copy`, async () => {
+    const ui = artifactControls(icon);
+    let finish!: () => void;
+    ui.navigator.clipboard = { writeText: () => new Promise<void>(resolve => { finish = resolve; }) };
+    const first = ui.copy();
+    assert.equal(ui.events.length, 0);
+    ui.navigator.clipboard.writeText = async () => { throw new Error("denied"); };
+    await ui.copy();
+    finish();
+    await first;
+    assert.equal(ui.success(), false);
+    assert.equal(ui.status.textContent, copyError);
+    assert.equal(ui.events.length, 1);
+
+    let deny!: () => void;
+    ui.navigator.clipboard.writeText = () => new Promise<void>((_, reject) => { deny = reject; });
+    const second = ui.copy();
+    assert.equal(ui.status.textContent, "");
+    ui.navigator.clipboard.writeText = async () => {};
+    await ui.copy();
+    deny();
+    await second;
+    assert.equal(ui.events.length, 2);
+    assert.equal(ui.success(), true);
+    assert.equal(ui.status.textContent, "Copié");
+    ui.expire();
+    assert.equal(ui.success(), false);
+    assert.equal(ui.status.textContent, "");
+  });
+}
 
 test("placement examples use real tool pages, keep their locale and never open an enquiry", () => {
   const localised = new Set<string>();
