@@ -489,7 +489,66 @@ const pricingModels = [
       // The form's own values change just after the reset event.
       requestAnimationFrame(() => { apply(); query.focus(); });
     });
-    window.addEventListener("pageshow", apply);
+    // History can be unavailable in restricted contexts. Never block the link.
+    function replaceEntry(state: unknown) {
+      try {
+        history.replaceState(state, "");
+      } catch {
+        // Fall back to the browser's own restoration.
+      }
+    }
+
+    // Remember only a public slug and presentation hints for same-tab profile visits.
+    window.addEventListener("click", event => {
+      if (!event.isTrusted || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+          event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>("a.tool-card");
+      if (!link || !grid.contains(link) || link.hasAttribute("download") ||
+          (link.target && link.target !== "_self")) return;
+      const slug = link.pathname.split("/").at(-2);
+      if (!slug || !/^[a-z0-9-]+$/.test(slug) ||
+          link.href !== location.origin + location.pathname + slug + "/") return;
+      const state = history.state;
+      if (state !== null && (Object.getPrototypeOf(state) !== Object.prototype || "ooligoToolReturn" in state)) return;
+      replaceEntry({ ...state, ooligoToolReturn: { slug, open: details.open, keyboard: event.detail === 0 } });
+    });
+
+    window.addEventListener("pageshow", async event => {
+      if (!history.state?.ooligoToolReturn) return apply();
+      const { ooligoToolReturn: hint, ...rest } = history.state;
+      if (typeof hint.slug !== "string" || typeof hint.open !== "boolean" ||
+          typeof hint.keyboard !== "boolean") return apply();
+      replaceEntry(Object.keys(rest).length ? rest : null);
+      const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming;
+      if (!event.persisted && navigation?.type !== "back_forward") return apply();
+
+      const path = location.pathname + hint.slug + "/";
+      const row = items.find(row => row.link.getAttribute("href") === path);
+      if (!row) return apply();
+      if (!event.persisted) details.open = hint.open;
+
+      // Form restoration and native scrolling can finish after pageshow.
+      // Yield to the reader if they move on while the grid settles.
+      const pending = new AbortController();
+      const cancel = () => pending.abort();
+      for (const type of ["keydown", "pointerdown", "wheel", "pagehide"]) {
+        window.addEventListener(type, cancel, { signal: pending.signal, passive: true });
+      }
+      await new Promise(requestAnimationFrame);
+      apply();
+      await document.fonts.ready;
+      await new Promise(requestAnimationFrame);
+      if (pending.signal.aborted) return;
+      cancel();
+
+      const { item, link } = row;
+      if (item.hidden || !link.isConnected ||
+          (document.activeElement !== document.body && document.activeElement !== link)) return;
+      const rect = link.getBoundingClientRect();
+      const top = document.querySelector(".header")?.getBoundingClientRect().bottom ?? 0;
+      if (rect.top < top || rect.bottom > innerHeight) link.scrollIntoView({ block: "center" });
+      if (hint.keyboard && document.activeElement !== link) link.focus({ preventScroll: true });
+    });
     apply();
     search.hidden = rail.hidden = false;
   }
